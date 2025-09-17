@@ -63,16 +63,14 @@ public class ClientesController extends SessionController {
 
     @GetMapping("/Menu_Inicio")
     public String menuInicio(HttpSession session, Model model) {
-        
-        System.out.println("Cliente en sesión: " + session.getAttribute("clienteLogueado"));
-        System.out.println("Usuario en sesión: " + session.getAttribute("usuarioLogueado"));
-
-        agregarSesion(session, model);
-
-        if (session.getAttribute("clienteLogueado") == null && session.getAttribute("usuarioLogueado") == null) {
-        return "redirect:/login";
+        // Si hay un cliente o usuario logueado, agregar a la sesión
+        if (session.getAttribute("clienteLogueado") != null || session.getAttribute("usuarioLogueado") != null) {
+            agregarSesion(session, model);
+            model.addAttribute("sesionActiva", true);
+        } else {
+            model.addAttribute("sesionActiva", false);
         }
-
+        
         List<ProductoModel> todos = productoRepository.findAll();
 
         Map<String, List<ProductoModel>> agrupados = todos.stream()

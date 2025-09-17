@@ -34,19 +34,9 @@ public class DataLoader {
             CarritoProductoRepository carritoProductoRepo,
             UsuarioRepository usuarioRepo) {
         return args -> {
-            Faker faker = new Faker(Locale.of("es", "ES"));
+            Faker faker = new Faker(new Locale("es", "ES"));
             Random random = new Random();
 
-            for (int i = 0; i < 500; i++) {
-                ProductoModel p = new ProductoModel();
-                p.setNombre(faker.commerce().productName());
-                p.setCantidad(random.nextInt(100) + 1);
-                p.setPrecio(Math.round((10 + random.nextDouble() * 400) * 100.0) / 100.0);
-                p.setTalla(TallaEnum.values()[random.nextInt(TallaEnum.values().length)]);
-                p.setCategoria(CategoriaEnum.values()[random.nextInt(CategoriaEnum.values().length)]);
-                p.setImagenUrl("https://picsum.photos/200?" + i);
-                productoRepo.save(p);
-            }
 
             for (int i = 1; i <= 50; i++) {
                 UsuarioModel u = new UsuarioModel();
@@ -60,9 +50,7 @@ public class DataLoader {
                 usuarioRepo.save(u);
             }
 
-            var allProducts = productoRepo.findAll();
-
-            for (int i = 1; i <= 5000; i++) {
+            for (int i = 1; i <= 50; i++) {
                 ClientesModel c = new ClientesModel();
                 c.setId(i); // manual
                 c.setNombre(faker.name().fullName());
@@ -83,14 +71,6 @@ public class DataLoader {
                 c.setCarrito(carrito);
                 clienteRepo.save(c);
 
-                for (int j = 0; j < 4; j++) {
-                    var producto = allProducts.get(random.nextInt(allProducts.size()));
-                    CarritoProductoModel cp = new CarritoProductoModel();
-                    cp.setCarrito(carrito);
-                    cp.setProducto(producto);
-                    cp.setCantidad(random.nextInt(3) + 1);
-                    carritoProductoRepo.save(cp);
-                }
             }
 
             System.out.println("Vaina dificil");
