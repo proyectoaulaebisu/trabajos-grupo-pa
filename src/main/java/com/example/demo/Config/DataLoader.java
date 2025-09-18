@@ -61,8 +61,8 @@ public class DataLoader {
                 String clave = UUID.randomUUID().toString();
                 c.setContrasena(clave);
                 c.setDireccion(faker.address().fullAddress());
-                c.setSaldo(Math.round((100 + random.nextDouble() * 900) * 100.0) / 100.0);
-                c.setRol("USER");
+                c.setSaldo(Math.round((20000 + random.nextDouble() * 900) * 100.0) / 100.0);
+                c.setRol("cliente");
 
                 CarritoModel carrito = new CarritoModel();
                 carrito.setCostoCarrito(0.0f);

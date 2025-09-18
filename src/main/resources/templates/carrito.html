@@ -41,56 +41,57 @@
 
 <body>
 
-<div class="Todo">
-    <div class="galery_grid">
+    <div class="Todo">
+        <div class="galery_grid">
 
-        <div class="grid_item">
-            <img class="maniqui-img" src="img/ImgCarrito/ManiquiMujer.png" alt="Maniquí">
-        </div>
+            <div class="grid_item">
+                <img class="maniqui-img" src="img/ImgCarrito/ManiquiMujer.png" alt="Maniquí">
+            </div>
 
-        <div class="grid_item" th:if="${carritoProductos != null}">
-            <h1>Tu Carrito</h1>
-            <div class="card-content">
+            <div class="grid_item" th:if="${carritoProductos != null}">
+                <h1>Tu Carrito</h1>
+                <div class="card-content">
 
-                <div class="car_grid">
-                    <div class="header">Producto</div>
-                    <div class="header">Precio</div>
-                    <div class="header">Cantidad</div>
-                    <div class="header">Total</div>
-                    <div class="header">Acciones</div>
+                    <div class="car_grid">
+                        <div class="header">Producto</div>
+                        <div class="header">Precio</div>
+                        <div class="header">Cantidad</div>
+                        <div class="header">Total</div>
+                        <div class="header">Acciones</div>
 
 
-                    <th:block th:each="item : ${carritoProductos}">
-                        <div class="cell" th:text="${item.producto.nombre}">Nombre</div>
-                        <div class="cell" th:text="${item.producto.precio}">$0.00</div>
-                        <div class="cell">
-                        </div>
-                        <div class="cell" th:text="${item.producto.precio * item.cantidad}">$0.00</div>
-                        <div class="cell">
+                        <th:block th:each="item : ${carritoProductos}">
+                            <div class="cell" th:text="${item.producto.nombre}">Nombre</div>
+                            <div class="cell" th:text="${item.producto.precio}">$0.00</div>
 
-                            <form th:action="@{/eliminarC}" method="post">
-                                    <input type="hidden" name="nombre" th:value="${item.producto.nombre}" />
-                                    <input type="hidden" name="talla" th:value="${item.producto.talla}" />
-                                <button type="submit">Eliminar</button>
-                                
-                            </form>
+                            <!-- FORM de actualizar empieza aquí -->
+                            <form th:action="@{'/actualizar/' + ${item.producto.codigo}}" method="post"
+                                style="display: contents;">
+                                <div class="cell">
+                                    <input type="number" name="cantidad" th:value="${item.cantidad}" min="1" required>
+                                </div>
+                                <div class="cell" th:text="${item.producto.precio * item.cantidad}">$0.00</div>
+                                <div class="cell">
+                                    <button type="submit">Actualizar</button>
+                                    </form>
 
-                            <form th:action="@{'/actualizar/' + ${item.producto.codigo}}" method="post">
-                                <input type="number" name="cantidad" th:value="${item.cantidad}" min="1" required>
-                                <button type="submit">Actualizar</button>
-                            </form>
-                            
-                        </div>
-                    </th:block>
+                                    <form th:action="@{/eliminarC}" method="post">
+                                        <input type="hidden" name="nombre" th:value="${item.producto.nombre}" />
+                                        <input type="hidden" name="talla" th:value="${item.producto.talla}" />
+                                        <button type="submit">Eliminar</button>
+                                    </form>
+                                </div>
+                        </th:block>
+                    </div>
+
+                    <h2>Total: <span th:text="${carrito.costoCarrito}">$0.00</span></h2>
+                    <button class="pagar"><a href="factura"><i class="fas fa-credit-card"></i> Proceder al
+                            pago</a></button>
+                    <button onclick="window.location.href='/Menu_Inicio'">Seguir comprando</button>
                 </div>
-
-                <h2>Total: <span th:text="${carrito.costoCarrito}">$0.00</span></h2>
-                <button class="pagar"><a href="factura"><i class="fas fa-credit-card"></i> Proceder al pago</a></button>
-                <button onclick="window.location.href='/Menu_Inicio'">Seguir comprando</button>
             </div>
         </div>
     </div>
-</div>
 
 </body>
 
