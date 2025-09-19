@@ -6,6 +6,7 @@ import com.example.demo.Model.ClientesModel;
 import com.example.demo.Model.DetalleVentaModel;
 import com.example.demo.Model.ProductoModel;
 import com.example.demo.Model.VentaModel;
+import com.example.demo.Service.ProductoService;
 import com.example.demo.Repository.VentaRepository;
 import com.example.demo.Repository.CarritoRepository;
 import com.example.demo.Repository.ClientesRepository;
@@ -31,7 +32,10 @@ public class VentaController extends SessionController {
     private ClientesRepository clientesRepository;
     
     @Autowired
-    private ProductoRepository productoRepository; 
+    private ProductoRepository productoRepository;
+    
+    @Autowired
+    private ProductoService productoService;
 
     @GetMapping("/factura")
     public String mostrarFactura(Model model, HttpSession session) {
@@ -67,22 +71,24 @@ public class VentaController extends SessionController {
 
         for (CarritoProductoModel item : carrito.getCarritoProductos()) {
             ProductoModel producto = item.getProducto();
-            int stockActual = producto.getCantidad();
             int cantidadVendida = item.getCantidad();
 
-            if (stockActual < cantidadVendida) {
-                model.addAttribute("error", "Stock insuficiente para el producto: " + producto.getNombre());
+            // Verificar stock para la talla específica
+            if (!productoService.verificarStockDisponible(producto, item.getTalla(), cantidadVendida)) {
+                model.addAttribute("error", "Stock insuficiente para el producto " + producto.getNombre() + " en talla " + item.getTalla());
                 model.addAttribute("carrito", carrito);
                 return "factura";
             }
             
-            producto.setCantidad(stockActual - cantidadVendida);
+            // Actualizar el stock de la talla específica
+            productoService.restarCantidadTalla(producto, item.getTalla(), cantidadVendida);
             productoRepository.save(producto);
             double subtotal = producto.getPrecio() * cantidadVendida;
             totalVenta += subtotal;
             DetalleVentaModel detalle = new DetalleVentaModel();
             detalle.setVenta(venta);
             detalle.setProducto(producto);
+            detalle.setTalla(item.getTalla());
             detalle.setCantidad(cantidadVendida);
             detalle.setSubtotal(subtotal);
             detalles.add(detalle);

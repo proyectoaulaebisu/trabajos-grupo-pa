@@ -14,6 +14,14 @@
 </head>
 
 <body>
+    <!-- Modal de Error -->
+    <div id="errorModal" class="modal" th:if="${errorMessage}">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Error</h2>
+            <p th:text="${errorMessage}">Mensaje de error</p>
+        </div>
+    </div>
 
     <header>
         <div class="logo">
@@ -22,10 +30,14 @@
         <nav class="header_nav">
             <ul class="nav-ul">
                 <li class="nav-item"><a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a></li>
-                <li class="nav-item"><a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a></li>
+                
+                <!-- Solo mostrar carrito para clientes -->
+                <li class="nav-item" th:if="${cliente != null}">
+                    <a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a>
+                </li>
 
-                <li class="nav-item" 
-                    th:if="(${cliente != null and cliente.rol == 'ADMIN'}) or (${usuarioLogueado != null and usuarioLogueado.usrTipo == T(com.example.demo.Model.TipoUsuario).Administrador})">
+                <!-- Mostrar botón de administración si es admin -->
+                <li class="nav-item" th:if="${esAdmin}">
                     <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
                 </li>
 
@@ -83,6 +95,32 @@
 
     </div>
 
+    <script>
+        // Script para el modal
+        var modal = document.getElementById("errorModal");
+        var span = document.getElementsByClassName("close")[0];
+
+        // Cuando se carga la página, mostrar el modal si hay un error
+        window.onload = function() {
+            if(modal) {
+                modal.style.display = "block";
+            }
+        }
+
+        // Cuando el usuario hace click en (×), cerrar el modal
+        if(span) {
+            span.onclick = function() {
+                modal.style.display = "none";
+            }
+        }
+
+        // Cuando el usuario hace click fuera del modal, cerrarlo
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
 </body>
 
 </html>

@@ -6,7 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Administrar Usuarios</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="admin.css" />
 </head>
 
@@ -18,10 +20,8 @@
         <nav class="header_nav">
             <ul class="nav-ul">
                 <li class="nav-item"><a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a></li>
-                <li class="nav-item"><a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a></li>
+                <li class="nav-item"><a href="/vistaAdmin"><i class="fa-solid fa-screwdriver-wrench"></i> Administrar</a></li>
                 
-                <li class="nav-item"><a href="/vistaAdmin"><i class="fa-solid fa-cart-shopping"></i> Administrar</a>
-
                 <li class="nav-item" 
                     th:if="${cliente == null and usuarioLogueado == null}">
                     <a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a>
@@ -43,6 +43,8 @@
                 <li class="sidebar-item"><a href="/formularioUsuarios"><i class="fa-solid fa-users"></i>
                         <span>Usuarios</span></a></li>
                 <li class="sidebar-item"><a href="/formularioRopa"><i class="fa-solid fa-shirt"></i> <span>Ropa</span></a></li>
+                <li class="sidebar-item"><a href="/reponer"><i class="fa-solid fa-box"></i>
+                        <span>Reponer Inventario</span></a></li>
                 <li class="sidebar-item"><a href="/finanzas"><i class="fa-solid fa-coins"></i> <span>Finanzas</span></a>
                 </li>
                 <li class="sidebar-item"><a href="/pedidos"><i class="fa-solid fa-receipt"></i> <span>Pedidos</span></a>
@@ -84,6 +86,26 @@
 
             <section class="tabla-productos">
                 <h2>Usuarios registrados</h2>
+                
+                <!-- Barra de búsqueda -->
+                <div class="search-container">
+                    <form th:action="@{/formularioUsuarios}" method="get" class="search-form">
+                        <input type="text" 
+                               name="searchTerm" 
+                               th:value="${searchTerm}"
+                               placeholder="Buscar por email o ID..." 
+                               class="search-input">
+                        <button type="submit" class="search-button">
+                            <i class="fa-solid fa-search"></i> Buscar
+                        </button>
+                        <a th:if="${searchTerm != null}" 
+                           href="/formularioUsuarios" 
+                           class="clear-search">
+                            <i class="fa-solid fa-times"></i> Limpiar búsqueda
+                        </a>
+                    </form>
+                </div>
+                
                 <table>
                     <thead>
                         <tr>
@@ -114,6 +136,19 @@
                         </tr>
                     </tbody>
                 </table>
+                
+                <!-- Navegación de páginas -->
+                <div class="pagination">
+                    <a th:if="${currentPage > 0}" 
+                       th:href="@{/formularioUsuarios(page=${currentPage - 1}, searchTerm=${searchTerm})}"
+                       class="page-link">&laquo; Anterior</a>
+                    
+                    <span class="page-info" th:text="${currentPage + 1} + ' de ' + ${totalPages}"></span>
+                    
+                    <a th:if="${currentPage < totalPages - 1}" 
+                       th:href="@{/formularioUsuarios(page=${currentPage + 1}, searchTerm=${searchTerm})}"
+                       class="page-link">Siguiente &raquo;</a>
+                </div>
             </section>
 
         </main>

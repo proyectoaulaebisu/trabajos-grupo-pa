@@ -325,6 +325,52 @@ table td a {
     text-decoration: none;
 }
 
+/* Estilos para la carga de imágenes */
+.image-upload-container {
+    margin: 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.image-upload-input {
+    display: none;
+}
+
+.image-upload-label {
+    padding: 10px 20px;
+    background-color: #f48fb1;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.3s;
+}
+
+.image-upload-label:hover {
+    background-color: #ec407a;
+}
+
+.image-preview {
+    margin-top: 15px;
+    max-width: 200px;
+    min-height: 100px;
+    border: 2px dashed #ddd;
+    border-radius: 4px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.preview-image {
+    max-width: 100%;
+    max-height: 200px;
+    object-fit: contain;
+}
+
 /*---------- Vista Previa ----------*/
 
 
@@ -427,4 +473,81 @@ footer {
     padding: 15px;
     font-size: 14px;
     color: #555;
+}
+
+/* Estilos para la barra de búsqueda */
+.search-container {
+    margin-bottom: 20px;
+}
+
+.search-form {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.search-input {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.search-button {
+    padding: 8px 16px;
+    background-color: #f48fb1;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.search-button:hover {
+    background-color: #ec407a;
+}
+
+.clear-search {
+    padding: 8px 16px;
+    background-color: #e0e0e0;
+    color: #333;
+    text-decoration: none;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.clear-search:hover {
+    background-color: #bdbdbd;
+}
+
+/* Estilos para la paginación */
+.pagination {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
+
+.pagination a {
+    padding: 8px 16px;
+    background-color: #f48fb1;
+    color: white;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 0.3s;
+}
+
+.pagination a:hover {
+    background-color: #ec407a;
+}
+
+.pagination span {
+    color: #333;
+    font-weight: bold;
 }

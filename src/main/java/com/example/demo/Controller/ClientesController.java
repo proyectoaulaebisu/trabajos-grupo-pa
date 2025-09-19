@@ -4,6 +4,8 @@ import com.example.demo.DTO.ProductoDto;
 import com.example.demo.Model.ClientesModel;
 import com.example.demo.Model.ProductoModel;
 import com.example.demo.Model.TallaEnum;
+import com.example.demo.Model.UsuarioModel;
+import com.example.demo.Model.TipoUsuario;
 import com.example.demo.Repository.ClientesRepository;
 import com.example.demo.Repository.ProductoRepository;
 
@@ -12,7 +14,6 @@ import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,29 +64,33 @@ public class ClientesController extends SessionController {
 
     @GetMapping("/Menu_Inicio")
     public String menuInicio(HttpSession session, Model model) {
-        // Si hay un cliente o usuario logueado, agregar a la sesión
-        if (session.getAttribute("clienteLogueado") != null || session.getAttribute("usuarioLogueado") != null) {
-            agregarSesion(session, model);
-            model.addAttribute("sesionActiva", true);
-        } else {
-            model.addAttribute("sesionActiva", false);
+        UsuarioModel usuario = (UsuarioModel) session.getAttribute("usuarioLogueado");
+        ClientesModel cliente = (ClientesModel) session.getAttribute("clienteLogueado");
+        
+        // Agregar la información de la sesión al modelo
+        model.addAttribute("usuarioLogueado", usuario);
+        model.addAttribute("cliente", cliente);
+        model.addAttribute("sesionActiva", usuario != null || cliente != null);
+        
+        // Si el usuario es admin o asesor, marcar como admin
+        if (usuario != null && 
+            (usuario.getUsrTipo() == TipoUsuario.Administrador || 
+             usuario.getUsrTipo() == TipoUsuario.Asesor)) {
+            model.addAttribute("esAdmin", true);
         }
         
-        List<ProductoModel> todos = productoRepository.findAll();
-
-        Map<String, List<ProductoModel>> agrupados = todos.stream()
-            .collect(Collectors.groupingBy(ProductoModel::getNombre));
-
+        List<ProductoModel> productos = productoRepository.findAll();
         List<ProductoDto> productosCatalogo = new ArrayList<>();
 
-        for (Map.Entry<String, List<ProductoModel>> entry : agrupados.entrySet()) {
-            ProductoModel base = entry.getValue().get(0);
-            List<TallaEnum> tallas = entry.getValue().stream()
-                .map(ProductoModel::getTalla)
-                .distinct()
+        for (ProductoModel producto : productos) {
+            List<TallaEnum> tallasDisponibles = producto.getTallasCantidades().stream()
+                .filter(pt -> pt.getCantidad() > 0)
+                .map(pt -> pt.getTalla())
                 .collect(Collectors.toList());
 
-            productosCatalogo.add(new ProductoDto(base, tallas));
+            if (!tallasDisponibles.isEmpty()) {
+                productosCatalogo.add(new ProductoDto(producto, tallasDisponibles));
+            }
         }
 
         model.addAttribute("productos", productosCatalogo);

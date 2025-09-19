@@ -1,7 +1,8 @@
 package com.example.demo.Model;
 
 import jakarta.persistence.*;
-
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "productos")
@@ -14,15 +15,11 @@ public class ProductoModel {
     @Column(name = "nombre", nullable = false)
     private String nombre;
 
-    @Column(name = "cantidad", nullable = false)
-    private Integer cantidad;
-
     @Column(name = "precio", nullable = false)
     private Double precio;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "talla", nullable = false)
-    private TallaEnum talla;
+    @OneToMany(mappedBy = "producto", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ProductoTallaModel> tallasCantidades = new HashSet<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "categoria", nullable = false)
@@ -34,13 +31,42 @@ public class ProductoModel {
     public ProductoModel() {
     }
 
-    public ProductoModel(Long codigo, String nombre, Integer cantidad, Double precio, TallaEnum talla, CategoriaEnum categoria) {
+    public ProductoModel(Long codigo, String nombre, Double precio, CategoriaEnum categoria) {
         this.codigo = codigo;
         this.nombre = nombre;
-        this.cantidad = cantidad;
         this.precio = precio;
-        this.talla = talla;
         this.categoria = categoria;
+    }
+
+    public Set<ProductoTallaModel> getTallasCantidades() {
+        return tallasCantidades;
+    }
+
+    public void setTallasCantidades(Set<ProductoTallaModel> tallasCantidades) {
+        this.tallasCantidades = tallasCantidades;
+    }
+
+    // Métodos helper para manejar las tallas y cantidades
+    public void agregarTallaCantidad(TallaEnum talla, Integer cantidad) {
+        ProductoTallaModel productoTalla = new ProductoTallaModel(this, talla, cantidad);
+        tallasCantidades.add(productoTalla);
+    }
+
+    public void removerTallaCantidad(TallaEnum talla) {
+        tallasCantidades.removeIf(pt -> pt.getTalla().equals(talla));
+    }
+
+    public void actualizarCantidad(TallaEnum talla, Integer nuevaCantidad) {
+        tallasCantidades.stream()
+            .filter(pt -> pt.getTalla().equals(talla))
+            .findFirst()
+            .ifPresent(pt -> pt.setCantidad(nuevaCantidad));
+    }
+
+    public Integer getCantidadTotal() {
+        return tallasCantidades.stream()
+            .mapToInt(ProductoTallaModel::getCantidad)
+            .sum();
     }
 
     public Long getCodigo() {
@@ -64,25 +90,11 @@ public class ProductoModel {
         this.precio = precio;
     }
     
-    public Integer getCantidad() {
-        return cantidad;
-    }
-    public void setCantidad(Integer cantidad) {
-        this.cantidad = cantidad;
-    }
-    
     public CategoriaEnum getCategoria() {
         return categoria;
     }
     public void setCategoria(CategoriaEnum categoria) {
         this.categoria = categoria;
-    }
-    
-    public TallaEnum getTalla() {
-        return talla;
-    }
-    public void setTalla(TallaEnum talla) {
-        this.talla = talla;
     }
 
     public String getImagenUrl() {

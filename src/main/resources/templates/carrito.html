@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Carrito || Ebisu</title>
     <link rel="stylesheet" href="Carrito.css">
+    <link rel="stylesheet" href="modal.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +42,29 @@
 
 <body>
 
+    <!-- Modal de Error -->
+    <div id="errorModal" class="modal" th:if="${errorMessage}">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2><i class="fas fa-exclamation-circle"></i> Stock Insuficiente</h2>
+            <div class="modal-body">
+                <p th:text="${errorMessage}">Mensaje de error</p>
+                <div class="stock-info" th:if="${stockDisponible != null}">
+                    <div class="stock-meter">
+                        <div class="stock-bar" th:style="'width: ' + ${stockDisponible * 10} + '%'"></div>
+                    </div>
+                    <p class="stock-text">
+                        <i class="fas fa-box"></i> 
+                        Stock disponible: <span th:text="${stockDisponible}">0</span> unidades
+                    </p>
+                </div>
+            </div>
+            <button class="modal-button" onclick="document.getElementById('errorModal').style.display='none'">
+                Entendido
+            </button>
+        </div>
+    </div>
+
     <div class="Todo">
         <div class="galery_grid">
 
@@ -54,6 +78,7 @@
 
                     <div class="car_grid">
                         <div class="header">Producto</div>
+                        <div class="header">Talla</div>
                         <div class="header">Precio</div>
                         <div class="header">Cantidad</div>
                         <div class="header">Total</div>
@@ -62,6 +87,7 @@
 
                         <th:block th:each="item : ${carritoProductos}">
                             <div class="cell" th:text="${item.producto.nombre}">Nombre</div>
+                            <div class="cell" th:text="${item.talla}">Talla</div>
                             <div class="cell" th:text="${item.producto.precio}">$0.00</div>
 
                             <!-- FORM de actualizar empieza aquí -->
@@ -69,6 +95,7 @@
                                 style="display: contents;">
                                 <div class="cell">
                                     <input type="number" name="cantidad" th:value="${item.cantidad}" min="1" required>
+                                    <input type="hidden" name="talla" th:value="${item.talla}" />
                                 </div>
                                 <div class="cell" th:text="${item.producto.precio * item.cantidad}">$0.00</div>
                                 <div class="cell">
@@ -77,7 +104,7 @@
 
                                     <form th:action="@{/eliminarC}" method="post">
                                         <input type="hidden" name="nombre" th:value="${item.producto.nombre}" />
-                                        <input type="hidden" name="talla" th:value="${item.producto.talla}" />
+                                        <input type="hidden" name="talla" th:value="${item.talla}" />
                                         <button type="submit">Eliminar</button>
                                     </form>
                                 </div>
@@ -93,6 +120,32 @@
         </div>
     </div>
 
+    <script>
+        // Script para el modal
+        var modal = document.getElementById("errorModal");
+        var span = document.getElementsByClassName("close")[0];
+
+        // Cuando se carga la página, mostrar el modal si hay un error
+        window.onload = function() {
+            if(modal) {
+                modal.style.display = "block";
+            }
+        }
+
+        // Cuando el usuario hace click en (×), cerrar el modal
+        if(span) {
+            span.onclick = function() {
+                modal.style.display = "none";
+            }
+        }
+
+        // Cuando el usuario hace click fuera del modal, cerrarlo
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
 </body>
 
 </html>
