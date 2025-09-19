@@ -1,0 +1,486 @@
+/* ---------- RESET Y BASE ---------- */
+* {
+    box-sizing: border-box;
+}
+
+/* Estilos para el Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.modal-content {
+    background: linear-gradient(to bottom, #fff, #f8e1e1);
+    margin: 15% auto;
+    padding: 20px;
+    border: 2px solid #f2637b;
+    border-radius: 10px;
+    width: 80%;
+    max-width: 500px;
+    position: relative;
+    animation: slideIn 0.3s ease-in-out;
+}
+
+.close {
+    color: #f2637b;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.close:hover {
+    color: #eb9c9c;
+}
+
+.modal h2 {
+    color: #f2637b;
+    margin-top: 0;
+    text-align: center;
+    border: none;
+}
+
+.modal p {
+    color: #333;
+    text-align: center;
+    margin: 15px 0;
+    font-size: 1.1em;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from { 
+        transform: translateY(-100px);
+        opacity: 0;
+    }
+    to { 
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+body {
+    margin: 0;
+    font-family: 'Sour Gummy', sans-serif;
+    background: linear-gradient(to top, #f2637b, #ecd4d4);
+    scroll-behavior: smooth;
+    max-width: 100%;
+    min-height: 49dvw;
+}
+
+ul,
+li,
+a {
+    list-style: none;
+    text-decoration: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* ---------- HEADER ---------- */
+header {
+    background: linear-gradient(to top, #f2637b, #eb9c9c);
+    height: 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid rgba(0, 0, 0, 0.3);
+    padding: 0 20px;
+}
+
+.logo-img {
+    height: 60px;
+}
+
+.header_nav {
+    display: flex;
+    gap: 20px;
+}
+
+.nav-ul {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+    font-size: 18px;
+}
+
+.nav-ul a {
+    color: #3a0814;
+    font-weight: bold;
+    padding: 8px 20px;
+    border-radius: 5px;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.nav-ul a:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+}
+
+/* ---------- CATEGORÍAS Y PRODUCTOS ---------- */
+.container {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    gap: 2rem;
+    padding: 2rem;
+}
+
+.categories {
+    background-color: white;
+    border-radius: 10px;
+    padding: 1rem;
+    height: fit-content;
+}
+
+.categories h2 {
+    margin-top: 0;
+    color: #f2637b;
+}
+
+.categories ul {
+    list-style: none;
+}
+
+.categories li {
+    margin: 0.5rem 0;
+    cursor: pointer;
+    color: #333;
+}
+
+.categories li:hover {
+    color: #f2637b;
+}
+
+/* ---------- PRODUCTOS ---------- */
+.products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 0.3fr));
+    gap: 2rem;
+    background-color: #fff;
+    padding: 2rem;
+    border-radius: 12px;
+}
+
+.product-card {
+    background-color: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.product-card:hover {
+    transform: scale(1.02);
+}
+
+.product-img {
+    width: 100%;
+    height: 300px;
+    object-fit: contain;
+    border-bottom: 1px solid #eee;
+    background-color: #f8f9fa;
+    padding: 10px;
+}
+
+.product-info {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.product-info h3 {
+    margin: 0;
+    color: #333;
+    font-size: 1.1rem;
+}
+
+.product-info p {
+    margin: 0;
+    font-weight: bold;
+    color: #f2637b;
+    font-size: 1rem;
+}
+
+.product-info form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.product-info select,
+.product-info input[type="number"] {
+    padding: 0.4rem;
+    width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.product-info label {
+    font-size: 0.9rem;
+    text-align: left;
+}
+
+.btn {
+    background-color: #f2637b;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+}
+
+.btn:hover {
+    background-color: #e3526c;
+}
+
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 768px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+
+    .product-card {
+        flex-direction: column;
+    }
+
+    .product-img {
+        height: 180px;
+    }
+
+    .nav-ul {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    header {
+        flex-direction: column;
+        height: auto;
+        padding: 10px;
+    }
+}
+
+
+
+/*---------- Facttura ----------*/
+
+.factura-img-producto{
+    max-width: 200px;
+}
+
+.factura-container {
+    max-width: 900px;
+    margin: 50px auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 35px;
+}
+
+.detalles-factura h3 {
+    font-size: 26px;
+    font-weight: 800;
+    color: #d13a6f;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.detalles-factura ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.detalles-factura li {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    justify-content: center;
+    border-bottom: 1px solid #eee;
+    padding: 25px 0;
+    font-size: 18px;
+    color: #333;
+}
+
+.factura-img-producto {
+    width: 120px;
+    height: auto;
+    border-radius: 12px;
+    object-fit: cover;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.detalles-factura li span {
+    white-space: nowrap;
+}
+
+.detalles-factura p {
+    font-size: 20px;
+    font-weight: bold;
+    text-align: right;
+    color: #000;
+}
+
+.acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 20px;
+}
+
+.acciones button {
+    background-color: #d13a6f;
+    color: white;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.acciones button:hover {
+    background-color: #b32f5a;
+    transform: scale(1.03);
+}
+
+.acciones button[type="button"] {
+    background-color: #888;
+}
+
+.acciones button[type="button"]:hover {
+    background-color: #666;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .factura-container {
+        padding: 20px;
+    }
+
+    .detalles-factura li {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: center;
+    }
+
+    .acciones {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .acciones button {
+        width: 100%;
+    }
+}
+
+/*---------- FACTURACIOMN ----------*/
+
+.invoice-container {
+    max-width: 900px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.05);
+}
+
+h1 {
+    text-align: center;
+    color: #c2185b;
+    margin-bottom: 30px;
+    font-size: 32px;
+}
+
+h2 {
+    color: #444;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 5px;
+    margin-top: 30px;
+}
+
+.cliente-info p,
+.venta-info p {
+    margin: 6px 0;
+}
+
+.detalles-venta table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-size: 15px;
+}
+
+.detalles-venta th,
+.detalles-venta td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    vertical-align: middle;
+}
+
+.detalles-venta th {
+    background-color: #f1f1f1;
+    font-weight: 600;
+}
+
+.detalles-venta img {
+    width: 80px;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+.footer-factura {
+    margin-top: 40px;
+    text-align: center;
+}
+
+.footer-factura p {
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.footer-factura button {
+    background-color: #c2185b;
+    color: white;
+    padding: 10px 25px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: background-color 0.3s ease;
+}
+
+.footer-factura button:hover {
+    background-color: #a3154a;
+}
+
+footer {
+    text-align: center;
+    margin-top: 50px;
+    color: #aaa;
+    font-size: 14px;
+}
