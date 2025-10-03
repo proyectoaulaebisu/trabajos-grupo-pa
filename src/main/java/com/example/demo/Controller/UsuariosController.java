@@ -7,14 +7,16 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import com.example.demo.Model.ClientesModel;
 import com.example.demo.Model.TipoUsuario;
 import com.example.demo.Model.UsuarioModel;
+import com.example.demo.Repository.ClientesRepository;
 import com.example.demo.Repository.UsuarioRepository;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
-import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class UsuariosController extends SessionController {
@@ -22,17 +24,15 @@ public class UsuariosController extends SessionController {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
+    @Autowired
+    private ClientesRepository clientesRepository;
+
     @GetMapping("/formularioUsuarios")
     public String mostrarFormularioYListado(
             @RequestParam(required = false) Long id,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(required = false) String searchTerm,
-            Model model, 
-            HttpSession session) {
-
-        if (!sesionAdminOAsesor(session, model)) {
-            return "redirect:/login";
-        }
+            Model model) {
 
         // Configurar la paginación (25 elementos por página)
         PageRequest pageable = PageRequest.of(page, 25, Sort.by("id"));
@@ -73,8 +73,8 @@ public class UsuariosController extends SessionController {
     }
 
     @PostMapping("/agregarUsuario")
-    public String agregarUsuario(@ModelAttribute UsuarioModel usuario) {
-        usuarioRepository.save(usuario);
+    public String agregarUsuario(@ModelAttribute ClientesModel cliente) {
+        clientesRepository.save(cliente);
         return "redirect:/formularioUsuarios";
     }
 
@@ -87,8 +87,8 @@ public class UsuariosController extends SessionController {
     }
 
     @PostMapping("/editarUsuario")
-    public String editarUsuario(@ModelAttribute UsuarioModel usuario) {
-        usuarioRepository.save(usuario);
+    public String editarUsuario(@ModelAttribute ClientesModel cliente) {
+        clientesRepository.save(cliente);
         return "redirect:/formularioUsuarios";
     }
 

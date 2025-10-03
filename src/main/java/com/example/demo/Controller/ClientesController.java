@@ -4,12 +4,9 @@ import com.example.demo.DTO.ProductoDto;
 import com.example.demo.Model.ClientesModel;
 import com.example.demo.Model.ProductoModel;
 import com.example.demo.Model.TallaEnum;
-import com.example.demo.Model.UsuarioModel;
-import com.example.demo.Model.TipoUsuario;
 import com.example.demo.Repository.ClientesRepository;
 import com.example.demo.Repository.ProductoRepository;
 
-import jakarta.servlet.http.HttpSession;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -63,22 +60,8 @@ public class ClientesController extends SessionController {
     }
 
     @GetMapping("/Menu_Inicio")
-    public String menuInicio(HttpSession session, Model model) {
-        UsuarioModel usuario = (UsuarioModel) session.getAttribute("usuarioLogueado");
-        ClientesModel cliente = (ClientesModel) session.getAttribute("clienteLogueado");
-        
-        // Agregar la información de la sesión al modelo
-        model.addAttribute("usuarioLogueado", usuario);
-        model.addAttribute("cliente", cliente);
-        model.addAttribute("sesionActiva", usuario != null || cliente != null);
-        
-        // Si el usuario es admin o asesor, marcar como admin
-        if (usuario != null && 
-            (usuario.getUsrTipo() == TipoUsuario.Administrador || 
-             usuario.getUsrTipo() == TipoUsuario.Asesor)) {
-            model.addAttribute("esAdmin", true);
-        }
-        
+    public String menuInicio(Model model) {
+        //Carga los productos a la vista
         List<ProductoModel> productos = productoRepository.findAll();
         List<ProductoDto> productosCatalogo = new ArrayList<>();
 

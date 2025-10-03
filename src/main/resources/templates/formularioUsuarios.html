@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
 </head>
 
 <body>
@@ -65,6 +65,11 @@
                     <label for="nombre">Nombre:</label>
                     <input type="text" id="Nombre" th:field="*{nombre}" required />
 
+                    <div class="form_group">                                                //
+                        <label class="sub_title">Telefono</label>                                                //
+                        <input class="form_style" type="text" th:field="*{telefono}" required>                                                //
+                    </div>                                                //
+
                     <label for="fecha_nac">Fecha_nac:</label>
                     <input class="form_style" type="date" th:field="*{fecha_nac}" th:attr="max=${fechaMaxima}" required>
 
@@ -74,10 +79,17 @@
                     <label for="contrasena">Contraseña:</label>
                     <input type="text" id="Contrasena" th:field="*{contrasena}" required />
 
+                    <div class="form_group">                                                //
+                        <label class="sub_title">Direccion</label>                                                //
+                        <input class="form_style" type="text" th:field="*{direccion}" required>                                                //
+                    </div>                                                //
+
                     <label for="UsrTipo">Tipo de Usuario:</label>
                     <select id="UsrTipo" th:field="*{UsrTipo}" required>
                         <option value="" disabled selected>Seleccione un tipo</option>
-                        <option th:each="tipo : ${tiposUsuario}" th:value="${tipo}" th:text="${tipo}"></option>
+                        <option th:value="${Administrador}">Administrador</option>
+                        <option th:value="${Asesor}">Asesor</option>
+                        <option th:value="${Cliente}">Cliente</option>
                     </select>
 
                     <button type="submit">Agregar Usuario</button>

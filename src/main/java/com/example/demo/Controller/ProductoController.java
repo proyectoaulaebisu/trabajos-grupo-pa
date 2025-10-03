@@ -6,10 +6,11 @@ import com.example.demo.Model.ProductoModel;
 import com.example.demo.Model.ProductoTallaModel;
 import com.example.demo.Model.TallaEnum;
 import com.example.demo.Repository.ProductoRepository;
-import com.example.demo.Repository.ProductoTallaRepository;
+//import com.example.demo.Repository.ProductoTallaRepository;
 import com.example.demo.Service.FileStorageService;
 
 import jakarta.servlet.http.HttpSession;
+
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
@@ -26,8 +27,8 @@ public class ProductoController extends SessionController {
     @Autowired
     private ProductoRepository productoRepository;
 
-    @Autowired
-    private ProductoTallaRepository productoTallaRepository;
+    //@Autowired
+    //private ProductoTallaRepository productoTallaRepository;
 
     @Autowired
     private FileStorageService fileStorageService;
@@ -149,7 +150,7 @@ public class ProductoController extends SessionController {
     }
 
     @GetMapping("/reponer")
-    public String mostrarProductosBajos(Model model, HttpSession session) {
+    public String mostrarProductosBajos(Model model,  HttpSession session) {
         if (!sesionAdminOAsesor(session, model)) {
             return "redirect:/login";
         }

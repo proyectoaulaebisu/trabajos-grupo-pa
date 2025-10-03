@@ -11,7 +11,9 @@ import com.example.demo.Repository.CarritoRepository;
 import com.example.demo.Repository.ClientesRepository;
 import com.example.demo.Repository.ProductoRepository;
 import com.example.demo.Service.ProductoService;
+
 import jakarta.servlet.http.HttpSession;
+
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,7 +52,7 @@ public class CarritoController extends SessionController {
         model.addAttribute("cliente", cliente);
         model.addAttribute("usuarioLogueado", usuario);
 
-            agregarSesion(session, model);
+            agregarSesion( session, model);
             
         if (cliente == null) {
             return "redirect:/login";

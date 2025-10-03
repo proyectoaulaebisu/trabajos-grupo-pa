@@ -38,7 +38,7 @@ public class VentaController extends SessionController {
     private ProductoService productoService;
 
     @GetMapping("/factura")
-    public String mostrarFactura(Model model, HttpSession session) {
+    public String mostrarFactura(Model model,  HttpSession session) {
         ClientesModel cliente = (ClientesModel) session.getAttribute("clienteLogueado");
         if (cliente != null) {
             CarritoModel carrito = cliente.getCarrito();
@@ -53,7 +53,7 @@ public class VentaController extends SessionController {
     }
 
     @PostMapping("/procesar-venta")
-    public String procesarVenta(HttpSession session, Model model) {
+    public String procesarVenta( HttpSession session, Model model) {
         ClientesModel cliente = (ClientesModel) session.getAttribute("clienteLogueado");
         if (cliente == null) {
             return "redirect:/login";
