@@ -9,9 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.example.demo.Model.ClientesModel;
 import com.example.demo.Model.TipoUsuario;
-import com.example.demo.Model.UsuarioModel;
 import com.example.demo.Repository.ClientesRepository;
-import com.example.demo.Repository.UsuarioRepository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -20,9 +18,6 @@ import org.springframework.data.domain.Sort;
 
 @Controller
 public class UsuariosController extends SessionController {
-
-    @Autowired
-    private UsuarioRepository usuarioRepository;
 
     @Autowired
     private ClientesRepository clientesRepository;
@@ -38,35 +33,35 @@ public class UsuariosController extends SessionController {
         PageRequest pageable = PageRequest.of(page, 25, Sort.by("id"));
         
         // Obtener la página actual de usuarios según el término de búsqueda
-        Page<UsuarioModel> pageUsuarios;
+        Page<ClientesModel> pageClientes;
         
         if (searchTerm != null && !searchTerm.trim().isEmpty()) {
             try {
                 // Intentar convertir el término de búsqueda a Long para buscar por ID
                 Long searchId = Long.parseLong(searchTerm.trim());
-                pageUsuarios = usuarioRepository.findByIdOrEmail(searchId, searchTerm, pageable);
+                pageClientes = clientesRepository.findByIdOrEmail(searchId, searchTerm, pageable);
             } catch (NumberFormatException e) {
                 // Si no es un número, buscar solo por email
-                pageUsuarios = usuarioRepository.findByEmailContaining(searchTerm.trim(), pageable);
+                pageClientes = clientesRepository.findByEmailContaining(searchTerm.trim(), pageable);
             }
             model.addAttribute("searchTerm", searchTerm);
         } else {
-            pageUsuarios = usuarioRepository.findAll(pageable);
+            pageClientes = clientesRepository.findAll(pageable);
         }
 
-        UsuarioModel usuario;
+        ClientesModel clientes;
         if (id != null) {
-            usuario = usuarioRepository.findById(id)
+            clientes = clientesRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         } else {
-            usuario = new UsuarioModel();
+            clientes = new ClientesModel();
         }
 
-        model.addAttribute("usuario", usuario);
-        model.addAttribute("usuarios", pageUsuarios.getContent());
+        model.addAttribute("usuario", clientes);
+        model.addAttribute("usuarios", pageClientes.getContent());
         model.addAttribute("tiposUsuario", TipoUsuario.values());
         model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", pageUsuarios.getTotalPages());
+        model.addAttribute("totalPages", pageClientes.getTotalPages());
         model.addAttribute("fechaMaxima", LocalDate.now().minusDays(1).toString());
 
         return "formularioUsuarios";
@@ -80,7 +75,7 @@ public class UsuariosController extends SessionController {
 
     @GetMapping("/formularioEdit2/{id}")
     public String mostrarFormularioEdicion(@PathVariable Long id, Model model) {
-        UsuarioModel usuario = usuarioRepository.findById(id)
+        ClientesModel usuario = clientesRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         model.addAttribute("usuario", usuario);
         return "redirect:/formularioUsuarios";
@@ -94,7 +89,7 @@ public class UsuariosController extends SessionController {
 
     @PostMapping("/eliminarUsuario/{id}")
     public String eliminarUsuario(@PathVariable Long id) {
-        usuarioRepository.deleteById(id);
+        clientesRepository.deleteById(id);
         return "redirect:/formularioUsuarios";
     }
 }

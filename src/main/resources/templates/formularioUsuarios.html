@@ -84,8 +84,8 @@
                         <input class="form_style" type="text" th:field="*{direccion}" required>                                                //
                     </div>                                                //
 
-                    <label for="UsrTipo">Tipo de Usuario:</label>
-                    <select id="UsrTipo" th:field="*{UsrTipo}" required>
+                    <label for="rol">Tipo de Usuario:</label>
+                    <select id="rol" th:field="*{rol}" required>
                         <option value="" disabled selected>Seleccione un tipo</option>
                         <option th:value="${Administrador}">Administrador</option>
                         <option th:value="${Asesor}">Asesor</option>
@@ -137,7 +137,7 @@
                             <td th:text="${usuario.fecha_nac}">Fecha_nac</td>
                             <td th:text="${usuario.email}">Email</td>
                             <td th:text="${usuario.contrasena}">Contrasena</td>
-                            <td th:text="${usuario.UsrTipo}">UsrTipo</td>
+                            <td th:text="${usuario.rol}">UsrTipo</td>
                             <td>
                                 <a th:href="@{'/formularioUsuarios?id=' + ${usuario.id}}">Editar</a>
                                 <form th:action="@{'/eliminarUsuario/' + ${usuario.id}}" method="post"
