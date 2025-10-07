@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -41,15 +43,14 @@
                     <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
                 </li>
 
-                <li class="nav-item" 
-                    th:if="${cliente == null and usuarioLogueado == null}">
-                    <a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a>
-                </li>
+                <div class="nav-item" sec:authorize="isAnonymous()">
+                    <a href="/login"><i class="fa-solid fa-right-from-bracket"></i> Login</a>
+                </div>
 
-                <li class="nav-item" 
-                    th:if="${cliente != null or usuarioLogueado != null}">
+                <div class="nav-item" sec:authorize="isAuthenticated()">
                     <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
-                </li>
+                </div>
+            
             </ul>
         </nav>
     </header>

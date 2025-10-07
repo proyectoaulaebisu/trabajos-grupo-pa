@@ -35,7 +35,12 @@
     <div class="container">
         <div class="form_area">
             <p class="title">INICIAR SESIÓN</p>
-            
+
+            <p th:if="${param.error}" class="error">Usuario o contraseña incorrectos.</p>
+            <p th:if="${errorMsg}" th:text="${Mensaje_Error}"></p>
+            <p th:if="${expiredMsg}" th:text="${Mensaje_Expirado}"></p>
+            <p th:if="${invalidMsg}" th:text="${Mensaje_Invalido}"></p>
+
             <form action="/login" method="post">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <div class="form_group">
@@ -49,10 +54,13 @@
                 <div th:if="${error}" style="color: red; margin-top: 10px;">
                     <p th:text="${error}"></p>
                 </div>
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                 <button class="btn" type="submit">INICIAR SESIÓN</button>
                 <button class="btn" type="button">
                     <a href="/registroCl">Registrarse</a>
                 </button>
+                <a href="/oauth2/authorization/google">Google</a>
+                <a href="/oauth2/authorization/github">GitHub</a>
             </form>
         </div>
     </div>

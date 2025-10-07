@@ -1,0 +1,25 @@
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: 30404692835-fq0dep92jh50dej94srrj31uifj5lsoq.apps.googleusercontent.com
+            client-secret: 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
+            scope:
+              - openid
+              - profile
+              - email
+
+          github:
+            client-id: Ov23liM7czzI6tWObedI
+            client-secret: 3fcf0fa4c1ec97512565783e99e2305f7a9735c3
+            scope:
+              - user:email
+
+        provider:
+          github:
+            authorization-uri: https://github.com/login/oauth/authorize
+            token-uri: https://github.com/login/oauth/access_token
+            user-info-uri: https://api.github.com/user
+            user-name-attribute: login
