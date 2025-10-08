@@ -7,12 +7,10 @@ import com.example.demo.Model.TallaEnum;
 import com.example.demo.Repository.ClientesRepository;
 import com.example.demo.Repository.ProductoRepository;
 
-import jakarta.servlet.http.HttpSession;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,33 +68,20 @@ public class ClientesController extends SessionController {
     }
 
     @GetMapping("/Menu_Inicio")
-    public String menuInicio(HttpSession session, Model model) {
-        
-        System.out.println("Cliente en sesión: " + session.getAttribute("clienteLogueado"));
-        System.out.println("Usuario en sesión: " + session.getAttribute("usuarioLogueado"));
-
-        agregarSesion(session, model);
-
-        if (session.getAttribute("clienteLogueado") == null && session.getAttribute("usuarioLogueado") == null) {
-        return "redirect:/login";
-        }
-
-        // Obtener productos y agruparlos para el catálogo
-        List<ProductoModel> todos = productoRepository.findAll();
-
-        Map<String, List<ProductoModel>> agrupados = todos.stream()
-            .collect(Collectors.groupingBy(ProductoModel::getNombre));
-
+    public String menuInicio(Model model) {
+        //Carga los productos a la vista
+        List<ProductoModel> productos = productoRepository.findAll();
         List<ProductoDto> productosCatalogo = new ArrayList<>();
 
-        for (Map.Entry<String, List<ProductoModel>> entry : agrupados.entrySet()) {
-            ProductoModel base = entry.getValue().get(0);
-            List<TallaEnum> tallas = entry.getValue().stream()
-                .map(ProductoModel::getTalla)
-                .distinct()
+        for (ProductoModel producto : productos) {
+            List<TallaEnum> tallasDisponibles = producto.getTallasCantidades().stream()
+                .filter(pt -> pt.getCantidad() > 0)
+                .map(pt -> pt.getTalla())
                 .collect(Collectors.toList());
 
-            productosCatalogo.add(new ProductoDto(base, tallas));
+            if (!tallasDisponibles.isEmpty()) {
+                productosCatalogo.add(new ProductoDto(producto, tallasDisponibles));
+            }
         }
 
         model.addAttribute("productos", productosCatalogo);

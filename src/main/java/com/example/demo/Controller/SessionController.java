@@ -4,6 +4,7 @@ import com.example.demo.Model.ClientesModel;
 import com.example.demo.Model.UsuarioModel;
 
 import jakarta.servlet.http.HttpSession;
+
 import org.springframework.ui.Model;
 
 public abstract class SessionController {
@@ -21,8 +22,8 @@ public abstract class SessionController {
         UsuarioModel usuario = (UsuarioModel) session.getAttribute("usuarioLogueado");
 
         return usuario != null &&
-                (usuario.getUsrTipo().name().equals("Administrador") ||
-                usuario.getUsrTipo().name().equals("Asesor"));
+                (usuario.getUsrTipo().equals("Administrador") ||
+                usuario.getUsrTipo().equals("Asesor"));
     }
     
 }

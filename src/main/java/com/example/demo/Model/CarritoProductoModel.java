@@ -18,6 +18,10 @@ public class CarritoProductoModel {
     @JoinColumn(name = "producto_codigo", nullable = false)
     private ProductoModel producto;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "talla", nullable = false)
+    private TallaEnum talla;
+
     @Column(name = "cantidad", nullable = false)
     private int cantidad;
 
@@ -26,9 +30,10 @@ public class CarritoProductoModel {
 
     
 
-    public CarritoProductoModel(CarritoModel carrito, ProductoModel producto, int cantidad) {
+    public CarritoProductoModel(CarritoModel carrito, ProductoModel producto, TallaEnum talla, int cantidad) {
         this.carrito = carrito;
         this.producto = producto;
+        this.talla = talla;
         this.cantidad = cantidad;
     }
 
@@ -64,5 +69,13 @@ public class CarritoProductoModel {
 
     public void setCantidad(int cantidad) {
         this.cantidad = cantidad;
+    }
+
+    public TallaEnum getTalla() {
+        return talla;
+    }
+
+    public void setTalla(TallaEnum talla) {
+        this.talla = talla;
     }
 }

@@ -10,13 +10,17 @@ import com.example.demo.Repository.CarritoProductoRepository;
 import com.example.demo.Repository.CarritoRepository;
 import com.example.demo.Repository.ClientesRepository;
 import com.example.demo.Repository.ProductoRepository;
+import com.example.demo.Service.ProductoService;
+
 import jakarta.servlet.http.HttpSession;
+
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class CarritoController extends SessionController {
@@ -32,6 +36,9 @@ public class CarritoController extends SessionController {
 
     @Autowired
     private ClientesRepository clientesRepository;
+    
+    @Autowired
+    private ProductoService productoService;
 
     @GetMapping("/carrito")
     public String verCarrito(HttpSession session, Model model) {
@@ -45,7 +52,7 @@ public class CarritoController extends SessionController {
         model.addAttribute("cliente", cliente);
         model.addAttribute("usuarioLogueado", usuario);
 
-            agregarSesion(session, model);
+            agregarSesion( session, model);
             
         if (cliente == null) {
             return "redirect:/login";
@@ -62,7 +69,6 @@ public class CarritoController extends SessionController {
         List<CarritoProductoModel> productosEnCarrito = carrito.getCarritoProductos();
 
         float total = 0;
-        // Multiplica el precio por la cantidad correspondiente de cada producto
         for (CarritoProductoModel item : productosEnCarrito) {
             total += item.getProducto().getPrecio() * item.getCantidad();
         }
@@ -78,19 +84,31 @@ public class CarritoController extends SessionController {
     public String agregarAlCarrito(@RequestParam String nombre,
             @RequestParam TallaEnum talla,
             @RequestParam int cantidad,
-            HttpSession session) {
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
         ClientesModel cliente = (ClientesModel) session.getAttribute("clienteLogueado");
 
         if (cliente == null) {
             return "redirect:/login";
         }
 
-        // Buscar el producto exacto por nombre y talla
-        ProductoModel producto = productoRepository.findByNombreAndTalla(nombre, talla)
-                .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
-
-        if (cantidad > producto.getCantidad()) {
-            return "redirect:/carrito?error=No+haysuficiente+stock+para+agregar";
+        // Buscar el producto por nombre
+        List<ProductoModel> productos = productoRepository.findByNombre(nombre);
+        if (productos.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Producto no encontrado");
+            return "redirect:/Menu_Inicio";
+        }
+        
+        ProductoModel producto = productos.get(0); // Tomamos el primer producto que coincida con el nombre
+        
+        // Verificar si hay stock disponible para la talla seleccionada
+        int stockDisponible = productoService.obtenerCantidadTalla(producto, talla);
+        if (!productoService.verificarStockDisponible(producto, talla, cantidad)) {
+            redirectAttributes.addFlashAttribute("errorMessage", 
+                String.format("Stock insuficiente. Solo quedan %d unidades disponibles en talla %s", 
+                    stockDisponible, talla.toString()));
+            redirectAttributes.addFlashAttribute("stockDisponible", stockDisponible);
+            return "redirect:/Menu_Inicio";
         }
 
         CarritoModel carrito = cliente.getCarrito();
@@ -104,13 +122,15 @@ public class CarritoController extends SessionController {
 
         boolean existe = false;
         for (CarritoProductoModel item : carrito.getCarritoProductos()) {
-            if (item.getProducto().getNombre().equals(nombre) &&
-                    item.getProducto().getTalla() == talla) {
-
+            if (item.getProducto().getNombre().equals(nombre) && item.getTalla() == talla) {
                 int nuevaCantidad = item.getCantidad() + cantidad;
 
-                if (nuevaCantidad > producto.getCantidad()) {
-                    return "redirect:/carrito?error=No+haysuficiente+stock+para+agregar";
+                if (!productoService.verificarStockDisponible(producto, talla, nuevaCantidad)) {
+                    redirectAttributes.addFlashAttribute("errorMessage", 
+                        String.format("No se puede agregar más unidades. Solo quedan %d unidades disponibles en talla %s", 
+                            stockDisponible, talla.toString()));
+                    redirectAttributes.addFlashAttribute("stockDisponible", stockDisponible);
+                    return "redirect:/carrito";
                 }
 
                 item.setCantidad(nuevaCantidad);
@@ -121,7 +141,7 @@ public class CarritoController extends SessionController {
         }
 
         if (!existe) {
-            CarritoProductoModel nuevoItem = new CarritoProductoModel(carrito, producto, cantidad);
+            CarritoProductoModel nuevoItem = new CarritoProductoModel(carrito, producto, talla, cantidad);
             carrito.getCarritoProductos().add(nuevoItem);
             carritoProductoRepository.save(nuevoItem);
         }
@@ -132,7 +152,9 @@ public class CarritoController extends SessionController {
     @PostMapping("/actualizar/{productoId}")
     public String actualizarCantidad(@PathVariable Long productoId,
             @RequestParam int cantidad,
-            HttpSession session) {
+            @RequestParam TallaEnum talla,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
         ClientesModel cliente = (ClientesModel) session.getAttribute("clienteLogueado");
         if (cliente == null)
             return "redirect:/login";
@@ -142,9 +164,14 @@ public class CarritoController extends SessionController {
             return "redirect:/carrito";
 
         for (CarritoProductoModel item : carrito.getCarritoProductos()) {
-            if (item.getProducto().getCodigo().equals(productoId)) {
-                if (cantidad > item.getProducto().getCantidad()) {
-                    return "redirect:/carrito?error=La+cantidad+solicitada+excede+el+stock";
+            if (item.getProducto().getCodigo().equals(productoId) && item.getTalla() == talla) {
+                int stockDisponible = productoService.obtenerCantidadTalla(item.getProducto(), talla);
+                if (!productoService.verificarStockDisponible(item.getProducto(), talla, cantidad)) {
+                    redirectAttributes.addFlashAttribute("errorMessage", 
+                        String.format("La cantidad solicitada excede el stock disponible. Solo quedan %d unidades disponibles en talla %s", 
+                            stockDisponible, talla.toString()));
+                    redirectAttributes.addFlashAttribute("stockDisponible", stockDisponible);
+                    return "redirect:/carrito";
                 }
                 item.setCantidad(cantidad);
                 carritoProductoRepository.save(item);
@@ -167,19 +194,18 @@ public class CarritoController extends SessionController {
         if (carrito == null)
             return "redirect:/carrito";
 
-        // Buscar el producto en el carrito
         CarritoProductoModel itemEliminar = null;
         for (CarritoProductoModel item : carrito.getCarritoProductos()) {
-            if (item.getProducto().getNombre().equals(nombre) && item.getProducto().getTalla().equals(talla)) {
+            if (item.getProducto().getNombre().equals(nombre) && item.getTalla() == talla) {
                 itemEliminar = item;
                 break;
             }
         }
 
         if (itemEliminar != null) {
-            carrito.getCarritoProductos().remove(itemEliminar); // quitar de la lista
-            carritoProductoRepository.delete(itemEliminar); // borrar de BD
-            carritoRepository.save(carrito); // guardar carrito actualizado (opcional)
+            carrito.getCarritoProductos().remove(itemEliminar);
+            carritoProductoRepository.delete(itemEliminar); 
+            carritoRepository.save(carrito);
         }
 
         return "redirect:/carrito";

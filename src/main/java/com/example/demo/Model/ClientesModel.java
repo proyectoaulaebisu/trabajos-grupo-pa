@@ -26,6 +26,9 @@ public class ClientesModel {
 
     @Column(name = "contrasena", nullable = false)
     private String contrasena;
+    
+    @Column( name ="contraseña_enc", nullable = false)
+    private String contra_encriptada;
 
     @Column(name = "direccion", nullable = false)
     private String direccion;
@@ -42,13 +45,14 @@ public class ClientesModel {
 
     public ClientesModel() {}
 
-    public ClientesModel(long Id, String nombre, Date fecha_nac, String telefono, String email, String contrasena, String direccion, double saldo, String rol) {
+    public ClientesModel(long Id, String nombre, Date fecha_nac, String telefono, String email, String contrasena, String contra_encriptada, String direccion, double saldo, String rol) {
         this.Id = Id;
         this.nombre = nombre;
         this.fecha_nac = fecha_nac;
         this.telefono = telefono;
         this.email = email;
         this.contrasena = contrasena;
+        this.contra_encriptada = contra_encriptada;
         this.direccion = direccion;
         this.saldo = saldo;
         this.rol = rol;
@@ -100,6 +104,14 @@ public class ClientesModel {
 
     public void setContrasena(String contrasena) {
         this.contrasena = contrasena;
+    }
+
+    public String getContrasena_enc() {
+        return contra_encriptada;
+    }
+
+    public void setContraseña_enc(String contra_encriptada){
+        this.contra_encriptada = contra_encriptada;
     }
 
     public String getDireccion() {

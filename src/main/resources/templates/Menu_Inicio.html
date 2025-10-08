@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
 
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Menu Principal || Ebisu</title>
-    <link rel="stylesheet" href="/Main.css">
+    <link rel="stylesheet" href="/css/Main.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +16,14 @@
 </head>
 
 <body>
+    <!-- Modal de Error -->
+    <div id="errorModal" class="modal" th:if="${errorMessage}">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Error</h2>
+            <p th:text="${errorMessage}">Mensaje de error</p>
+        </div>
+    </div>
 
     <header>
         <div class="logo">
@@ -22,28 +32,30 @@
         <nav class="header_nav">
             <ul class="nav-ul">
                 <li class="nav-item"><a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a></li>
-                <li class="nav-item"><a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a></li>
+                
+                <!-- Solo mostrar carrito para clientes -->
+                <li class="nav-item" th:if="${cliente != null}">
+                    <a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a>
+                </li>
 
-                <li class="nav-item" 
-                    th:if="(${cliente != null and cliente.rol == 'ADMIN'}) or (${usuarioLogueado != null and usuarioLogueado.usrTipo == T(com.example.demo.Model.TipoUsuario).Administrador})">
+                <!-- Mostrar botón de administración si es admin -->
+                <li class="nav-item" th:if="${esAdmin}">
                     <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
                 </li>
 
-                <li class="nav-item" 
-                    th:if="${cliente == null and usuarioLogueado == null}">
-                    <a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a>
-                </li>
+                <div class="nav-item" sec:authorize="isAnonymous()">
+                    <a href="/login"><i class="fa-solid fa-right-from-bracket"></i> Login</a>
+                </div>
 
-                <li class="nav-item" 
-                    th:if="${cliente != null or usuarioLogueado != null}">
+                <div class="nav-item" sec:authorize="isAuthenticated()">
                     <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
-                </li>
+                </div>
+            
             </ul>
         </nav>
     </header>
 
     <div class="container">
-        <!-- Categorías -->
         <div class="categories">
             <h2>Categorías</h2>
             <ul>
@@ -54,7 +66,6 @@
             </ul>
         </div>
 
-        <!-- Productos -->
         <div class="products">
             <div th:each="productoDTO : ${productos}" class="product-card">
                 <img class="product-img"
@@ -85,6 +96,32 @@
 
     </div>
 
+    <script>
+        // Script para el modal
+        var modal = document.getElementById("errorModal");
+        var span = document.getElementsByClassName("close")[0];
+
+        // Cuando se carga la página, mostrar el modal si hay un error
+        window.onload = function() {
+            if(modal) {
+                modal.style.display = "block";
+            }
+        }
+
+        // Cuando el usuario hace click en (×), cerrar el modal
+        if(span) {
+            span.onclick = function() {
+                modal.style.display = "none";
+            }
+        }
+
+        // Cuando el usuario hace click fuera del modal, cerrarlo
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
 </body>
 
 </html>

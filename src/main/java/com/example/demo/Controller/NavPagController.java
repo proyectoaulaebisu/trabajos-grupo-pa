@@ -10,11 +10,11 @@ public class NavPagController {
     public String index() {
         return "index";
     }
-        @RequestMapping("/registroCl")
+
+    @RequestMapping("/registroCl")
     public String registroCl() {
         return "registroCl";
     }
-
 
     @RequestMapping("/login")
     public String login() {

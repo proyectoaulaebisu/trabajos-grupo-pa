@@ -20,15 +20,14 @@ public class UsuarioModel {
     private String email;
     @Column(name = "contrasena", nullable = false)
     private String contrasena;
-    @Enumerated(EnumType.STRING)
     @Column(name = "usrTipo", nullable = false)
-    private TipoUsuario usrTipo;
+    private String usrTipo;
     
 
     public UsuarioModel() {
     }
 
-    public UsuarioModel(int Id, String nombre, Date fecha_nac, String email, String contrasena, TipoUsuario usrTipo) {
+    public UsuarioModel(int Id, String nombre, Date fecha_nac, String email, String contrasena, String usrTipo) {
         this.Id = Id;
         this.nombre = nombre;
         this.fecha_nac = fecha_nac;
@@ -78,11 +77,11 @@ public class UsuarioModel {
         this.contrasena = contrasena;
     }
 
-    public TipoUsuario getUsrTipo() {
+    public String getUsrTipo() {
         return usrTipo;
     }
 
-    public void setUsrTipo(TipoUsuario usrTipo) {
+    public void setUsrTipo(String usrTipo) {
         this.usrTipo = usrTipo;
     }
 

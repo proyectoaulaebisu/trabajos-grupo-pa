@@ -19,11 +19,15 @@ public class DetalleVentaModel {
     private Integer cantidad;
     private Double subtotal;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "talla", nullable = false)
+    private TallaEnum talla;
     
-    public DetalleVentaModel(Long CompraId, VentaModel venta, ProductoModel producto, Integer cantidad, Double subtotal) {
+    public DetalleVentaModel(Long CompraId, VentaModel venta, ProductoModel producto, TallaEnum talla, Integer cantidad, Double subtotal) {
         this.CompraId = CompraId;
         this.venta = venta;
         this.producto = producto;
+        this.talla = talla;
         this.cantidad = cantidad;
         this.subtotal = subtotal;
     }
@@ -62,4 +66,11 @@ public class DetalleVentaModel {
         this.subtotal = subtotal;
     }
 
+    public TallaEnum getTalla() {
+        return talla;
+    }
+
+    public void setTalla(TallaEnum talla) {
+        this.talla = talla;
+    }
 }
