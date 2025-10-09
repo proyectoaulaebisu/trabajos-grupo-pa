@@ -86,10 +86,10 @@
                     <label for="nombre">Nombre:</label>
                     <input type="text" id="Nombre" th:field="*{nombre}" required />
 
-                    <div class="form_group"> //
-                        <label class="sub_title">Telefono</label> //
-                        <input class="form_style" type="text" th:field="*{telefono}" required> //
-                    </div> //
+                    <div class="form_group">
+                        <label class="sub_title">Telefono</label>
+                        <input class="form_style" type="text" th:field="*{telefono}" required>
+                    </div>
 
                     <label for="fecha_nac">Fecha_nac:</label>
                     <input class="form_style" type="date" th:field="*{fecha_nac}" th:attr="max=${fechaMaxima}" required>
@@ -100,17 +100,11 @@
                     <label for="contrasena">Contraseña:</label>
                     <input type="text" id="Contrasena" th:field="*{contrasena}" required />
 
-                    <div class="form_group"> //
-                        <label class="sub_title">Direccion</label> //
-                        <input class="form_style" type="text" th:field="*{direccion}" required> //
-                    </div> //
-
                     <label for="rol">Tipo de Usuario:</label>
-                    <select id="rol" th:field="*{rol}" required>
+                    <select id="rol" th:field="*{usrTipo}" required>
                         <option value="" disabled selected>Seleccione un tipo</option>
-                        <option th:value="${Administrador}">Administrador</option>
-                        <option th:value="${Asesor}">Asesor</option>
-                        <option th:value="${Cliente}">Cliente</option>
+                        <option value="Administrador">Administrador</option>
+                        <option value="Asesor">Asesor</option>
                     </select>
                     <button type="submit">Agregar Usuario</button>
                 </form>
@@ -139,6 +133,7 @@
                             <th>Documento</th>
                             <th>Nombre</th>
                             <th>Fecha Nacimiento</th>
+                            <th>Telefono</th>
                             <th>Email</th>
                             <th>Contrasena</th>
                             <th>TipoUsr</th>
@@ -150,9 +145,10 @@
                             <td th:text="${usuario.id}">Documento</td>
                             <td th:text="${usuario.nombre}">Nombre</td>
                             <td th:text="${usuario.fecha_nac}">Fecha_nac</td>
+                            <td th:text="${usuario.telefono}">Telefono</td>
                             <td th:text="${usuario.email}">Email</td>
                             <td th:text="${usuario.contrasena}">Contrasena</td>
-                            <td th:text="${usuario.rol}">UsrTipo</td>
+                            <td th:text="${usuario.usrTipo}">UsrTipo</td>
                             <td>
                                 <a th:href="@{'/formularioUsuarios?id=' + ${usuario.id}}">Editar</a>
                                 <form th:action="@{'/eliminarUsuario/' + ${usuario.id}}" method="post"

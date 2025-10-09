@@ -10,6 +10,7 @@ import com.example.demo.Repository.CarritoRepository;
 import com.example.demo.Repository.ClientesRepository;
 import com.example.demo.Repository.ProductoRepository;
 import com.example.demo.Service.ProductoService;
+import com.example.demo.Service.AuthUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,14 +41,13 @@ public class CarritoController {
     @Autowired
     private ProductoService productoService;
 
-    // ✅ Método para obtener Cliente desde UserDetails
-    private ClientesModel getClienteFromUser(UserDetails userDetails) {
-        return clientesRepository.findByEmail(userDetails.getUsername());
-    }
+    @Autowired
+    private AuthUtils authUtils;
+
 
     @GetMapping("/carrito")
     public String verCarrito(@AuthenticationPrincipal UserDetails user, Model model) {
-        ClientesModel cliente = getClienteFromUser(user);
+        ClientesModel cliente = authUtils.getCliente(user);
         if (cliente == null) {
             return "redirect:/login";
         }
@@ -81,7 +81,7 @@ public class CarritoController {
                                    @RequestParam TallaEnum talla,
                                    @RequestParam int cantidad,
                                    RedirectAttributes redirectAttributes) {
-        ClientesModel cliente = getClienteFromUser(user);
+        ClientesModel cliente = authUtils.getCliente(user);
         if (cliente == null) return "redirect:/login";
 
         List<ProductoModel> productos = productoRepository.findByNombre(nombre);
@@ -143,7 +143,7 @@ public class CarritoController {
                                      @RequestParam int cantidad,
                                      @RequestParam TallaEnum talla,
                                      RedirectAttributes redirectAttributes) {
-        ClientesModel cliente = getClienteFromUser(user);
+        ClientesModel cliente = authUtils.getCliente(user);
         if (cliente == null) return "redirect:/login";
 
         CarritoModel carrito = cliente.getCarrito();
@@ -171,7 +171,7 @@ public class CarritoController {
     public String eliminarProductoDelCarrito(@AuthenticationPrincipal UserDetails user,
                                             @RequestParam String nombre,
                                             @RequestParam TallaEnum talla) {
-        ClientesModel cliente = getClienteFromUser(user);
+        ClientesModel cliente = authUtils.getCliente(user);
         if (cliente == null) return "redirect:/login";
 
         CarritoModel carrito = cliente.getCarrito();

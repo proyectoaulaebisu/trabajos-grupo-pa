@@ -72,9 +72,12 @@ public class DataLoader {
                         LocalDate.of(1980 + random.nextInt(20),
                                 1 + random.nextInt(12),
                                 1 + random.nextInt(28))));
+                admin.setTelefono(faker.phoneNumber().phoneNumber());
                 admin.setEmail("admin" + i + "@empresa.com");
                 admin.setUsrTipo("Administrador");
-                admin.setContrasena(passwordEncoder.encode("admin123"));
+                String password = "admin" + i;
+                admin.setContrasena(password);
+                admin.setContrasena_enc(passwordEncoder.encode(password));
                 usuarioRepo.save(admin);
             }
 
@@ -87,9 +90,12 @@ public class DataLoader {
                         LocalDate.of(1980 + random.nextInt(20),
                                 1 + random.nextInt(12),
                                 1 + random.nextInt(28))));
+                asesor.setTelefono(faker.phoneNumber().phoneNumber());
                 asesor.setEmail("asesor" + i + "@empresa.com");
                 asesor.setUsrTipo("Asesor");
-                asesor.setContrasena(passwordEncoder.encode("asesor123"));
+                String password = "asesor" + i;
+                asesor.setContrasena(password);
+                asesor.setContrasena_enc(passwordEncoder.encode(password));
                 usuarioRepo.save(asesor);
             }
 

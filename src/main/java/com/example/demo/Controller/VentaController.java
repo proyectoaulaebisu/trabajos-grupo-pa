@@ -3,13 +3,16 @@ package com.example.demo.Controller;
 import com.example.demo.Model.*;
 import com.example.demo.Repository.*;
 import com.example.demo.Service.ProductoService;
+import com.example.demo.Service.AuthUtils;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,33 +35,40 @@ public class VentaController {
     @Autowired
     private ProductoService productoService;
 
+    @Autowired
+    private AuthUtils authUtils;
+
     // ------------------- MOSTRAR FACTURA -------------------
     @GetMapping("/factura")
-    @PreAuthorize("hasRole('CLIENTE')")
-    public String mostrarFactura(Model model,
-                                 @AuthenticationPrincipal ClientesModel cliente) {
-        if (cliente != null) {
-            CarritoModel carrito = cliente.getCarrito();
-            if (carrito != null) {
-                float total = 0;
-                for (CarritoProductoModel item : carrito.getCarritoProductos()) {
-                    total += item.getProducto().getPrecio() * item.getCantidad();
-                }
-                carrito.setCostoCarrito(total);
-                model.addAttribute("carrito", carrito);
-            }
+    @PreAuthorize("hasRole('Cliente')")
+    public String mostrarFactura(@AuthenticationPrincipal UserDetails user, Model model) {
+        ClientesModel cliente = authUtils.getCliente(user);
+        if (cliente == null) return "redirect:/login";
+
+        CarritoModel carrito = cliente.getCarrito();
+        if (carrito == null || carrito.getCarritoProductos().isEmpty()) {
+            model.addAttribute("error", "Tu carrito está vacío.");
+            model.addAttribute("carrito", new CarritoModel());
+            return "factura";
         }
+
+        float total = 0;
+        for (CarritoProductoModel item : carrito.getCarritoProductos()) {
+            total += item.getProducto().getPrecio() * item.getCantidad();
+        }
+        carrito.setCostoCarrito(total);
+        carritoRepository.save(carrito);
+
+        model.addAttribute("carrito", carrito);
         return "factura";
     }
 
     // ------------------- PROCESAR VENTA -------------------
     @PostMapping("/procesar-venta")
-    @PreAuthorize("hasRole('CLIENTE')")
-    public String procesarVenta(@AuthenticationPrincipal ClientesModel cliente,
-                                Model model) {
-        if (cliente == null) {
-            return "redirect:/login";
-        }
+    @PreAuthorize("hasRole('Cliente')")
+    public String procesarVenta(@AuthenticationPrincipal UserDetails user, Model model) {
+        ClientesModel cliente = authUtils.getCliente(user);
+        if (cliente == null) return "redirect:/login";
 
         CarritoModel carrito = cliente.getCarrito();
         if (carrito == null || carrito.getCarritoProductos().isEmpty()) {
@@ -75,7 +85,6 @@ public class VentaController {
             ProductoModel producto = item.getProducto();
             int cantidadVendida = item.getCantidad();
 
-            // Verificar stock para la talla específica
             if (!productoService.verificarStockDisponible(producto, item.getTalla(), cantidadVendida)) {
                 model.addAttribute("error", "Stock insuficiente para el producto " 
                         + producto.getNombre() + " en talla " + item.getTalla());
@@ -83,7 +92,6 @@ public class VentaController {
                 return "factura";
             }
 
-            // Actualizar stock de la talla específica
             productoService.restarCantidadTalla(producto, item.getTalla(), cantidadVendida);
             productoRepository.save(producto);
 

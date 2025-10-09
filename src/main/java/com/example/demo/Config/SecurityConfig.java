@@ -86,7 +86,7 @@ public class SecurityConfig {
             var usuario = usuariorepo.findByEmail(username);
             if (usuario != null) {
                 return User.withUsername(usuario.getEmail())
-                        .password(usuario.getContrasena()) // ya está encriptada
+                        .password(usuario.getContrasena_enc()) // ya está encriptada
                         .authorities(new SimpleGrantedAuthority("ROLE_" + usuario.getUsrTipo()))
                         .build();
             }

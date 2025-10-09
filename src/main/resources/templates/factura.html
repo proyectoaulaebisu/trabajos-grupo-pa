@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+    xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 
 <head>
     <meta charset="UTF-8">
@@ -56,7 +58,7 @@
     <div class="factura-container">
         <div class="detalles-factura">
             <h3>Resumen de la Compra</h3>
-            <ul>
+            <ul th:if="${carrito != null and carrito.carritoProductos != null}">
                 <li th:each="item : ${carrito.carritoProductos}">
                     <img class="factura-img-producto" th:src="${item.producto.imagenUrl}" alt="Imagen del producto" />
                     <span th:text="${item.producto.nombre}">Producto</span>

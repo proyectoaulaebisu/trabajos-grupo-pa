@@ -127,7 +127,7 @@ public class ProductoController {
 
     // ------------------- REPONER STOCK -------------------
     @GetMapping("/reponer")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('ASESOR')")
+    @PreAuthorize("hasRole('Administrador') or hasRole('Asesor')")
     public String mostrarProductosBajos(Model model) {
 
         List<ProductoModel> productos = productoRepository.findAll();
