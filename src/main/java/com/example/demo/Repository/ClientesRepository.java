@@ -15,6 +15,6 @@ public interface ClientesRepository extends JpaRepository<ClientesModel, Long> {
 
     Page<ClientesModel> findByEmailContaining(String email, Pageable pageable);
 
-    @Query("SELECT u FROM UsuarioModel u WHERE u.id = :id OR u.email LIKE %:email%")
-    Page<ClientesModel> findByIdOrEmail(@Param("id") Long id, @Param("email") String email, Pageable pageable);
+    @Query("SELECT c FROM ClientesModel c WHERE c.id = :id OR c.email LIKE %:email%")
+Page<ClientesModel> findByIdOrEmail(@Param("id") Long id, @Param("email") String email, Pageable pageable);
 }

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,29 +30,39 @@
             <img src="img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
         </div>
         <nav class="header_nav">
+
             <ul class="nav-ul">
-                <li class="nav-item"><a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a></li>
-                
-                <!-- Solo mostrar carrito para clientes -->
-                <li class="nav-item" th:if="${cliente != null}">
+                <li class="nav-item">
+                    <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
+                </li>
+
+                <!-- Solo mostrar carrito a clientes -->
+                <li class="nav-item" sec:authorize="hasRole('Cliente')">
                     <a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a>
                 </li>
 
-                <!-- Mostrar botón de administración si es admin -->
-                <li class="nav-item" th:if="${esAdmin}">
+                <!-- Mostrar botón de administración a admins o asesores -->
+                <li class="nav-item" sec:authorize="hasAnyRole('Administrador','Asesor')">
                     <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
                 </li>
 
-                <div class="nav-item" sec:authorize="isAnonymous()">
-                    <a href="/login"><i class="fa-solid fa-right-from-bracket"></i> Login</a>
-                </div>
+                <!-- Mostrar Login solo si NO hay sesión -->
+                <li class="nav-item" sec:authorize="isAnonymous()">
+                    <a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a>
+                </li>
 
-                <div class="nav-item" sec:authorize="isAuthenticated()">
-                    <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
-                </div>
-            
+                <!-- Mostrar Logout solo si hay sesión -->
+                <li sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post" style="display:inline;">
+                        <button type="submit"
+                            style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;">
+                            <i class="fa-solid fa-right-to-bracket"></i> Logout
+                        </button>
+                    </form>
+                </li>
             </ul>
         </nav>
+
     </header>
 
     <div class="container">
@@ -102,21 +112,21 @@
         var span = document.getElementsByClassName("close")[0];
 
         // Cuando se carga la página, mostrar el modal si hay un error
-        window.onload = function() {
-            if(modal) {
+        window.onload = function () {
+            if (modal) {
                 modal.style.display = "block";
             }
         }
 
         // Cuando el usuario hace click en (×), cerrar el modal
-        if(span) {
-            span.onclick = function() {
+        if (span) {
+            span.onclick = function () {
                 modal.style.display = "none";
             }
         }
 
         // Cuando el usuario hace click fuera del modal, cerrarlo
-        window.onclick = function(event) {
+        window.onclick = function (event) {
             if (event.target == modal) {
                 modal.style.display = "none";
             }

@@ -5,25 +5,25 @@ import com.example.demo.Model.CarritoProductoModel;
 import com.example.demo.Model.ClientesModel;
 import com.example.demo.Model.ProductoModel;
 import com.example.demo.Model.TallaEnum;
-import com.example.demo.Model.UsuarioModel;
 import com.example.demo.Repository.CarritoProductoRepository;
 import com.example.demo.Repository.CarritoRepository;
 import com.example.demo.Repository.ClientesRepository;
 import com.example.demo.Repository.ProductoRepository;
 import com.example.demo.Service.ProductoService;
 
-import jakarta.servlet.http.HttpSession;
-
 import java.util.ArrayList;
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
-public class CarritoController extends SessionController {
+public class CarritoController {
 
     @Autowired
     private CarritoRepository carritoRepository;
@@ -40,23 +40,18 @@ public class CarritoController extends SessionController {
     @Autowired
     private ProductoService productoService;
 
+    // ✅ Método para obtener Cliente desde UserDetails
+    private ClientesModel getClienteFromUser(UserDetails userDetails) {
+        return clientesRepository.findByEmail(userDetails.getUsername());
+    }
+
     @GetMapping("/carrito")
-    public String verCarrito(HttpSession session, Model model) {
-        ClientesModel cliente = (ClientesModel) session.getAttribute("clienteLogueado");
-        UsuarioModel usuario = (UsuarioModel) session.getAttribute("usuarioLogueado");
-
-        if (cliente == null && usuario == null) {
-            return "redirect:/login";
-        }
-
-        model.addAttribute("cliente", cliente);
-        model.addAttribute("usuarioLogueado", usuario);
-
-            agregarSesion( session, model);
-            
+    public String verCarrito(@AuthenticationPrincipal UserDetails user, Model model) {
+        ClientesModel cliente = getClienteFromUser(user);
         if (cliente == null) {
             return "redirect:/login";
         }
+
         CarritoModel carrito = cliente.getCarrito();
         if (carrito == null) {
             carrito = new CarritoModel();
@@ -81,33 +76,27 @@ public class CarritoController extends SessionController {
     }
 
     @PostMapping("/agregarAlCarrito")
-    public String agregarAlCarrito(@RequestParam String nombre,
-            @RequestParam TallaEnum talla,
-            @RequestParam int cantidad,
-            HttpSession session,
-            RedirectAttributes redirectAttributes) {
-        ClientesModel cliente = (ClientesModel) session.getAttribute("clienteLogueado");
+    public String agregarAlCarrito(@AuthenticationPrincipal UserDetails user,
+                                   @RequestParam String nombre,
+                                   @RequestParam TallaEnum talla,
+                                   @RequestParam int cantidad,
+                                   RedirectAttributes redirectAttributes) {
+        ClientesModel cliente = getClienteFromUser(user);
+        if (cliente == null) return "redirect:/login";
 
-        if (cliente == null) {
-            return "redirect:/login";
-        }
-
-        // Buscar el producto por nombre
         List<ProductoModel> productos = productoRepository.findByNombre(nombre);
         if (productos.isEmpty()) {
             redirectAttributes.addFlashAttribute("errorMessage", "Producto no encontrado");
             return "redirect:/Menu_Inicio";
         }
         
-        ProductoModel producto = productos.get(0); // Tomamos el primer producto que coincida con el nombre
-        
-        // Verificar si hay stock disponible para la talla seleccionada
+        ProductoModel producto = productos.get(0);
+
         int stockDisponible = productoService.obtenerCantidadTalla(producto, talla);
         if (!productoService.verificarStockDisponible(producto, talla, cantidad)) {
             redirectAttributes.addFlashAttribute("errorMessage", 
                 String.format("Stock insuficiente. Solo quedan %d unidades disponibles en talla %s", 
                     stockDisponible, talla.toString()));
-            redirectAttributes.addFlashAttribute("stockDisponible", stockDisponible);
             return "redirect:/Menu_Inicio";
         }
 
@@ -129,7 +118,6 @@ public class CarritoController extends SessionController {
                     redirectAttributes.addFlashAttribute("errorMessage", 
                         String.format("No se puede agregar más unidades. Solo quedan %d unidades disponibles en talla %s", 
                             stockDisponible, talla.toString()));
-                    redirectAttributes.addFlashAttribute("stockDisponible", stockDisponible);
                     return "redirect:/carrito";
                 }
 
@@ -150,18 +138,16 @@ public class CarritoController extends SessionController {
     }
 
     @PostMapping("/actualizar/{productoId}")
-    public String actualizarCantidad(@PathVariable Long productoId,
-            @RequestParam int cantidad,
-            @RequestParam TallaEnum talla,
-            HttpSession session,
-            RedirectAttributes redirectAttributes) {
-        ClientesModel cliente = (ClientesModel) session.getAttribute("clienteLogueado");
-        if (cliente == null)
-            return "redirect:/login";
+    public String actualizarCantidad(@AuthenticationPrincipal UserDetails user,
+                                     @PathVariable Long productoId,
+                                     @RequestParam int cantidad,
+                                     @RequestParam TallaEnum talla,
+                                     RedirectAttributes redirectAttributes) {
+        ClientesModel cliente = getClienteFromUser(user);
+        if (cliente == null) return "redirect:/login";
 
         CarritoModel carrito = cliente.getCarrito();
-        if (carrito == null)
-            return "redirect:/carrito";
+        if (carrito == null) return "redirect:/carrito";
 
         for (CarritoProductoModel item : carrito.getCarritoProductos()) {
             if (item.getProducto().getCodigo().equals(productoId) && item.getTalla() == talla) {
@@ -170,7 +156,6 @@ public class CarritoController extends SessionController {
                     redirectAttributes.addFlashAttribute("errorMessage", 
                         String.format("La cantidad solicitada excede el stock disponible. Solo quedan %d unidades disponibles en talla %s", 
                             stockDisponible, talla.toString()));
-                    redirectAttributes.addFlashAttribute("stockDisponible", stockDisponible);
                     return "redirect:/carrito";
                 }
                 item.setCantidad(cantidad);
@@ -183,16 +168,14 @@ public class CarritoController extends SessionController {
     }
 
     @PostMapping("/eliminarC")
-    public String eliminarProductoDelCarrito(@RequestParam String nombre,
-            @RequestParam TallaEnum talla,
-            HttpSession session) {
-        ClientesModel cliente = (ClientesModel) session.getAttribute("clienteLogueado");
-        if (cliente == null)
-            return "redirect:/login";
+    public String eliminarProductoDelCarrito(@AuthenticationPrincipal UserDetails user,
+                                            @RequestParam String nombre,
+                                            @RequestParam TallaEnum talla) {
+        ClientesModel cliente = getClienteFromUser(user);
+        if (cliente == null) return "redirect:/login";
 
         CarritoModel carrito = cliente.getCarrito();
-        if (carrito == null)
-            return "redirect:/carrito";
+        if (carrito == null) return "redirect:/carrito";
 
         CarritoProductoModel itemEliminar = null;
         for (CarritoProductoModel item : carrito.getCarritoProductos()) {
@@ -210,5 +193,4 @@ public class CarritoController extends SessionController {
 
         return "redirect:/carrito";
     }
-
 }

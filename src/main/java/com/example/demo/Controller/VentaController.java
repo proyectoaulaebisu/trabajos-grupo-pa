@@ -1,26 +1,21 @@
 package com.example.demo.Controller;
 
-import com.example.demo.Model.CarritoModel;
-import com.example.demo.Model.CarritoProductoModel;
-import com.example.demo.Model.ClientesModel;
-import com.example.demo.Model.DetalleVentaModel;
-import com.example.demo.Model.ProductoModel;
-import com.example.demo.Model.VentaModel;
+import com.example.demo.Model.*;
+import com.example.demo.Repository.*;
 import com.example.demo.Service.ProductoService;
-import com.example.demo.Repository.VentaRepository;
-import com.example.demo.Repository.CarritoRepository;
-import com.example.demo.Repository.ClientesRepository;
-import com.example.demo.Repository.ProductoRepository;
-import jakarta.servlet.http.HttpSession;
-import java.util.ArrayList;
-import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Controller
-public class VentaController extends SessionController {
+public class VentaController {
 
     @Autowired
     private VentaRepository ventaRepository;
@@ -30,34 +25,41 @@ public class VentaController extends SessionController {
 
     @Autowired
     private ClientesRepository clientesRepository;
-    
+
     @Autowired
     private ProductoRepository productoRepository;
-    
+
     @Autowired
     private ProductoService productoService;
 
+    // ------------------- MOSTRAR FACTURA -------------------
     @GetMapping("/factura")
-    public String mostrarFactura(Model model,  HttpSession session) {
-        ClientesModel cliente = (ClientesModel) session.getAttribute("clienteLogueado");
+    @PreAuthorize("hasRole('CLIENTE')")
+    public String mostrarFactura(Model model,
+                                 @AuthenticationPrincipal ClientesModel cliente) {
         if (cliente != null) {
             CarritoModel carrito = cliente.getCarrito();
-            float total = 0;
-            for (CarritoProductoModel item : carrito.getCarritoProductos()) {
-                total += item.getProducto().getPrecio() * item.getCantidad();
+            if (carrito != null) {
+                float total = 0;
+                for (CarritoProductoModel item : carrito.getCarritoProductos()) {
+                    total += item.getProducto().getPrecio() * item.getCantidad();
+                }
+                carrito.setCostoCarrito(total);
+                model.addAttribute("carrito", carrito);
             }
-            carrito.setCostoCarrito(total);
-            model.addAttribute("carrito", carrito);
         }
         return "factura";
     }
 
+    // ------------------- PROCESAR VENTA -------------------
     @PostMapping("/procesar-venta")
-    public String procesarVenta( HttpSession session, Model model) {
-        ClientesModel cliente = (ClientesModel) session.getAttribute("clienteLogueado");
+    @PreAuthorize("hasRole('CLIENTE')")
+    public String procesarVenta(@AuthenticationPrincipal ClientesModel cliente,
+                                Model model) {
         if (cliente == null) {
             return "redirect:/login";
         }
+
         CarritoModel carrito = cliente.getCarrito();
         if (carrito == null || carrito.getCarritoProductos().isEmpty()) {
             return "redirect:/carrito?error=El+carrito+está+vacío";
@@ -75,16 +77,19 @@ public class VentaController extends SessionController {
 
             // Verificar stock para la talla específica
             if (!productoService.verificarStockDisponible(producto, item.getTalla(), cantidadVendida)) {
-                model.addAttribute("error", "Stock insuficiente para el producto " + producto.getNombre() + " en talla " + item.getTalla());
+                model.addAttribute("error", "Stock insuficiente para el producto " 
+                        + producto.getNombre() + " en talla " + item.getTalla());
                 model.addAttribute("carrito", carrito);
                 return "factura";
             }
-            
-            // Actualizar el stock de la talla específica
+
+            // Actualizar stock de la talla específica
             productoService.restarCantidadTalla(producto, item.getTalla(), cantidadVendida);
             productoRepository.save(producto);
+
             double subtotal = producto.getPrecio() * cantidadVendida;
             totalVenta += subtotal;
+
             DetalleVentaModel detalle = new DetalleVentaModel();
             detalle.setVenta(venta);
             detalle.setProducto(producto);
@@ -93,6 +98,7 @@ public class VentaController extends SessionController {
             detalle.setSubtotal(subtotal);
             detalles.add(detalle);
         }
+
         venta.setTotal(totalVenta);
         venta.setDetalles(detalles);
 
@@ -105,9 +111,11 @@ public class VentaController extends SessionController {
         cliente.setSaldo(cliente.getSaldo() - totalVenta);
         clientesRepository.save(cliente);
         ventaRepository.save(venta);
+
         carrito.getCarritoProductos().clear();
         carrito.setCostoCarrito(0);
         carritoRepository.save(carrito);
+
         model.addAttribute("venta", venta);
         return "facturaCompleta";
     }

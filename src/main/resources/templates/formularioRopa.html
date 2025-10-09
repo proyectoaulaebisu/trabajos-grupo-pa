@@ -17,15 +17,33 @@
         </div>
         <nav class="header_nav">
             <ul class="nav-ul">
-                <li class="nav-item"><a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a></li>
-                <li class="nav-item"><a href="/vistaAdmin"><i class="fa-solid fa-screwdriver-wrench"></i> Administrar</a></li>
+                <li class="nav-item">
+                    <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
+                </li>
 
-                <li class="nav-item" th:if="${cliente == null and usuarioLogueado == null}">
+                <!-- Solo mostrar carrito a clientes -->
+                <li class="nav-item" sec:authorize="hasRole('Cliente')">
+                    <a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a>
+                </li>
+
+                <!-- Mostrar botón de administración a admins o asesores -->
+                <li class="nav-item" sec:authorize="hasAnyRole('Administrador','Asesor')">
+                    <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
+                </li>
+
+                <!-- Mostrar Login solo si NO hay sesión -->
+                <li class="nav-item" sec:authorize="isAnonymous()">
                     <a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a>
                 </li>
 
-                <li class="nav-item" th:if="${cliente != null or usuarioLogueado != null}">
-                    <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                <!-- Mostrar Logout solo si hay sesión -->
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post" style="display:inline;">
+                        <button type="submit"
+                            style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        </button>
+                    </form>
                 </li>
             </ul>
         </nav>
@@ -72,10 +90,9 @@
                     <label for="categoria">Categoría:</label>
                     <select id="categoria" th:field="*{categoria}" required>
                         <option value="">Seleccione una categoría</option>
-                        <option th:each="cat : ${categorias}" 
-                                th:value="${cat.name()}" 
-                                th:text="${#strings.capitalize(#strings.toLowerCase(cat.name().replace('_', ' ')))}"
-                                th:selected="${producto.categoria == cat.name()}">
+                        <option th:each="cat : ${categorias}" th:value="${cat.name()}"
+                            th:text="${#strings.capitalize(#strings.toLowerCase(cat.name().replace('_', ' ')))}"
+                            th:selected="${producto.categoria == cat.name()}">
                         </option>
                     </select>
 
@@ -84,34 +101,25 @@
                         <div class="tallas-grid">
                             <div th:each="t : ${tallas}" class="talla-item">
                                 <div class="talla-checkbox">
-                                    <input type="checkbox" 
-                                           th:id="'talla_' + ${t}"
-                                           th:name="tallas"
-                                           th:value="${t}"
-                                           th:checked="${producto.tallasCantidades != null and producto.tallasCantidades.containsKey(t.toString())}"
-                                           onchange="toggleCantidad(this)"/>
+                                    <input type="checkbox" th:id="'talla_' + ${t}" th:name="tallas" th:value="${t}"
+                                        th:checked="${producto.tallasCantidades != null and producto.tallasCantidades.containsKey(t.toString())}"
+                                        onchange="toggleCantidad(this)" />
                                     <label th:for="'talla_' + ${t}" th:text="${t}"></label>
                                 </div>
                                 <div class="talla-cantidad">
-                                    <input type="number" 
-                                           th:id="'cantidad_' + ${t}"
-                                           th:name="'tallasCantidades[' + ${t} + ']'"
-                                           th:value="${producto.tallasCantidades != null ? producto.tallasCantidades.get(t.toString()) : ''}"
-                                           placeholder="Cantidad"
-                                           min="1"
-                                           th:disabled="${producto.tallasCantidades == null or !producto.tallasCantidades.containsKey(t.toString())}"/>
+                                    <input type="number" th:id="'cantidad_' + ${t}"
+                                        th:name="'tallasCantidades[' + ${t} + ']'"
+                                        th:value="${producto.tallasCantidades != null ? producto.tallasCantidades.get(t.toString()) : ''}"
+                                        placeholder="Cantidad" min="1"
+                                        th:disabled="${producto.tallasCantidades == null or !producto.tallasCantidades.containsKey(t.toString())}" />
                                 </div>
                             </div>
                         </div>
                     </div>
                     <label for="imagen">Imagen del producto:</label>
                     <div class="image-upload-container">
-                        <input type="file" 
-                               id="imagen" 
-                               name="imagen" 
-                               accept=".jpg,.jpeg,.png,.webp"
-                               class="image-upload-input" 
-                               onchange="mostrarVistaPrevia(this)"/>
+                        <input type="file" id="imagen" name="imagen" accept=".jpg,.jpeg,.png,.webp"
+                            class="image-upload-input" onchange="mostrarVistaPrevia(this)" />
                         <label for="imagen" class="image-upload-label">
                             <i class="fa-solid fa-upload"></i>
                             Seleccionar imagen
@@ -123,106 +131,106 @@
                     <button type="submit" onclick="return validarFormulario()">Agregar Producto</button>
 
                     <script>
-                    function validarFormulario() {
-                        const categoria = document.getElementById('categoria').value;
-                        if (!categoria) {
-                            alert('Por favor, seleccione una categoría.');
-                            return false;
-                        }
-
-                        // Verificar que al menos una talla esté seleccionada
-                        const tallasSeleccionadas = document.querySelectorAll('.talla-checkbox input[type="checkbox"]:checked');
-                        if (tallasSeleccionadas.length === 0) {
-                            alert('Por favor, seleccione al menos una talla y su cantidad.');
-                            return false;
-                        }
-
-                        // Verificar que todas las tallas seleccionadas tengan cantidad
-                        let cantidadesValidas = true;
-                        tallasSeleccionadas.forEach(checkbox => {
-                            const cantidadInput = document.getElementById('cantidad_' + checkbox.value);
-                            if (!cantidadInput.value || parseInt(cantidadInput.value) < 1) {
-                                cantidadesValidas = false;
-                            }
-                        });
-
-                        if (!cantidadesValidas) {
-                            alert('Por favor, asegúrese de que todas las tallas seleccionadas tengan una cantidad válida.');
-                            return false;
-                        }
-
-                        return true;
-                    }
-                    
-                    function mostrarVistaPrevia(input) {
-                        const preview = document.getElementById('imagePreview');
-                        const imagenUrlInput = document.getElementById('imagenUrl');
-                        
-                        if (input.files && input.files[0]) {
-                            const file = input.files[0];
-                            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-                            
-                            if (!validTypes.includes(file.type)) {
-                                alert('Por favor, seleccione una imagen en formato JPG, JPEG, PNG o WEBP');
-                                input.value = '';
-                                return;
+                        function validarFormulario() {
+                            const categoria = document.getElementById('categoria').value;
+                            if (!categoria) {
+                                alert('Por favor, seleccione una categoría.');
+                                return false;
                             }
 
-                            if (file.size > 5 * 1024 * 1024) { // 5MB
-                                alert('La imagen es demasiado grande. Por favor, seleccione una imagen menor a 5MB');
-                                input.value = '';
-                                return;
+                            // Verificar que al menos una talla esté seleccionada
+                            const tallasSeleccionadas = document.querySelectorAll('.talla-checkbox input[type="checkbox"]:checked');
+                            if (tallasSeleccionadas.length === 0) {
+                                alert('Por favor, seleccione al menos una talla y su cantidad.');
+                                return false;
                             }
 
-                            const reader = new FileReader();
-                            
-                            reader.onload = function(e) {
-                                preview.innerHTML = `<img src="${e.target.result}" class="preview-image" />`;
-                                
-                                // Generar un nombre de archivo único basado en timestamp
-                                const timestamp = new Date().getTime();
-                                const extension = file.name.split('.').pop().toLowerCase();
-                                const fileName = `img/ImgProductos/producto_${timestamp}.${extension}`;
-                                imagenUrlInput.value = fileName;
+                            // Verificar que todas las tallas seleccionadas tengan cantidad
+                            let cantidadesValidas = true;
+                            tallasSeleccionadas.forEach(checkbox => {
+                                const cantidadInput = document.getElementById('cantidad_' + checkbox.value);
+                                if (!cantidadInput.value || parseInt(cantidadInput.value) < 1) {
+                                    cantidadesValidas = false;
+                                }
+                            });
 
-                                // Mostrar información de la imagen
-                                preview.innerHTML += `
+                            if (!cantidadesValidas) {
+                                alert('Por favor, asegúrese de que todas las tallas seleccionadas tengan una cantidad válida.');
+                                return false;
+                            }
+
+                            return true;
+                        }
+
+                        function mostrarVistaPrevia(input) {
+                            const preview = document.getElementById('imagePreview');
+                            const imagenUrlInput = document.getElementById('imagenUrl');
+
+                            if (input.files && input.files[0]) {
+                                const file = input.files[0];
+                                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+
+                                if (!validTypes.includes(file.type)) {
+                                    alert('Por favor, seleccione una imagen en formato JPG, JPEG, PNG o WEBP');
+                                    input.value = '';
+                                    return;
+                                }
+
+                                if (file.size > 5 * 1024 * 1024) { // 5MB
+                                    alert('La imagen es demasiado grande. Por favor, seleccione una imagen menor a 5MB');
+                                    input.value = '';
+                                    return;
+                                }
+
+                                const reader = new FileReader();
+
+                                reader.onload = function (e) {
+                                    preview.innerHTML = `<img src="${e.target.result}" class="preview-image" />`;
+
+                                    // Generar un nombre de archivo único basado en timestamp
+                                    const timestamp = new Date().getTime();
+                                    const extension = file.name.split('.').pop().toLowerCase();
+                                    const fileName = `img/ImgProductos/producto_${timestamp}.${extension}`;
+                                    imagenUrlInput.value = fileName;
+
+                                    // Mostrar información de la imagen
+                                    preview.innerHTML += `
                                     <div class="image-info">
                                         <p>Nombre: ${file.name}</p>
                                         <p>Tamaño: ${(file.size / 1024).toFixed(2)} KB</p>
                                         <p>Formato: ${extension.toUpperCase()}</p>
                                     </div>`;
+                                }
+
+                                reader.readAsDataURL(file);
                             }
-                            
-                            reader.readAsDataURL(file);
                         }
-                    }
 
-                    function toggleCantidad(checkbox) {
-                        const talla = checkbox.value;
-                        const cantidadInput = document.getElementById('cantidad_' + talla);
-                        
-                        if (checkbox.checked) {
-                            cantidadInput.disabled = false;
-                            cantidadInput.required = true;
-                            cantidadInput.value = cantidadInput.value || "1";  // Mantener el valor existente o usar 1 como defecto
-                        } else {
-                            cantidadInput.disabled = true;
-                            cantidadInput.required = false;
-                            cantidadInput.value = "";
-                        }
-                    }
+                        function toggleCantidad(checkbox) {
+                            const talla = checkbox.value;
+                            const cantidadInput = document.getElementById('cantidad_' + talla);
 
-                    // Inicializar los checkboxes y cantidades al cargar la página
-                    document.addEventListener('DOMContentLoaded', function() {
-                        document.querySelectorAll('.talla-checkbox input[type="checkbox"]').forEach(checkbox => {
-                            const cantidadInput = document.getElementById('cantidad_' + checkbox.value);
-                            if (cantidadInput && cantidadInput.value) {
-                                checkbox.checked = true;
+                            if (checkbox.checked) {
                                 cantidadInput.disabled = false;
+                                cantidadInput.required = true;
+                                cantidadInput.value = cantidadInput.value || "1";  // Mantener el valor existente o usar 1 como defecto
+                            } else {
+                                cantidadInput.disabled = true;
+                                cantidadInput.required = false;
+                                cantidadInput.value = "";
                             }
+                        }
+
+                        // Inicializar los checkboxes y cantidades al cargar la página
+                        document.addEventListener('DOMContentLoaded', function () {
+                            document.querySelectorAll('.talla-checkbox input[type="checkbox"]').forEach(checkbox => {
+                                const cantidadInput = document.getElementById('cantidad_' + checkbox.value);
+                                if (cantidadInput && cantidadInput.value) {
+                                    checkbox.checked = true;
+                                    cantidadInput.disabled = false;
+                                }
+                            });
                         });
-                    });
                     </script>
                 </form>
             </section>
@@ -249,11 +257,13 @@
                             </td>
                             <td th:text="${producto.nombre}">Nombre</td>
                             <td th:text="${producto.precio}">Precio</td>
-                            <td th:text="${#strings.capitalize(#strings.toLowerCase(producto.categoria.name().replace('_', ' ')))}">Categoría</td>
+                            <td
+                                th:text="${#strings.capitalize(#strings.toLowerCase(producto.categoria.name().replace('_', ' ')))}">
+                                Categoría</td>
                             <td>
                                 <div class="tallas-disponibles">
                                     <span th:each="tallaCantidad : ${producto.tallasCantidades}" class="talla-badge">
-                                        <span th:text="${tallaCantidad.talla}"></span>: 
+                                        <span th:text="${tallaCantidad.talla}"></span>:
                                         <span th:text="${tallaCantidad.cantidad}"></span>
                                     </span>
                                 </div>
@@ -389,7 +399,7 @@
             max-width: 100px;
             height: auto;
             border-radius: 4px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         table td {

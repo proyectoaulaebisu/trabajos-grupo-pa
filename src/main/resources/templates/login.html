@@ -20,29 +20,21 @@
         </div>
         <nav class="header_nav">
             <ul class="nav-ul">
-                <li class="nav-item"><a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a></li>
-                <li class="nav-item"><a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a></li>
-                <li class="nav-item" th:if="${cliente != null and cliente.rol == 'ADMIN'}">
-                    <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
-                </li>
-                <li class="nav-item" th:if="${cliente == null}">
-                    <a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a>
+                <li class="nav-item">
+                    <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
                 </li>
             </ul>
         </nav>
     </header>
 
+
     <div class="container">
         <div class="form_area">
             <p class="title">INICIAR SESIÓN</p>
 
-            <p th:if="${param.error}" class="error">Usuario o contraseña incorrectos.</p>
-            <p th:if="${errorMsg}" th:text="${Mensaje_Error}"></p>
-            <p th:if="${expiredMsg}" th:text="${Mensaje_Expirado}"></p>
-            <p th:if="${invalidMsg}" th:text="${Mensaje_Invalido}"></p>
+            <form th:action="@{/login}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 
-            <form action="/login" method="post">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <div class="form_group">
                     <label class="sub_title">Email</label>
                     <input class="form_style" type="text" name="username" required>
@@ -51,17 +43,17 @@
                     <label class="sub_title">Contraseña</label>
                     <input class="form_style" type="password" name="password" required>
                 </div>
-                <div th:if="${error}" style="color: red; margin-top: 10px;">
-                    <p th:text="${error}"></p>
-                </div>
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                <p th:if="${param.error}" class="error">Usuario o contraseña incorrectos.</p>
+                <p th:if="${param.expired}" class="error">Tu sesión ha expirado. Ingresa nuevamente.</p>
+
                 <button class="btn" type="submit">INICIAR SESIÓN</button>
-                <button class="btn" type="button">
-                    <a href="/registroCl">Registrarse</a>
-                </button>
-                <a href="/oauth2/authorization/google">Google</a>
-                <a href="/oauth2/authorization/github">GitHub</a>
             </form>
+
+            <a href="/registroCl" class="btn">Registrarse</a>
+            <a href="/oauth2/authorization/google" class="btn">Google</a>
+            <a href="/oauth2/authorization/github" class="btn">GitHub</a>
+
         </div>
     </div>
 </body>

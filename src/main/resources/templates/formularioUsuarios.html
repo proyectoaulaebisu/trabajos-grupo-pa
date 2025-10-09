@@ -8,7 +8,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="/css/admin.css" />
 </head>
 
@@ -19,17 +20,33 @@
         </div>
         <nav class="header_nav">
             <ul class="nav-ul">
-                <li class="nav-item"><a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a></li>
-                <li class="nav-item"><a href="/vistaAdmin"><i class="fa-solid fa-screwdriver-wrench"></i> Administrar</a></li>
-                
-                <li class="nav-item" 
-                    th:if="${cliente == null and usuarioLogueado == null}">
+                <li class="nav-item">
+                    <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
+                </li>
+
+                <!-- Solo mostrar carrito a clientes -->
+                <li class="nav-item" sec:authorize="hasRole('Cliente')">
+                    <a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a>
+                </li>
+
+                <!-- Mostrar botón de administración a admins o asesores -->
+                <li class="nav-item" sec:authorize="hasAnyRole('Administrador','Asesor')">
+                    <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
+                </li>
+
+                <!-- Mostrar Login solo si NO hay sesión -->
+                <li class="nav-item" sec:authorize="isAnonymous()">
                     <a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a>
                 </li>
 
-                <li class="nav-item" 
-                    th:if="${cliente != null or usuarioLogueado != null}">
-                    <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                <!-- Mostrar Logout solo si hay sesión -->
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post" style="display:inline;">
+                        <button type="submit"
+                            style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        </button>
+                    </form>
                 </li>
             </ul>
         </nav>
@@ -42,7 +59,8 @@
                         <span>Dashboard</span></a></li>
                 <li class="sidebar-item"><a href="/formularioUsuarios"><i class="fa-solid fa-users"></i>
                         <span>Usuarios</span></a></li>
-                <li class="sidebar-item"><a href="/formularioRopa"><i class="fa-solid fa-shirt"></i> <span>Ropa</span></a></li>
+                <li class="sidebar-item"><a href="/formularioRopa"><i class="fa-solid fa-shirt"></i>
+                        <span>Ropa</span></a></li>
                 <li class="sidebar-item"><a href="/reponer"><i class="fa-solid fa-box"></i>
                         <span>Reponer Inventario</span></a></li>
                 <li class="sidebar-item"><a href="/finanzas"><i class="fa-solid fa-coins"></i> <span>Finanzas</span></a>
@@ -63,15 +81,15 @@
                 </div>
                 <form th:action="@{/agregarUsuario}" th:object="${usuario}" method="post">
                     <label for="id">Documento:</label>
-                    <input type="number" min = "1" step = "1" th:field="*{id}" required />
+                    <input type="number" min="1" step="1" th:field="*{id}" required />
 
                     <label for="nombre">Nombre:</label>
                     <input type="text" id="Nombre" th:field="*{nombre}" required />
 
-                    <div class="form_group">                                                //
-                        <label class="sub_title">Telefono</label>                                                //
-                        <input class="form_style" type="text" th:field="*{telefono}" required>                                                //
-                    </div>                                                //
+                    <div class="form_group"> //
+                        <label class="sub_title">Telefono</label> //
+                        <input class="form_style" type="text" th:field="*{telefono}" required> //
+                    </div> //
 
                     <label for="fecha_nac">Fecha_nac:</label>
                     <input class="form_style" type="date" th:field="*{fecha_nac}" th:attr="max=${fechaMaxima}" required>
@@ -82,10 +100,10 @@
                     <label for="contrasena">Contraseña:</label>
                     <input type="text" id="Contrasena" th:field="*{contrasena}" required />
 
-                    <div class="form_group">                                                //
-                        <label class="sub_title">Direccion</label>                                                //
-                        <input class="form_style" type="text" th:field="*{direccion}" required>                                                //
-                    </div>                                                //
+                    <div class="form_group"> //
+                        <label class="sub_title">Direccion</label> //
+                        <input class="form_style" type="text" th:field="*{direccion}" required> //
+                    </div> //
 
                     <label for="rol">Tipo de Usuario:</label>
                     <select id="rol" th:field="*{rol}" required>
@@ -100,26 +118,21 @@
 
             <section class="tabla-productos">
                 <h2>Usuarios registrados</h2>
-                
+
                 <!-- Barra de búsqueda -->
                 <div class="search-container">
                     <form th:action="@{/formularioUsuarios}" method="get" class="search-form">
-                        <input type="text" 
-                               name="searchTerm" 
-                               th:value="${searchTerm}"
-                               placeholder="Buscar por email o ID..." 
-                               class="search-input">
+                        <input type="text" name="searchTerm" th:value="${searchTerm}"
+                            placeholder="Buscar por email o ID..." class="search-input">
                         <button type="submit" class="search-button">
                             <i class="fa-solid fa-search"></i> Buscar
                         </button>
-                        <a th:if="${searchTerm != null}" 
-                           href="/formularioUsuarios" 
-                           class="clear-search">
+                        <a th:if="${searchTerm != null}" href="/formularioUsuarios" class="clear-search">
                             <i class="fa-solid fa-times"></i> Limpiar búsqueda
                         </a>
                     </form>
                 </div>
-                
+
                 <table>
                     <thead>
                         <tr>
@@ -150,18 +163,18 @@
                         </tr>
                     </tbody>
                 </table>
-                
+
                 <!-- Navegación de páginas -->
                 <div class="pagination">
-                    <a th:if="${currentPage > 0}" 
-                       th:href="@{/formularioUsuarios(page=${currentPage - 1}, searchTerm=${searchTerm})}"
-                       class="page-link">&laquo; Anterior</a>
-                    
+                    <a th:if="${currentPage > 0}"
+                        th:href="@{/formularioUsuarios(page=${currentPage - 1}, searchTerm=${searchTerm})}"
+                        class="page-link">&laquo; Anterior</a>
+
                     <span class="page-info" th:text="${currentPage + 1} + ' de ' + ${totalPages}"></span>
-                    
-                    <a th:if="${currentPage < totalPages - 1}" 
-                       th:href="@{/formularioUsuarios(page=${currentPage + 1}, searchTerm=${searchTerm})}"
-                       class="page-link">Siguiente &raquo;</a>
+
+                    <a th:if="${currentPage < totalPages - 1}"
+                        th:href="@{/formularioUsuarios(page=${currentPage + 1}, searchTerm=${searchTerm})}"
+                        class="page-link">Siguiente &raquo;</a>
                 </div>
             </section>
 

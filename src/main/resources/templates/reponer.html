@@ -3,18 +3,20 @@
 
 <head>
     <!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Reponer Inventario || Ebisu</title>
-    <link rel="stylesheet" href="/css/admin.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
-        rel="stylesheet" />
-</head>
+    <html lang="es">
+
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Reponer Inventario || Ebisu</title>
+        <link rel="stylesheet" href="/css/admin.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
+            rel="stylesheet" />
+    </head>
+
 <body>
     <header>
         <div class="logo">
@@ -25,15 +27,30 @@
                 <li class="nav-item">
                     <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
                 </li>
-                <li class="nav-item"
-                    th:if="(${cliente != null and cliente.rol == 'ADMIN'}) or (${usuarioLogueado != null and usuarioLogueado.usrTipo == T(com.example.demo.Model.TipoUsuario).Administrador})">
-                    <a href="/vistaAdmin"><i class="fa-solid fa-screwdriver-wrench"></i> Administrar</a>
+
+                <!-- Solo mostrar carrito a clientes -->
+                <li class="nav-item" sec:authorize="hasRole('Cliente')">
+                    <a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a>
                 </li>
-                <li class="nav-item" th:if="${cliente == null and usuarioLogueado == null}">
+
+                <!-- Mostrar botón de administración a admins o asesores -->
+                <li class="nav-item" sec:authorize="hasAnyRole('Administrador','Asesor')">
+                    <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
+                </li>
+
+                <!-- Mostrar Login solo si NO hay sesión -->
+                <li class="nav-item" sec:authorize="isAnonymous()">
                     <a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a>
                 </li>
-                <li class="nav-item" th:if="${cliente != null or usuarioLogueado != null}">
-                    <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+
+                <!-- Mostrar Logout solo si hay sesión -->
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post" style="display:inline;">
+                        <button type="submit"
+                            style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        </button>
+                    </form>
                 </li>
             </ul>
         </nav>
@@ -62,115 +79,116 @@
                         <span>Salir</span></a></li>
             </ul>
         </aside>
-    <div class="products">
-        <h1>Productos con Stock Bajo (< 5 unidades)</h1>
+        <div class="products">
+            <h1>Productos con Stock Bajo (< 5 unidades)</h1>
 
-                <div th:each="producto : ${colaProductos}" class="product-card">
-                    <img class="product-img"
-                        th:src="@{${'/'+producto.imagenUrl != null ? '/'+producto.imagenUrl : '/img/imgDefecto.png'}}"
-                        alt="Imagen del Producto" />
-                    <div class="product-info">
-                        <h3 th:text="${producto.nombre}">Nombre del producto</h3>
-                        <div class="stock-info">
-                            <h4>Stock por talla:</h4>
-                            <div th:each="tallaCantidad : ${producto.tallasCantidades}" class="talla-stock">
-                                <span class="talla" th:text="${tallaCantidad.talla}">TALLA</span>:
-                                <span class="cantidad" th:text="${tallaCantidad.cantidad}">0</span>
-                                <form th:if="${tallaCantidad.cantidad < 5}" th:action="@{/reponer}" method="post" class="reponer-form">
-                                    <input type="hidden" name="id" th:value="${producto.codigo}" />
-                                    <input type="hidden" name="talla" th:value="${tallaCantidad.talla}" />
-                                    <input type="number" name="cantidadAdicional" placeholder="Cantidad" min="1" required 
-                                           class="cantidad-input" />
-                                    <button type="submit" class="btn btn-reponer">Reponer</button>
-                                </form>
+                    <div th:each="producto : ${colaProductos}" class="product-card">
+                        <img class="product-img"
+                            th:src="@{${'/'+producto.imagenUrl != null ? '/'+producto.imagenUrl : '/img/imgDefecto.png'}}"
+                            alt="Imagen del Producto" />
+                        <div class="product-info">
+                            <h3 th:text="${producto.nombre}">Nombre del producto</h3>
+                            <div class="stock-info">
+                                <h4>Stock por talla:</h4>
+                                <div th:each="tallaCantidad : ${producto.tallasCantidades}" class="talla-stock">
+                                    <span class="talla" th:text="${tallaCantidad.talla}">TALLA</span>:
+                                    <span class="cantidad" th:text="${tallaCantidad.cantidad}">0</span>
+                                    <form th:if="${tallaCantidad.cantidad < 5}" th:action="@{/reponer}" method="post"
+                                        class="reponer-form">
+                                        <input type="hidden" name="id" th:value="${producto.codigo}" />
+                                        <input type="hidden" name="talla" th:value="${tallaCantidad.talla}" />
+                                        <input type="number" name="cantidadAdicional" placeholder="Cantidad" min="1"
+                                            required class="cantidad-input" />
+                                        <button type="submit" class="btn btn-reponer">Reponer</button>
+                                    </form>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-    </div>
-    <style>
-        .stock-info {
-            margin-top: 15px;
-        }
+        </div>
+        <style>
+            .stock-info {
+                margin-top: 15px;
+            }
 
-        .talla-stock {
-            margin: 10px 0;
-            padding: 10px;
-            background-color: #f8f9fa;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+            .talla-stock {
+                margin: 10px 0;
+                padding: 10px;
+                background-color: #f8f9fa;
+                border-radius: 4px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
 
-        .talla {
-            font-weight: bold;
-            min-width: 50px;
-        }
+            .talla {
+                font-weight: bold;
+                min-width: 50px;
+            }
 
-        .cantidad {
-            color: #666;
-            margin-right: 15px;
-        }
+            .cantidad {
+                color: #666;
+                margin-right: 15px;
+            }
 
-        .reponer-form {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-left: auto;
-        }
+            .reponer-form {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-left: auto;
+            }
 
-        .cantidad-input {
-            width: 80px;
-            padding: 5px;
-            border: 1px solid #ddd;
-            border-radius: 3px;
-        }
+            .cantidad-input {
+                width: 80px;
+                padding: 5px;
+                border: 1px solid #ddd;
+                border-radius: 3px;
+            }
 
-        .btn-reponer {
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 3px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        }
+            .btn-reponer {
+                background-color: #4CAF50;
+                color: white;
+                border: none;
+                padding: 5px 10px;
+                border-radius: 3px;
+                cursor: pointer;
+                transition: background-color 0.3s;
+            }
 
-        .btn-reponer:hover {
-            background-color: #45a049;
-        }
+            .btn-reponer:hover {
+                background-color: #45a049;
+            }
 
-        .talla-stock.bajo {
-            background-color: #fff3e0;
-            border-left: 3px solid #ff9800;
-        }
+            .talla-stock.bajo {
+                background-color: #fff3e0;
+                border-left: 3px solid #ff9800;
+            }
 
-        .product-img {
-            width: 150px;
-            height: 150px;
-            object-fit: contain;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            margin-right: 20px;
-            background-color: #f8f9fa;
-            padding: 10px;
-        }
+            .product-img {
+                width: 150px;
+                height: 150px;
+                object-fit: contain;
+                border-radius: 8px;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+                margin-right: 20px;
+                background-color: #f8f9fa;
+                padding: 10px;
+            }
 
-        .product-card {
-            display: flex;
-            align-items: flex-start;
-            padding: 20px;
-            margin: 10px 0;
-            background-color: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
+            .product-card {
+                display: flex;
+                align-items: flex-start;
+                padding: 20px;
+                margin: 10px 0;
+                background-color: white;
+                border-radius: 8px;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
 
-        .product-info {
-            flex: 1;
-        }
-    </style>
+            .product-info {
+                flex: 1;
+            }
+        </style>
 </body>
 
 </html>

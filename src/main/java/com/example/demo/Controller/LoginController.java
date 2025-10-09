@@ -11,9 +11,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class LoginController {
 
-
-
-
     @GetMapping("/login")
     public String mostrarFormularioLogin(
       @RequestParam(value = "error", required = false) String error,
@@ -29,9 +26,5 @@ public class LoginController {
     return "login";
   }
 
-    @GetMapping("/logout")
-    public String logout() {
-        return "redirect:/Menu_Inicio";
-    }
 }
 

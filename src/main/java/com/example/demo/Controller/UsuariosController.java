@@ -3,6 +3,10 @@ package com.example.demo.Controller;
 import java.time.LocalDate;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -11,18 +15,15 @@ import com.example.demo.Model.ClientesModel;
 import com.example.demo.Model.TipoUsuario;
 import com.example.demo.Repository.ClientesRepository;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
-
-
 @Controller
-public class UsuariosController extends SessionController {
+public class UsuariosController {
 
     @Autowired
     private ClientesRepository clientesRepository;
 
+    // ------------------- FORMULARIO Y LISTADO -------------------
     @GetMapping("/formularioUsuarios")
+    @PreAuthorize("hasRole('ADMIN')")
     public String mostrarFormularioYListado(
             @RequestParam(required = false) Long id,
             @RequestParam(defaultValue = "0") int page,
@@ -31,17 +32,15 @@ public class UsuariosController extends SessionController {
 
         // Configurar la paginación (25 elementos por página)
         PageRequest pageable = PageRequest.of(page, 25, Sort.by("id"));
-        
+
         // Obtener la página actual de usuarios según el término de búsqueda
         Page<ClientesModel> pageClientes;
-        
+
         if (searchTerm != null && !searchTerm.trim().isEmpty()) {
             try {
-                // Intentar convertir el término de búsqueda a Long para buscar por ID
                 Long searchId = Long.parseLong(searchTerm.trim());
                 pageClientes = clientesRepository.findByIdOrEmail(searchId, searchTerm, pageable);
             } catch (NumberFormatException e) {
-                // Si no es un número, buscar solo por email
                 pageClientes = clientesRepository.findByEmailContaining(searchTerm.trim(), pageable);
             }
             model.addAttribute("searchTerm", searchTerm);
@@ -49,15 +48,15 @@ public class UsuariosController extends SessionController {
             pageClientes = clientesRepository.findAll(pageable);
         }
 
-        ClientesModel clientes;
+        ClientesModel cliente;
         if (id != null) {
-            clientes = clientesRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+            cliente = clientesRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         } else {
-            clientes = new ClientesModel();
+            cliente = new ClientesModel();
         }
 
-        model.addAttribute("usuario", clientes);
+        model.addAttribute("usuario", cliente);
         model.addAttribute("usuarios", pageClientes.getContent());
         model.addAttribute("tiposUsuario", TipoUsuario.values());
         model.addAttribute("currentPage", page);
@@ -67,27 +66,35 @@ public class UsuariosController extends SessionController {
         return "formularioUsuarios";
     }
 
+    // ------------------- AGREGAR USUARIO -------------------
     @PostMapping("/agregarUsuario")
+    @PreAuthorize("hasRole('ADMIN')")
     public String agregarUsuario(@ModelAttribute ClientesModel cliente) {
         clientesRepository.save(cliente);
         return "redirect:/formularioUsuarios";
     }
 
+    // ------------------- FORMULARIO EDICIÓN -------------------
     @GetMapping("/formularioEdit2/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public String mostrarFormularioEdicion(@PathVariable Long id, Model model) {
         ClientesModel usuario = clientesRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         model.addAttribute("usuario", usuario);
         return "redirect:/formularioUsuarios";
     }
 
+    // ------------------- EDITAR USUARIO -------------------
     @PostMapping("/editarUsuario")
+    @PreAuthorize("hasRole('ADMIN')")
     public String editarUsuario(@ModelAttribute ClientesModel cliente) {
         clientesRepository.save(cliente);
         return "redirect:/formularioUsuarios";
     }
 
+    // ------------------- ELIMINAR USUARIO -------------------
     @PostMapping("/eliminarUsuario/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public String eliminarUsuario(@PathVariable Long id) {
         clientesRepository.deleteById(id);
         return "redirect:/formularioUsuarios";

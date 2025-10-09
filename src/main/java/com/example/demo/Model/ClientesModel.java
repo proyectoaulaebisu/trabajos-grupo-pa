@@ -5,65 +5,70 @@ import java.sql.Date;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "clientes")
+@Table(name = "clientes", uniqueConstraints = {@UniqueConstraint(columnNames = "email")})
 public class ClientesModel {
-    
+
     @Id
     @Column(name = "id", nullable = false)
-    private long Id;
+    private long id;
 
     @Column(name = "nombre", nullable = false)
     private String nombre;
 
-    @Column(name = "fecha_nac", nullable = false)
-    private Date fecha_nac;
-
     @Column(name = "telefono", nullable = false)
     private String telefono;
 
-    @Column(name = "email", nullable = false) // Arreglado "faalse"
-    private String email;
-
-    @Column(name = "contrasena", nullable = false)
-    private String contrasena;
-    
-    @Column( name ="contraseña_enc", nullable = false)
-    private String contra_encriptada;
+    @Column(name = "fecha_nac", nullable = false)
+    private Date fecha_nac;
 
     @Column(name = "direccion", nullable = false)
     private String direccion;
 
-    @Column(name = "saldo", nullable = false)
-    private double saldo;
+    @Column(name = "email", nullable = false)
+    private String email;
+
+    @Column(name = "contrasena_enc", nullable = false)
+    private String contrasena_enc;
+
+    // Campo solo para recibir la contraseña del formulario (no se guarda en la BD)
+    @Transient
+    private String contrasena;
 
     @Column(name = "rol", nullable = false)
     private String rol;
+
+    @Column(name = "saldo", nullable = false)
+    private double saldo;
 
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "carrito_id", referencedColumnName = "id")
     private CarritoModel carrito;
 
-    public ClientesModel() {}
+    public ClientesModel() {
+    }
 
-    public ClientesModel(long Id, String nombre, Date fecha_nac, String telefono, String email, String contrasena, String contra_encriptada, String direccion, double saldo, String rol) {
-        this.Id = Id;
+    public ClientesModel(long id, String nombre, String telefono, Date fecha_nac, String direccion,
+                        String email, String contrasena_enc, String contrasena, String rol, double saldo) {
+        this.id = id;
         this.nombre = nombre;
-        this.fecha_nac = fecha_nac;
         this.telefono = telefono;
-        this.email = email;
-        this.contrasena = contrasena;
-        this.contra_encriptada = contra_encriptada;
+        this.fecha_nac = fecha_nac;
         this.direccion = direccion;
-        this.saldo = saldo;
+        this.email = email;
+        this.contrasena_enc = contrasena_enc;
+        this.contrasena = contrasena;
         this.rol = rol;
+        this.saldo = saldo;
     }
 
-    public long getId() {
-        return Id;
+    // ==================== GETTERS Y SETTERS ====================
+
+    public Long getId() {
+        return id;
     }
 
-    public void setId(long Id) {
-        this.Id = Id;
+    public void setId(long id) {
+        this.id = id;
     }
 
     public String getNombre() {
@@ -74,44 +79,20 @@ public class ClientesModel {
         this.nombre = nombre;
     }
 
+    public String getTelefono() {
+        return telefono;
+    }
+
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
+    }
+
     public Date getFecha_nac() {
         return fecha_nac;
     }
 
     public void setFecha_nac(Date fecha_nac) {
         this.fecha_nac = fecha_nac;
-    }
-
-    public String getTelefono(){
-        return telefono;
-    }
-
-    public void setTelefono(String telefono){
-        this.telefono = telefono;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getContrasena() {
-        return contrasena;
-    }
-
-    public void setContrasena(String contrasena) {
-        this.contrasena = contrasena;
-    }
-
-    public String getContrasena_enc() {
-        return contra_encriptada;
-    }
-
-    public void setContraseña_enc(String contra_encriptada){
-        this.contra_encriptada = contra_encriptada;
     }
 
     public String getDireccion() {
@@ -122,12 +103,28 @@ public class ClientesModel {
         this.direccion = direccion;
     }
 
-    public double getSaldo(){
-        return saldo;
+    public String getEmail() {
+        return email;
     }
 
-    public void setSaldo(double saldo){
-        this.saldo = saldo;
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getContrasena_enc() {
+        return contrasena_enc;
+    }
+
+    public void setContrasena_enc(String contrasena_enc) {
+        this.contrasena_enc = contrasena_enc;
+    }
+
+    public String getContrasena() {
+        return contrasena;
+    }
+
+    public void setContrasena(String contrasena) {
+        this.contrasena = contrasena;
     }
 
     public String getRol() {
@@ -138,6 +135,15 @@ public class ClientesModel {
         this.rol = rol;
     }
 
+    public double getSaldo() {
+        return saldo;
+    }
+
+    public void setSaldo(double saldo) {
+        this.saldo = saldo;
+    }
+
+
     public CarritoModel getCarrito() {
         return carrito;
     }
@@ -145,6 +151,4 @@ public class ClientesModel {
     public void setCarrito(CarritoModel carrito) {
         this.carrito = carrito;
     }
-
-    
 }
