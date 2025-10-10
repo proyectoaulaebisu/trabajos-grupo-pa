@@ -6,7 +6,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import com.example.demo.Model.CarritoModel;
 import com.example.demo.Model.ClientesModel;
+import com.example.demo.Repository.CarritoRepository;
 import com.example.demo.Repository.ClientesRepository;
 
 import jakarta.servlet.http.HttpSession;
@@ -16,6 +18,9 @@ public class OAuth2Controller {
     
     @Autowired
     private ClientesRepository clientesRepo;
+
+    @Autowired
+    private CarritoRepository carritoRepository;
 
     @GetMapping("/CompletarRegistro")
     public String formulario(Model model, HttpSession session) {
@@ -42,8 +47,14 @@ public class OAuth2Controller {
         cliente.setContrasena_enc("oauth");
         cliente.setSaldo(0);
 
-        clientesRepo.save(cliente);
 
+        CarritoModel carrito = new CarritoModel();
+        carrito.setCostoCarrito(0.0f);
+        carritoRepository.save(carrito);
+
+        cliente.setCarrito(carrito);
+
+        clientesRepo.save(cliente);
         session.removeAttribute("oauthEmail");
         session.removeAttribute("oauthName");
         session.removeAttribute("oauthPendiente");

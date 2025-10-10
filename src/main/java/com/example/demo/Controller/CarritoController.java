@@ -46,7 +46,8 @@ public class CarritoController {
 
 
     @GetMapping("/carrito")
-    public String verCarrito(@AuthenticationPrincipal UserDetails user, Model model) {
+    public String verCarrito(@AuthenticationPrincipal Object user, Model model)
+ {
         ClientesModel cliente = authUtils.getCliente(user);
         if (cliente == null) {
             return "redirect:/login";
@@ -74,9 +75,10 @@ public class CarritoController {
 
         return "carrito";
     }
+    
 
     @PostMapping("/agregarAlCarrito")
-    public String agregarAlCarrito(@AuthenticationPrincipal UserDetails user,
+    public String agregarAlCarrito(@AuthenticationPrincipal Object user,
                                    @RequestParam String nombre,
                                    @RequestParam TallaEnum talla,
                                    @RequestParam int cantidad,
@@ -138,7 +140,7 @@ public class CarritoController {
     }
 
     @PostMapping("/actualizar/{productoId}")
-    public String actualizarCantidad(@AuthenticationPrincipal UserDetails user,
+    public String actualizarCantidad(@AuthenticationPrincipal Object user,
                                      @PathVariable Long productoId,
                                      @RequestParam int cantidad,
                                      @RequestParam TallaEnum talla,
@@ -168,7 +170,7 @@ public class CarritoController {
     }
 
     @PostMapping("/eliminarC")
-    public String eliminarProductoDelCarrito(@AuthenticationPrincipal UserDetails user,
+    public String eliminarProductoDelCarrito(@AuthenticationPrincipal Object user,
                                             @RequestParam String nombre,
                                             @RequestParam TallaEnum talla) {
         ClientesModel cliente = authUtils.getCliente(user);

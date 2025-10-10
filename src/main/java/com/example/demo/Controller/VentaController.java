@@ -41,7 +41,7 @@ public class VentaController {
     // ------------------- MOSTRAR FACTURA -------------------
     @GetMapping("/factura")
     @PreAuthorize("hasRole('Cliente')")
-    public String mostrarFactura(@AuthenticationPrincipal UserDetails user, Model model) {
+    public String verCarrito(@AuthenticationPrincipal Object user, Model model) {
         ClientesModel cliente = authUtils.getCliente(user);
         if (cliente == null) return "redirect:/login";
 
@@ -66,7 +66,7 @@ public class VentaController {
     // ------------------- PROCESAR VENTA -------------------
     @PostMapping("/procesar-venta")
     @PreAuthorize("hasRole('Cliente')")
-    public String procesarVenta(@AuthenticationPrincipal UserDetails user, Model model) {
+    public String procesarVenta(@AuthenticationPrincipal Object user, Model model) {
         ClientesModel cliente = authUtils.getCliente(user);
         if (cliente == null) return "redirect:/login";
 
