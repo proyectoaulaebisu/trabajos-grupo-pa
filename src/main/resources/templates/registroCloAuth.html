@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro || Ebisu</title>
+    <link rel="stylesheet" href="/css/Login.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+<header>
+    <div class="logo">
+        <img src="/img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img">
+    </div>
+    <nav class="header_nav">
+        <ul class="nav-ul">
+            <li class="nav-item"><a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li class="nav-item"><a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a></li>
+            <li class="nav-item" th:if="${cliente != null and cliente.rol == 'ADMIN'}">
+                <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
+            </li>
+            <li class="nav-item"><a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a></li>
+        </ul>
+    </nav>
+</header>
+
+<div class="container">
+    <div class="form_area">
+        <p class="title">COMPLETAR REGISTRO</p>
+        <p th:if="${error}" th:text="${error}" style="color: red;"></p>
+
+        <form th:action="@{/guardarClienteOAuth}" th:object="${cliente}" method="post">
+            <div class="form_group">
+                <label class="sub_title">Nombre detectado por Google:</label>
+                <p class="form_style" th:text="*{nombre}"></p>
+            </div>
+
+            <div class="form_group">
+                <label class="sub_title">Correo electrónico:</label>
+                <p class="form_style" th:text="*{email}"></p>
+            </div>
+
+            <input type="hidden" th:field="*{email}">
+            <input type="hidden" th:field="*{nombre}">
+
+            <div class="form_group">
+                <label class="sub_title">Documento</label>
+                <input class="form_style" type="number" min="1" step="1" th:field="*{id}" required>
+            </div>
+
+            <div class="form_group">
+                <label class="sub_title">Teléfono</label>
+                <input class="form_style" type="text" th:field="*{telefono}" required>
+            </div>
+
+            <div class="form_group">
+                <label class="sub_title">Fecha de nacimiento</label>
+                <input class="form_style" type="date" th:field="*{fecha_nac}" th:attr="max=${fechaMaxima}" required>
+            </div>
+
+            <div class="form_group">
+                <label class="sub_title">Dirección</label>
+                <input class="form_style" type="text" th:field="*{direccion}" required>
+            </div>
+
+            <button class="btn" type="submit">Guardar y continuar</button>
+        </form>
+
+        <button class="btn" type="button">
+            <a href="/login">Cancelar</a>
+        </button>
+    </div>
+</div>
+</body>
+</html>

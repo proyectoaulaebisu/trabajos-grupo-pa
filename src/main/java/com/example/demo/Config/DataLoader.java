@@ -1,4 +1,4 @@
-package com.example.demo.Config;
+/*package com.example.demo.Config;
 
 import com.github.javafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
@@ -103,3 +103,4 @@ public class DataLoader {
         };
     }
 }
+ */

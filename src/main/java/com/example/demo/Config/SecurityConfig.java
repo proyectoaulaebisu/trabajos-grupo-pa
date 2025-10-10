@@ -39,12 +39,14 @@ public class SecurityConfig {
     @Autowired
     private ClientesRepository clientesrepo;
 
+    @Autowired
+    private CustomOAuth2UserService customOAuth2UserService;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // Redirección según el rol del usuario
     @Bean
     public AuthenticationSuccessHandler successHandler() {
         return new AuthenticationSuccessHandler() {
@@ -55,25 +57,28 @@ public class SecurityConfig {
                 Set<String> roles = authentication.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
                         .collect(Collectors.toSet());
-
-                if (roles.contains("ROLE_Administrador")) {
-                    response.sendRedirect("/vistaAdmin");
-                } else if (roles.contains("ROLE_Cliente")) {
-                    response.sendRedirect("/Menu_Inicio");
-                } else if (roles.contains("ROLE_Asesor")) {
-                    response.sendRedirect("/vistaAdmin");
+                
+                if(request.getSession().getAttribute("oauthPendiente") != null){
+                    response.sendRedirect("/CompletarRegistro");
+                    return;
                 } else {
-                    response.sendRedirect("/");
+                    if (roles.contains("ROLE_Administrador")) {
+                        response.sendRedirect("/vistaAdmin");
+                    } else if (roles.contains("ROLE_Cliente")) {
+                        response.sendRedirect("/Menu_Inicio");
+                    } else if (roles.contains("ROLE_Asesor")) {
+                        response.sendRedirect("/vistaAdmin");
+                    } else {
+                        response.sendRedirect("/registroCl");
+                    }
                 }
             }
         };
     }
 
-    // Cargar usuarios desde la base de datos
     @Bean
     public UserDetailsService userDetailsService() {
         return username -> {
-            // 🔹 Buscar primero en clientes
             ClientesModel cliente = clientesrepo.findByEmail(username);
             if (cliente != null) {
                 return User.withUsername(cliente.getEmail())
@@ -82,11 +87,10 @@ public class SecurityConfig {
                         .build();
             }
 
-            // 🔹 Buscar en usuarios si no lo encontró como cliente
             var usuario = usuariorepo.findByEmail(username);
             if (usuario != null) {
                 return User.withUsername(usuario.getEmail())
-                        .password(usuario.getContrasena_enc()) // ya está encriptada
+                        .password(usuario.getContrasena_enc())
                         .authorities(new SimpleGrantedAuthority("ROLE_" + usuario.getUsrTipo()))
                         .build();
             }
@@ -110,38 +114,45 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http,
-            SessionRegistry sessionRegistry) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, SessionRegistry sessionRegistry) throws Exception {
         http
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/Menu_Inicio", "/index", "/registroCl", "/registrarCliente", "/login", "/css/**", "/img/**",
-                                "/js/**")
-                        .permitAll()
-                        .requestMatchers("/vistaAdmin", "/formularioUsuarios", "/formularioRopa", "/formularioEdit",
-                                "/reponer")
-                        .hasAnyRole("Asesor", "Administrador")
-                        .requestMatchers("/carrito", "/factura", "/facturaCompleta").hasRole("Cliente")
-                        .anyRequest().authenticated())
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .loginProcessingUrl("/login")
-                        .successHandler(successHandler())
-                        .failureUrl("/login?error")
-                        .permitAll())
-                .logout(logout -> logout
-                        .logoutUrl("/logout")
-                        .logoutSuccessUrl("/Menu_Inicio")
-                        .invalidateHttpSession(true)
-                        .permitAll())
-                .sessionManagement(sess -> sess
-                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-                        .sessionFixation(fix -> fix.migrateSession())
-                        .invalidSessionUrl("/login?invalid")
-                        .maximumSessions(1)
-                        .maxSessionsPreventsLogin(false)
-                        .expiredUrl("/login?expired")
-                        .sessionRegistry(sessionRegistry))
-                .exceptionHandling(ex -> ex.accessDeniedPage("/403"));
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/", "/Menu_Inicio", "/index", "/registroCl", "/registrarCliente", "/login",
+                                 "/css/**", "/img/**", "/js/**").permitAll()
+                .requestMatchers("/vistaAdmin", "/formularioUsuarios", "/formularioRopa", "/formularioEdit", "/reponer")
+                    .hasAnyRole("Asesor", "Administrador")
+                .requestMatchers("/carrito", "/factura", "/facturaCompleta").hasRole("Cliente")
+                .anyRequest().authenticated()
+            )
+            .formLogin(form -> form
+                .loginPage("/login")
+                .loginProcessingUrl("/login")
+                .successHandler(successHandler())
+                .failureUrl("/login?error")
+                .permitAll()
+            )
+            .oauth2Login(oauth -> oauth
+                .loginPage("/login")
+                .userInfoEndpoint(userinfo -> userinfo
+                    .userService(customOAuth2UserService))
+                .successHandler(successHandler())
+            )
+            .logout(logout -> logout
+                .logoutUrl("/logout")
+                .logoutSuccessUrl("/Menu_Inicio")
+                .invalidateHttpSession(true)
+                .permitAll()
+            )
+            .sessionManagement(sess -> sess
+                .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                .sessionFixation(fix -> fix.migrateSession())
+                .invalidSessionUrl("/login?invalid")
+                .maximumSessions(1)
+                .maxSessionsPreventsLogin(false)
+                .expiredUrl("/login?expired")
+                .sessionRegistry(sessionRegistry)
+            )
+            .exceptionHandling(ex -> ex.accessDeniedPage("/403"));
 
         return http.build();
     }
