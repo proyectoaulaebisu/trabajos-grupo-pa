@@ -107,4 +107,25 @@ public class ClientesController {
         return "Menu_Inicio";
     }
 
+    @GetMapping("/catalogo")
+    public String catalogo(Model model) {
+        // Cargar productos para el catálogo
+        List<ProductoModel> productos = productoRepository.findAll();
+        List<ProductoDto> productosCatalogo = new ArrayList<>();
+
+        for (ProductoModel producto : productos) {
+            List<TallaEnum> tallasDisponibles = producto.getTallasCantidades().stream()
+                    .filter(pt -> pt.getCantidad() > 0)
+                    .map(pt -> pt.getTalla())
+                    .collect(Collectors.toList());
+
+            if (!tallasDisponibles.isEmpty()) {
+                productosCatalogo.add(new ProductoDto(producto, tallasDisponibles));
+            }
+        }
+
+        model.addAttribute("productos", productosCatalogo);
+        return "catalogo";
+    }
+
 }
