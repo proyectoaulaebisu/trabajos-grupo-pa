@@ -1,4 +1,4 @@
-/*package com.example.demo.Config;
+package com.example.demo.Config;
 
 import com.github.javafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
@@ -7,7 +7,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.example.demo.Model.CarritoModel;
+import com.example.demo.Model.CategoriaEnum;
 import com.example.demo.Model.ClientesModel;
+import com.example.demo.Model.ProductoModel;
+import com.example.demo.Model.TallaEnum;
 import com.example.demo.Model.UsuarioModel;
 import com.example.demo.Repository.CarritoProductoRepository;
 import com.example.demo.Repository.CarritoRepository;
@@ -99,8 +102,52 @@ public class DataLoader {
                 usuarioRepo.save(asesor);
             }
 
+            String[] imagenes = {
+                    "https://example.com/vestido1.jpg",
+                    "https://example.com/blusa1.jpg",
+                    "https://example.com/falda1.jpg",
+                    "https://example.com/pantalon1.jpg"
+            };
+
+            for (int i = 1; i <= 10; i++) {
+                ProductoModel producto = new ProductoModel();
+
+                // Categoría aleatoria
+                CategoriaEnum categoria = CategoriaEnum.values()[random.nextInt(CategoriaEnum.values().length)];
+                producto.setCategoria(categoria);
+
+                // Nombre según categoría
+                String nombreBase;
+                switch (categoria) {
+                    case Vestidos -> nombreBase = "Vestido " + faker.color().name();
+                    case Blusas -> nombreBase = "Blusa " + faker.commerce().material();
+                    case Faldas -> nombreBase = "Falda " + faker.color().name();
+                    case Pantalones -> nombreBase = "Pantalón " + faker.commerce().material();
+                    default -> nombreBase = faker.commerce().productName();
+                }
+                producto.setNombre(nombreBase);
+
+                // Precio entre 40k y 200k
+                double precio = 40000.0 + random.nextDouble() * (200000.0 - 40000.0);
+                precio = Math.round(precio * 100.0) / 100.0;
+                producto.setPrecio(precio);
+
+                // Imagen aleatoria
+                producto.setImagenUrl(imagenes[random.nextInt(imagenes.length)]);
+
+                // Tallas (XS, S, M, L) y cantidades aleatorias
+                TallaEnum[] tallas = TallaEnum.values();
+                for (TallaEnum talla : tallas) {
+                    int cantidad = 5 + random.nextInt(20); // entre 5 y 25 unidades
+                    producto.agregarTallaCantidad(talla, cantidad);
+                }
+
+                productoRepo.save(producto);
+            }
+
+            System.out.println("✅ Productos generados correctamente.");
+
             System.out.println("✅ Datos generados correctamente: Clientes, Administradores y Asesores.");
         };
     }
 }
- */
