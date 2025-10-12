@@ -187,11 +187,9 @@
                                 reader.onload = function (e) {
                                     preview.innerHTML = `<img src="${e.target.result}" class="preview-image" />`;
 
-                                    // Generar un nombre de archivo único basado en timestamp
-                                    const timestamp = new Date().getTime();
-                                    const extension = file.name.split('.').pop().toLowerCase();
-                                    const fileName = `img/ImgProductos/producto_${timestamp}.${extension}`;
-                                    imagenUrlInput.value = fileName;
+                                    // La URL se establecerá después de subir el archivo
+                                    // Por ahora, solo mostramos la vista previa
+                                    imagenUrlInput.value = 'temp_preview';
 
                                     // Mostrar información de la imagen
                                     preview.innerHTML += `
@@ -199,6 +197,7 @@
                                         <p>Nombre: ${file.name}</p>
                                         <p>Tamaño: ${(file.size / 1024).toFixed(2)} KB</p>
                                         <p>Formato: ${extension.toUpperCase()}</p>
+                                        <p style="color: #28a745;">✓ Imagen lista para subir</p>
                                     </div>`;
                                 }
 

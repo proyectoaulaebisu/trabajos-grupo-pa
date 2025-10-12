@@ -2,6 +2,7 @@ package com.example.demo.Config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.lang.NonNull;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -16,13 +17,18 @@ public class WebConfig implements WebMvcConfigurer {
     private String uploadDir;
 
     @Override
-    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+    public void addResourceHandlers(@NonNull ResourceHandlerRegistry registry) {
         // Resolver la ruta absoluta de la carpeta uploads
         Path uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
 
         // Mapeo para servir archivos desde /uploads/** hacia la carpeta uploads
         registry.addResourceHandler("/uploads/**")
                 .addResourceLocations("file:" + uploadPath + "/");
+
+        // Mapeo adicional para compatibilidad con URLs antiguas
+        registry.addResourceHandler("/img/ImgProductos/**")
+                .addResourceLocations("file:" + uploadPath + "/")
+                .addResourceLocations("classpath:/static/img/ImgProductos/");
 
         // También mantener los recursos estáticos normales (img, css, js)
         registry.addResourceHandler("/img/**")

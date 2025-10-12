@@ -1,5 +1,6 @@
 package com.example.demo.Service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -12,8 +13,8 @@ import java.nio.file.StandardCopyOption;
 @Service
 public class FileStorageService {
 
-    // Carpeta relativa al proyecto
-    private final String uploadDir = "uploads";
+    @Value("${app.upload.dir:${user.home}/ebisu/uploads}")
+    private String uploadDir;
 
     public String saveFile(MultipartFile file) throws IOException {
         // Crear directorios si no existen
@@ -23,7 +24,15 @@ public class FileStorageService {
         }
 
         // Generar nombre único para el archivo
-        String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
+        String timestamp = String.valueOf(System.currentTimeMillis());
+        String originalFilename = file.getOriginalFilename();
+        String extension = "";
+        
+        if (originalFilename != null && originalFilename.contains(".")) {
+            extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+        }
+        
+        String fileName = "producto_" + timestamp + extension;
 
         // Ruta completa del archivo
         Path filePath = uploadPath.resolve(fileName);
@@ -31,7 +40,7 @@ public class FileStorageService {
         // Guardar archivo, sobrescribiendo si ya existe
         Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
-        // Retornar la ruta relativa para almacenar en la base de datos
+        // Retornar la ruta relativa compatible con el frontend
         return "/uploads/" + fileName;
     }
 }
