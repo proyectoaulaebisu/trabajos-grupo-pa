@@ -219,7 +219,6 @@ body.navbar-active {
     border-radius: 3px;
     background: rgba(255, 179, 193, 0.3);
     outline: none;
-    -webkit-appearance: none;
 }
 
 .price-slider::-webkit-slider-thumb {
