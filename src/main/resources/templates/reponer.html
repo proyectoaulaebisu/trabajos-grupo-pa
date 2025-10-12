@@ -1,31 +1,33 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
-    <!DOCTYPE html>
-    <html lang="es">
-
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Reponer Inventario || Ebisu</title>
-        <link rel="stylesheet" href="/css/admin.css" />
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
-            rel="stylesheet" />
-    </head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión de Inventario || Ebisu</title>
+    <link rel="stylesheet" href="/css/Admin.css" />
+    <link rel="stylesheet" href="/css/Main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet" />
+</head>
 
 <body>
-    <header>
+    <!-- Header consistente -->
+   <header>
         <div class="logo">
-            <img src="/img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
+            <img src="img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
         </div>
         <nav class="header_nav">
+
             <ul class="nav-ul">
                 <li class="nav-item">
                     <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/catalogo"><i class="fa-solid fa-store"></i> Catálogo</a>
                 </li>
 
                 <!-- Solo mostrar carrito a clientes -->
@@ -44,151 +46,221 @@
                 </li>
 
                 <!-- Mostrar Logout solo si hay sesión -->
-                <li class="nav-item" sec:authorize="isAuthenticated()">
+                <li sec:authorize="isAuthenticated()">
                     <form th:action="@{/logout}" method="post" style="display:inline;">
                         <button type="submit"
                             style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;">
-                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                            <i class="fa-solid fa-right-to-bracket"></i> Logout
                         </button>
                     </form>
                 </li>
             </ul>
         </nav>
+
     </header>
+     <nav class="navbar-scroll visible" id="scrollNavbar">
+        <a href="/Menu_Inicio" class="logo-small">EBISU</a>
+        
+        <ul class="nav-links">
+            <li><a href="/Menu_Inicio">Inicio</a></li>
+            <li><a href="/catalogo">Catálogo</a></li>
+            <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Carrito</a></li>
+            <li sec:authorize="hasAnyRole('Administrador','Asesor')"><a href="/vistaAdmin">Administrar</a></li>
+            <li sec:authorize="isAnonymous()"><a href="/login" class="active">Acceder</a></li>
+        </ul>
 
-    <div class="contenedor">
+        <div class="nav-icons">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <i class="fa-solid fa-user"></i>
+            <i class="fa-solid fa-bag-shopping" sec:authorize="hasRole('Cliente')"></i>
+            <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
+                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Contenedor principal del dashboard -->
+    <div class="admin-container">
+        <!-- Sidebar elegante -->
         <aside class="sidebar">
-            <ul class="sidebar-list">
-                <li class="sidebar-item"><a href="/vistaAdmin"><i class="fa-solid fa-chart-pie"></i>
-                        <span>Dashboard</span></a></li>
-                <li class="sidebar-item"><a href="/formularioUsuarios"><i class="fa-solid fa-users"></i>
-                        <span>Usuarios</span></a></li>
-                <li class="sidebar-item"><a href="/formularioRopa"><i class="fa-solid fa-shirt"></i>
-                        <span>Ropa</span></a></li>
-                <li class="sidebar-item">
-                    <a href="/reponer">
+            <div class="sidebar-header">
+                <div class="admin-profile">
+                    <div class="profile-avatar">
                         <i class="fa-solid fa-box"></i>
-                        <span>Reponer Inventario</span>
-                    </a>
-                </li>
-                <li class="sidebar-item"><a href="/finanzas"><i class="fa-solid fa-coins"></i> <span>Finanzas</span></a>
-                </li>
-                <li class="sidebar-item"><a href="/pedidos"><i class="fa-solid fa-receipt"></i> <span>Pedidos</span></a>
-                </li>
-                <li class="sidebar-item"><a href="/logout"><i class="fa-solid fa-right-from-bracket"></i>
-                        <span>Salir</span></a></li>
-            </ul>
+                    </div>
+                    <div class="profile-info">
+                        <h3>Gestión de Inventario</h3>
+                        <p sec:authentication="name">Administrator</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="sidebar-list">
+                    <li class="sidebar-item">
+                        <a href="/vistaAdmin">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="/formularioUsuarios">
+                            <i class="fa-solid fa-users"></i>
+                            <span>Gestión de Usuarios</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="/formularioRopa">
+                            <i class="fa-solid fa-shirt"></i>
+                            <span>Gestión de Productos</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item active">
+                        <a href="/reponer">
+                            <i class="fa-solid fa-box"></i>
+                            <span>Inventario</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="/pedidos">
+                            <i class="fa-solid fa-receipt"></i>
+                            <span>Gestión de Pedidos</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
         </aside>
-        <div class="products">
-            <h1>Productos con Stock Bajo (< 5 unidades)</h1>
 
-                    <div th:each="producto : ${colaProductos}" class="product-card">
-                        <img class="product-img"
+        <!-- Dashboard principal -->
+        <main class="dashboard-main">
+            <!-- Header del dashboard -->
+            <div class="dashboard-header">
+                <div class="page-title">
+                    <h1><i class="fa-solid fa-box"></i> Gestión de Inventario</h1>
+                    <p>Productos con stock bajo que requieren reposición</p>
+                </div>
+                <div class="dashboard-actions">
+                    <button class="action-btn secondary" onclick="location.reload()">
+                        <i class="fa-solid fa-refresh"></i>
+                        Actualizar Stock
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alerta de stock bajo -->
+            <div class="stock-alert">
+                <div class="alert-content">
+                    <i class="fa-solid fa-exclamation-triangle"></i>
+                    <div class="alert-text">
+                        <h3>¡Atención! Stock Bajo Detectado</h3>
+                        <p>Los siguientes productos tienen menos de 5 unidades en stock y requieren reposición inmediata.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid de productos con stock bajo -->
+            <div class="inventory-grid">
+                <div th:each="producto : ${colaProductos}" class="inventory-card">
+                    <div class="product-image">
+                        <img class="inventory-img"
                             th:src="@{${'/'+producto.imagenUrl != null ? '/'+producto.imagenUrl : '/img/imgDefecto.png'}}"
                             alt="Imagen del Producto" />
-                        <div class="product-info">
-                            <h3 th:text="${producto.nombre}">Nombre del producto</h3>
-                            <div class="stock-info">
-                                <h4>Stock por talla:</h4>
-                                <div th:each="tallaCantidad : ${producto.tallasCantidades}" class="talla-stock">
-                                    <span class="talla" th:text="${tallaCantidad.talla}">TALLA</span>:
-                                    <span class="cantidad" th:text="${tallaCantidad.cantidad}">0</span>
-                                    <form th:if="${tallaCantidad.cantidad < 5}" th:action="@{/reponer}" method="post"
-                                        class="reponer-form">
+                        <div class="low-stock-badge">
+                            <i class="fa-solid fa-exclamation"></i>
+                            Stock Bajo
+                        </div>
+                    </div>
+                    
+                    <div class="product-details">
+                        <h3 class="product-name" th:text="${producto.nombre}">Nombre del producto</h3>
+                        
+                        <div class="stock-section">
+                            <h4 class="stock-title">
+                                <i class="fa-solid fa-ruler"></i>
+                                Stock por Talla
+                            </h4>
+                            
+                            <div class="sizes-list">
+                                <div th:each="tallaCantidad : ${producto.tallasCantidades}" 
+                                     class="size-item" 
+                                     th:classappend="${tallaCantidad.cantidad < 5} ? 'critical' : ''">
+                                    <div class="size-info">
+                                        <span class="size-label" th:text="${tallaCantidad.talla}">TALLA</span>
+                                        <span class="stock-count" th:text="${tallaCantidad.cantidad} + ' unidades'">0 unidades</span>
+                                    </div>
+                                    
+                                    <form th:if="${tallaCantidad.cantidad < 5}" 
+                                          th:action="@{/reponer}" 
+                                          method="post"
+                                          class="restock-form">
                                         <input type="hidden" name="id" th:value="${producto.codigo}" />
                                         <input type="hidden" name="talla" th:value="${tallaCantidad.talla}" />
-                                        <input type="number" name="cantidadAdicional" placeholder="Cantidad" min="1"
-                                            required class="cantidad-input" />
-                                        <button type="submit" class="btn btn-reponer">Reponer</button>
+                                        
+                                        <div class="restock-input">
+                                            <input type="number" 
+                                                   name="cantidadAdicional" 
+                                                   placeholder="Cantidad" 
+                                                   min="1" 
+                                                   max="100"
+                                                   required 
+                                                   class="quantity-input" />
+                                            <button type="submit" class="restock-btn">
+                                                <i class="fa-solid fa-plus"></i>
+                                                Reponer
+                                            </button>
+                                        </div>
                                     </form>
+                                    
+                                    <div th:unless="${tallaCantidad.cantidad < 5}" class="stock-ok">
+                                        <i class="fa-solid fa-check-circle"></i>
+                                        Stock Suficiente
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-        </div>
-        <style>
-            .stock-info {
-                margin-top: 15px;
-            }
+                </div>
+            </div>
 
-            .talla-stock {
-                margin: 10px 0;
-                padding: 10px;
-                background-color: #f8f9fa;
-                border-radius: 4px;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
+            <!-- Mensaje si no hay productos con stock bajo -->
+            <div th:if="${#lists.isEmpty(colaProductos)}" class="no-stock-issues">
+                <div class="success-message">
+                    <i class="fa-solid fa-check-circle"></i>
+                    <h3>¡Excelente! Todos los productos tienen stock suficiente</h3>
+                    <p>No hay productos que requieran reposición en este momento.</p>
+                    <a href="/formularioRopa" class="action-link">
+                        <i class="fa-solid fa-shirt"></i>
+                        Ver todos los productos
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
 
-            .talla {
-                font-weight: bold;
-                min-width: 50px;
-            }
+    <script>
+        // Validación para formularios de reposición
+        document.querySelectorAll('.restock-form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                const quantityInput = this.querySelector('.quantity-input');
+                const quantity = parseInt(quantityInput.value);
+                
+                if (quantity < 1 || quantity > 100) {
+                    e.preventDefault();
+                    alert('La cantidad debe estar entre 1 y 100 unidades.');
+                    return;
+                }
+                
+                if (!confirm(`¿Está seguro de agregar ${quantity} unidades al inventario?`)) {
+                    e.preventDefault();
+                }
+            });
+        });
 
-            .cantidad {
-                color: #666;
-                margin-right: 15px;
-            }
-
-            .reponer-form {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                margin-left: auto;
-            }
-
-            .cantidad-input {
-                width: 80px;
-                padding: 5px;
-                border: 1px solid #ddd;
-                border-radius: 3px;
-            }
-
-            .btn-reponer {
-                background-color: #4CAF50;
-                color: white;
-                border: none;
-                padding: 5px 10px;
-                border-radius: 3px;
-                cursor: pointer;
-                transition: background-color 0.3s;
-            }
-
-            .btn-reponer:hover {
-                background-color: #45a049;
-            }
-
-            .talla-stock.bajo {
-                background-color: #fff3e0;
-                border-left: 3px solid #ff9800;
-            }
-
-            .product-img {
-                width: 150px;
-                height: 150px;
-                object-fit: contain;
-                border-radius: 8px;
-                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-                margin-right: 20px;
-                background-color: #f8f9fa;
-                padding: 10px;
-            }
-
-            .product-card {
-                display: flex;
-                align-items: flex-start;
-                padding: 20px;
-                margin: 10px 0;
-                background-color: white;
-                border-radius: 8px;
-                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            }
-
-            .product-info {
-                flex: 1;
-            }
-        </style>
+        // Auto-refresh cada 30 segundos
+        setTimeout(() => {
+            location.reload();
+        }, 30000);
+    </script>
 </body>
 
 </html>

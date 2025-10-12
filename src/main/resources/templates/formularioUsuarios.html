@@ -1,27 +1,33 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Administrar Usuarios</title>
+    <title>Gestión de Usuarios || Ebisu</title>
+    <link rel="stylesheet" href="/css/Admin.css" />
+    <link rel="stylesheet" href="/css/Main.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="/css/admin.css" />
 </head>
 
 <body>
-    <header>
+    <!-- Header consistente -->
+  <header>
         <div class="logo">
-            <img src="img/ImgIndex/LogoEbisu.png" alt="Logo" class="logo-img" />
+            <img src="img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
         </div>
         <nav class="header_nav">
+
             <ul class="nav-ul">
                 <li class="nav-item">
                     <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/catalogo"><i class="fa-solid fa-store"></i> Catálogo</a>
                 </li>
 
                 <!-- Solo mostrar carrito a clientes -->
@@ -40,142 +46,291 @@
                 </li>
 
                 <!-- Mostrar Logout solo si hay sesión -->
-                <li class="nav-item" sec:authorize="isAuthenticated()">
+                <li sec:authorize="isAuthenticated()">
                     <form th:action="@{/logout}" method="post" style="display:inline;">
                         <button type="submit"
                             style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;">
-                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                            <i class="fa-solid fa-right-to-bracket"></i> Logout
                         </button>
                     </form>
                 </li>
             </ul>
         </nav>
-    </header>
 
-    <div class="contenedor">
+    </header>
+     <nav class="navbar-scroll visible" id="scrollNavbar">
+        <a href="/Menu_Inicio" class="logo-small">EBISU</a>
+        
+        <ul class="nav-links">
+            <li><a href="/Menu_Inicio">Inicio</a></li>
+            <li><a href="/catalogo">Catálogo</a></li>
+            <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Carrito</a></li>
+            <li sec:authorize="hasAnyRole('Administrador','Asesor')"><a href="/vistaAdmin">Administrar</a></li>
+            <li sec:authorize="isAnonymous()"><a href="/login" class="active">Acceder</a></li>
+        </ul>
+
+        <div class="nav-icons">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <i class="fa-solid fa-user"></i>
+            <i class="fa-solid fa-bag-shopping" sec:authorize="hasRole('Cliente')"></i>
+            <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
+                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Contenedor principal del dashboard -->
+    <div class="admin-container">
+        <!-- Sidebar elegante -->
         <aside class="sidebar">
-            <ul class="sidebar-list">
-                <li class="sidebar-item"><a href="/vistaAdmin"><i class="fa-solid fa-chart-pie"></i>
-                        <span>Dashboard</span></a></li>
-                <li class="sidebar-item"><a href="/formularioUsuarios"><i class="fa-solid fa-users"></i>
-                        <span>Usuarios</span></a></li>
-                <li class="sidebar-item"><a href="/formularioRopa"><i class="fa-solid fa-shirt"></i>
-                        <span>Ropa</span></a></li>
-                <li class="sidebar-item"><a href="/reponer"><i class="fa-solid fa-box"></i>
-                        <span>Reponer Inventario</span></a></li>
-                <li class="sidebar-item"><a href="/finanzas"><i class="fa-solid fa-coins"></i> <span>Finanzas</span></a>
-                </li>
-                <li class="sidebar-item"><a href="/pedidos"><i class="fa-solid fa-receipt"></i> <span>Pedidos</span></a>
-                </li>
-                <li class="sidebar-item"><a href="/logout"><i class="fa-solid fa-right-from-bracket"></i>
-                        <span>Salir</span></a></li>
-            </ul>
+            <div class="sidebar-header">
+                <div class="admin-profile">
+                    <div class="profile-avatar">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h3>Gestión de Usuarios</h3>
+                        <p sec:authentication="name">Administrator</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="sidebar-list">
+                    <li class="sidebar-item">
+                        <a href="/vistaAdmin">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item active">
+                        <a href="/formularioUsuarios">
+                            <i class="fa-solid fa-users"></i>
+                            <span>Gestión de Usuarios</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="/formularioRopa">
+                            <i class="fa-solid fa-shirt"></i>
+                            <span>Gestión de Productos</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="/reponer">
+                            <i class="fa-solid fa-box"></i>
+                            <span>Inventario</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="/pedidos">
+                            <i class="fa-solid fa-receipt"></i>
+                            <span>Gestión de Pedidos</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
         </aside>
 
-        <main class="dashboard">
+        <!-- Dashboard principal -->
+        <main class="dashboard-main">
+            <!-- Header del dashboard -->
+            <div class="dashboard-header">
+                <div class="page-title">
+                    <h1><i class="fa-solid fa-users"></i> Gestión de Usuarios</h1>
+                    <p>Administrar usuarios del sistema Ebisu</p>
+                </div>
+                <div class="dashboard-actions">
+                    <button class="action-btn primary" onclick="scrollToForm()">
+                        <i class="fa-solid fa-user-plus"></i>
+                        Nuevo Usuario
+                    </button>
+                </div>
+            </div>
 
-            <section class="formulario">
-                <h2>Agregar Usuario</h2>
-                <div th:if="${errorEmail}" style="color: red; font-weight: bold;">
+            <!-- Formulario de agregar usuario -->
+            <section class="formulario" id="form-section">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-user-plus"></i> Agregar Nuevo Usuario</h2>
+                </div>
+                
+                <div th:if="${errorEmail}" class="error-message">
+                    <i class="fa-solid fa-exclamation-triangle"></i>
                     <p th:text="${errorEmail}"></p>
                 </div>
-                <form th:action="@{/agregarUsuario}" th:object="${usuario}" method="post">
-                    <label for="id">Documento:</label>
-                    <input type="number" min="1" step="1" th:field="*{id}" required />
+                
+                <form th:action="@{/agregarUsuario}" th:object="${usuario}" method="post" class="user-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="id"><i class="fa-solid fa-id-card"></i> Documento:</label>
+                            <input type="number" min="1" step="1" th:field="*{id}" required placeholder="Ingrese el documento" />
+                        </div>
 
-                    <label for="nombre">Nombre:</label>
-                    <input type="text" id="Nombre" th:field="*{nombre}" required />
+                        <div class="form-group">
+                            <label for="nombre"><i class="fa-solid fa-user"></i> Nombre:</label>
+                            <input type="text" id="Nombre" th:field="*{nombre}" required placeholder="Ingrese el nombre completo" />
+                        </div>
 
-                    <div class="form_group">
-                        <label class="sub_title">Telefono</label>
-                        <input class="form_style" type="text" th:field="*{telefono}" required>
+                        <div class="form-group">
+                            <label for="telefono"><i class="fa-solid fa-phone"></i> Teléfono:</label>
+                            <input type="text" th:field="*{telefono}" required placeholder="Ingrese el teléfono">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fecha_nac"><i class="fa-solid fa-calendar"></i> Fecha de Nacimiento:</label>
+                            <input type="date" th:field="*{fecha_nac}" th:attr="max=${fechaMaxima}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email"><i class="fa-solid fa-envelope"></i> Email:</label>
+                            <input type="email" id="email" th:field="*{email}" required placeholder="usuario@ejemplo.com" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contrasena"><i class="fa-solid fa-lock"></i> Contraseña:</label>
+                            <input type="password" id="Contrasena" th:field="*{contrasena}" required placeholder="Ingrese la contraseña" />
+                        </div>
                     </div>
 
-                    <label for="fecha_nac">Fecha_nac:</label>
-                    <input class="form_style" type="date" th:field="*{fecha_nac}" th:attr="max=${fechaMaxima}" required>
+                    <div class="form-group full-width">
+                        <label for="rol"><i class="fa-solid fa-user-tag"></i> Tipo de Usuario:</label>
+                        <select id="rol" th:field="*{usrTipo}" required>
+                            <option value="" disabled selected>Seleccione un tipo de usuario</option>
+                            <option value="Administrador">🛡️ Administrador</option>
+                            <option value="Asesor">👤 Asesor</option>
+                        </select>
+                    </div>
 
-                    <label for="email">Email:</label>
-                    <input type="email" id="email" th:field="*{email}" required />
-
-                    <label for="contrasena">Contraseña:</label>
-                    <input type="text" id="Contrasena" th:field="*{contrasena}" required />
-
-                    <label for="rol">Tipo de Usuario:</label>
-                    <select id="rol" th:field="*{usrTipo}" required>
-                        <option value="" disabled selected>Seleccione un tipo</option>
-                        <option value="Administrador">Administrador</option>
-                        <option value="Asesor">Asesor</option>
-                    </select>
-                    <button type="submit">Agregar Usuario</button>
+                    <div class="form-actions">
+                        <button type="submit" class="submit-btn">
+                            <i class="fa-solid fa-save"></i>
+                            Agregar Usuario
+                        </button>
+                        <button type="reset" class="reset-btn">
+                            <i class="fa-solid fa-undo"></i>
+                            Limpiar Formulario
+                        </button>
+                    </div>
                 </form>
             </section>
 
+            <!-- Tabla de usuarios -->
             <section class="tabla-productos">
-                <h2>Usuarios registrados</h2>
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-table"></i> Usuarios Registrados</h2>
+                </div>
 
                 <!-- Barra de búsqueda -->
                 <div class="search-container">
                     <form th:action="@{/formularioUsuarios}" method="get" class="search-form">
-                        <input type="text" name="searchTerm" th:value="${searchTerm}"
-                            placeholder="Buscar por email o ID..." class="search-input">
+                        <div class="search-input-group">
+                            <i class="fa-solid fa-search search-icon"></i>
+                            <input type="text" name="searchTerm" th:value="${searchTerm}"
+                                placeholder="Buscar por email, documento o nombre..." class="search-input">
+                        </div>
                         <button type="submit" class="search-button">
-                            <i class="fa-solid fa-search"></i> Buscar
+                            <i class="fa-solid fa-search"></i>
+                            Buscar
                         </button>
                         <a th:if="${searchTerm != null}" href="/formularioUsuarios" class="clear-search">
-                            <i class="fa-solid fa-times"></i> Limpiar búsqueda
+                            <i class="fa-solid fa-times"></i>
+                            Limpiar
                         </a>
                     </form>
                 </div>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Documento</th>
-                            <th>Nombre</th>
-                            <th>Fecha Nacimiento</th>
-                            <th>Telefono</th>
-                            <th>Email</th>
-                            <th>Contrasena</th>
-                            <th>TipoUsr</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="usuario : ${usuarios}">
-                            <td th:text="${usuario.id}">Documento</td>
-                            <td th:text="${usuario.nombre}">Nombre</td>
-                            <td th:text="${usuario.fecha_nac}">Fecha_nac</td>
-                            <td th:text="${usuario.telefono}">Telefono</td>
-                            <td th:text="${usuario.email}">Email</td>
-                            <td th:text="${usuario.contrasena}">Contrasena</td>
-                            <td th:text="${usuario.usrTipo}">UsrTipo</td>
-                            <td>
-                                <a th:href="@{'/formularioUsuarios?id=' + ${usuario.id}}">Editar</a>
-                                <form th:action="@{'/eliminarUsuario/' + ${usuario.id}}" method="post"
-                                    style="display:inline;">
-                                    <button type="submit">Eliminar</button>
-                                </form>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <!-- Tabla responsive -->
+                <div class="table-container">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th><i class="fa-solid fa-id-card"></i> Documento</th>
+                                <th><i class="fa-solid fa-user"></i> Nombre</th>
+                                <th><i class="fa-solid fa-calendar"></i> F. Nacimiento</th>
+                                <th><i class="fa-solid fa-phone"></i> Teléfono</th>
+                                <th><i class="fa-solid fa-envelope"></i> Email</th>
+                                <th><i class="fa-solid fa-user-tag"></i> Tipo</th>
+                                <th><i class="fa-solid fa-cogs"></i> Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="usuario : ${usuarios}" class="user-row">
+                                <td th:text="${usuario.id}" class="doc-cell">Documento</td>
+                                <td th:text="${usuario.nombre}" class="name-cell">Nombre</td>
+                                <td th:text="${#dates.format(usuario.fecha_nac, 'dd/MM/yyyy')}" class="date-cell">Fecha</td>
+                                <td th:text="${usuario.telefono}" class="phone-cell">Teléfono</td>
+                                <td th:text="${usuario.email}" class="email-cell">Email</td>
+                                <td class="type-cell">
+                                    <span class="user-badge" th:classappend="${usuario.usrTipo == 'Administrador'} ? 'admin' : 'asesor'" 
+                                          th:text="${usuario.usrTipo}">Tipo</span>
+                                </td>
+                                <td class="actions-cell">
+                                    <div class="action-buttons">
+                                        <a th:href="@{'/formularioUsuarios?id=' + ${usuario.id}}" class="edit-btn" title="Editar usuario">
+                                            <i class="fa-solid fa-edit"></i>
+                                        </a>
+                                        <form th:action="@{'/eliminarUsuario/' + ${usuario.id}}" method="post" 
+                                              style="display:inline;" onsubmit="return confirm('¿Está seguro de eliminar este usuario?')">
+                                            <button type="submit" class="delete-btn" title="Eliminar usuario">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
 
                 <!-- Navegación de páginas -->
                 <div class="pagination">
                     <a th:if="${currentPage > 0}"
                         th:href="@{/formularioUsuarios(page=${currentPage - 1}, searchTerm=${searchTerm})}"
-                        class="page-link">&laquo; Anterior</a>
+                        class="page-link">
+                        <i class="fa-solid fa-chevron-left"></i>
+                        Anterior
+                    </a>
 
-                    <span class="page-info" th:text="${currentPage + 1} + ' de ' + ${totalPages}"></span>
+                    <span class="page-info">
+                        <i class="fa-solid fa-file-alt"></i>
+                        Página <span th:text="${currentPage + 1}"></span> de <span th:text="${totalPages}"></span>
+                    </span>
 
                     <a th:if="${currentPage < totalPages - 1}"
                         th:href="@{/formularioUsuarios(page=${currentPage + 1}, searchTerm=${searchTerm})}"
-                        class="page-link">Siguiente &raquo;</a>
+                        class="page-link">
+                        Siguiente
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
                 </div>
             </section>
-
         </main>
     </div>
+
+    <script>
+        function scrollToForm() {
+            document.getElementById('form-section').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+
+        // Validación del formulario
+        document.querySelector('.user-form').addEventListener('submit', function(e) {
+            const documento = document.getElementById('id').value;
+            const email = document.getElementById('email').value;
+            
+            if (documento.length < 6) {
+                e.preventDefault();
+                alert('El documento debe tener al menos 6 dígitos');
+                return;
+            }
+            
+            if (!email.includes('@')) {
+                e.preventDefault();
+                alert('Por favor ingrese un email válido');
+                return;
+            }
+        });
+    </script>
 </body>
 
 </html>

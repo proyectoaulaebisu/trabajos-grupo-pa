@@ -1,24 +1,33 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Administrar Productos</title>
+    <title>Gestión de Productos || Ebisu</title>
+    <link rel="stylesheet" href="/css/Admin.css" />
+    <link rel="stylesheet" href="/css/Main.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/css/admin.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
 </head>
 
 <body>
-    <header>
+    <!-- Header consistente -->
+<header>
         <div class="logo">
-            <img src="img/ImgIndex/LogoEbisu.png" alt="Logo" class="logo-img" />
+            <img src="img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
         </div>
         <nav class="header_nav">
+
             <ul class="nav-ul">
                 <li class="nav-item">
                     <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/catalogo"><i class="fa-solid fa-store"></i> Catálogo</a>
                 </li>
 
                 <!-- Solo mostrar carrito a clientes -->
@@ -37,380 +46,368 @@
                 </li>
 
                 <!-- Mostrar Logout solo si hay sesión -->
-                <li class="nav-item" sec:authorize="isAuthenticated()">
+                <li sec:authorize="isAuthenticated()">
                     <form th:action="@{/logout}" method="post" style="display:inline;">
                         <button type="submit"
                             style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;">
-                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                            <i class="fa-solid fa-right-to-bracket"></i> Logout
                         </button>
                     </form>
                 </li>
             </ul>
         </nav>
-    </header>
 
-    <div class="contenedor">
+    </header>
+     <nav class="navbar-scroll visible" id="scrollNavbar">
+        <a href="/Menu_Inicio" class="logo-small">EBISU</a>
+        
+        <ul class="nav-links">
+            <li><a href="/Menu_Inicio">Inicio</a></li>
+            <li><a href="/catalogo">Catálogo</a></li>
+            <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Carrito</a></li>
+            <li sec:authorize="hasAnyRole('Administrador','Asesor')"><a href="/vistaAdmin">Administrar</a></li>
+            <li sec:authorize="isAnonymous()"><a href="/login" class="active">Acceder</a></li>
+        </ul>
+
+        <div class="nav-icons">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <i class="fa-solid fa-user"></i>
+            <i class="fa-solid fa-bag-shopping" sec:authorize="hasRole('Cliente')"></i>
+            <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
+                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Contenedor principal del dashboard -->
+    <div class="admin-container">
+        <!-- Sidebar elegante -->
         <aside class="sidebar">
-            <ul class="sidebar-list">
-                <li class="sidebar-item"><a href="/vistaAdmin"><i class="fa-solid fa-chart-pie"></i>
-                        <span>Dashboard</span></a></li>
-                <li class="sidebar-item"><a href="/formularioUsuarios"><i class="fa-solid fa-users"></i>
-                        <span>Usuarios</span></a></li>
-                <li class="sidebar-item"><a href="/formularioRopa"><i class="fa-solid fa-shirt"></i>
-                        <span>Ropa</span></a></li>
-                <li class="sidebar-item">
-                    <a href="/reponer">
-                        <i class="fa-solid fa-receipt"></i>
-                        <span>reponer
-                            Inventario</span>
-                    </a>
-                </li>
-                <li class="sidebar-item"><a href="/finanzas"><i class="fa-solid fa-coins"></i> <span>Finanzas</span></a>
-                </li>
-                <li class="sidebar-item"><a href="/pedidos"><i class="fa-solid fa-receipt"></i> <span>Pedidos</span></a>
-                </li>
-                <li class="sidebar-item"><a href="/logout"><i class="fa-solid fa-right-from-bracket"></i>
-                        <span>Salir</span></a></li>
-            </ul>
+            <div class="sidebar-header">
+                <div class="admin-profile">
+                    <div class="profile-avatar">
+                        <i class="fa-solid fa-shirt"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h3>Gestión de Productos</h3>
+                        <p sec:authentication="name">Administrator</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="sidebar-list">
+                    <li class="sidebar-item">
+                        <a href="/vistaAdmin">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="/formularioUsuarios">
+                            <i class="fa-solid fa-users"></i>
+                            <span>Gestión de Usuarios</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item active">
+                        <a href="/formularioRopa">
+                            <i class="fa-solid fa-shirt"></i>
+                            <span>Gestión de Productos</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="/reponer">
+                            <i class="fa-solid fa-box"></i>
+                            <span>Inventario</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="/pedidos">
+                            <i class="fa-solid fa-receipt"></i>
+                            <span>Gestión de Pedidos</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
         </aside>
 
-        <main class="dashboard">
-            <section class="formulario">
-                <h2>Agregar Producto</h2>
+        <!-- Dashboard principal -->
+        <main class="dashboard-main">
+            <!-- Header del dashboard -->
+            <div class="dashboard-header">
+                <div class="page-title">
+                    <h1><i class="fa-solid fa-shirt"></i> Gestión de Productos</h1>
+                    <p>Administrar catálogo de productos Ebisu</p>
+                </div>
+                <div class="dashboard-actions">
+                    <button class="action-btn primary" onclick="scrollToForm()">
+                        <i class="fa-solid fa-plus"></i>
+                        Nuevo Producto
+                    </button>
+                </div>
+            </div>
+
+            <!-- Formulario de agregar producto -->
+            <section class="formulario" id="form-section">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-plus-circle"></i> Agregar Nuevo Producto</h2>
+                </div>
+                
                 <form th:action="${producto.codigo != null} ? @{/editar} : @{/agregar}" th:object="${producto}"
-                    method="post" enctype="multipart/form-data">
+                    method="post" enctype="multipart/form-data" class="product-form">
                     <input type="hidden" th:field="*{codigo}" />
 
-                    <label for="nombre">Nombre:</label>
-                    <input type="text" id="nombre" th:field="*{nombre}" required />
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="nombre"><i class="fa-solid fa-tag"></i> Nombre del Producto:</label>
+                            <input type="text" id="nombre" th:field="*{nombre}" required placeholder="Ej: Vestido Rosa Kawaii" />
+                        </div>
 
-                    <label for="precio">Precio:</label>
-                    <input type="number" id="precio" th:field="*{precio}" required />
+                        <div class="form-group">
+                            <label for="precio"><i class="fa-solid fa-dollar-sign"></i> Precio:</label>
+                            <input type="number" id="precio" th:field="*{precio}" required min="1" step="0.01" placeholder="0.00" />
+                        </div>
 
-                    <label for="categoria">Categoría:</label>
-                    <select id="categoria" th:field="*{categoria}" required>
-                        <option value="">Seleccione una categoría</option>
-                        <option th:each="cat : ${categorias}" th:value="${cat.name()}"
-                            th:text="${#strings.capitalize(#strings.toLowerCase(cat.name().replace('_', ' ')))}"
-                            th:selected="${producto.categoria == cat.name()}">
-                        </option>
-                    </select>
+                        <div class="form-group full-width">
+                            <label for="categoria"><i class="fa-solid fa-list"></i> Categoría:</label>
+                            <select id="categoria" th:field="*{categoria}" required>
+                                <option value="">Seleccione una categoría</option>
+                                <option th:each="cat : ${categorias}" th:value="${cat.name()}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(cat.name().replace('_', ' ')))}"
+                                    th:selected="${producto.categoria == cat.name()}">
+                                </option>
+                            </select>
+                        </div>
+                    </div>
 
-                    <div class="tallas-container">
-                        <label>Tallas y Cantidades:</label>
+                    <!-- Sección de tallas y cantidades -->
+                    <div class="tallas-section">
+                        <label class="section-label"><i class="fa-solid fa-ruler"></i> Tallas y Cantidades Disponibles:</label>
                         <div class="tallas-grid">
-                            <div th:each="t : ${tallas}" class="talla-item">
-                                <div class="talla-checkbox">
+                            <div th:each="t : ${tallas}" class="talla-card">
+                                <div class="talla-header">
                                     <input type="checkbox" th:id="'talla_' + ${t}" th:name="tallas" th:value="${t}"
                                         th:checked="${producto.tallasCantidades != null and producto.tallasCantidades.containsKey(t.toString())}"
-                                        onchange="toggleCantidad(this)" />
-                                    <label th:for="'talla_' + ${t}" th:text="${t}"></label>
+                                        onchange="toggleCantidad(this)" class="talla-checkbox" />
+                                    <label th:for="'talla_' + ${t}" class="talla-label" th:text="${t}"></label>
                                 </div>
-                                <div class="talla-cantidad">
+                                <div class="talla-input">
                                     <input type="number" th:id="'cantidad_' + ${t}"
                                         th:name="'tallasCantidades[' + ${t} + ']'"
                                         th:value="${producto.tallasCantidades != null ? producto.tallasCantidades.get(t.toString()) : ''}"
-                                        placeholder="Cantidad" min="1"
+                                        placeholder="Cantidad" min="1" class="cantidad-input"
                                         th:disabled="${producto.tallasCantidades == null or !producto.tallasCantidades.containsKey(t.toString())}" />
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <label for="imagen">Imagen del producto:</label>
-                    <div class="image-upload-container">
-                        <input type="file" id="imagen" name="imagen" accept=".jpg,.jpeg,.png,.webp"
-                            class="image-upload-input" onchange="mostrarVistaPrevia(this)" />
-                        <label for="imagen" class="image-upload-label">
-                            <i class="fa-solid fa-upload"></i>
-                            Seleccionar imagen
-                        </label>
-                        <div id="imagePreview" class="image-preview"></div>
+
+                    <!-- Sección de imagen -->
+                    <div class="image-section">
+                        <label class="section-label"><i class="fa-solid fa-image"></i> Imagen del Producto:</label>
+                        <div class="image-upload-area">
+                            <input type="file" id="imagen" name="imagen" accept=".jpg,.jpeg,.png,.webp"
+                                class="image-upload-input" onchange="mostrarVistaPrevia(this)" />
+                            <label for="imagen" class="image-upload-label">
+                                <i class="fa-solid fa-cloud-upload-alt"></i>
+                                <span>Seleccionar imagen</span>
+                                <small>JPG, PNG, WEBP (máx. 5MB)</small>
+                            </label>
+                            <div id="imagePreview" class="image-preview-container"></div>
+                        </div>
+                        <input type="hidden" id="imagenUrl" th:field="*{imagenUrl}" />
                     </div>
-                    <input type="hidden" id="imagenUrl" th:field="*{imagenUrl}" />
 
-                    <button type="submit" onclick="return validarFormulario()">Agregar Producto</button>
-
-                    <script>
-                        function validarFormulario() {
-                            const categoria = document.getElementById('categoria').value;
-                            if (!categoria) {
-                                alert('Por favor, seleccione una categoría.');
-                                return false;
-                            }
-
-                            // Verificar que al menos una talla esté seleccionada
-                            const tallasSeleccionadas = document.querySelectorAll('.talla-checkbox input[type="checkbox"]:checked');
-                            if (tallasSeleccionadas.length === 0) {
-                                alert('Por favor, seleccione al menos una talla y su cantidad.');
-                                return false;
-                            }
-
-                            // Verificar que todas las tallas seleccionadas tengan cantidad
-                            let cantidadesValidas = true;
-                            tallasSeleccionadas.forEach(checkbox => {
-                                const cantidadInput = document.getElementById('cantidad_' + checkbox.value);
-                                if (!cantidadInput.value || parseInt(cantidadInput.value) < 1) {
-                                    cantidadesValidas = false;
-                                }
-                            });
-
-                            if (!cantidadesValidas) {
-                                alert('Por favor, asegúrese de que todas las tallas seleccionadas tengan una cantidad válida.');
-                                return false;
-                            }
-
-                            return true;
-                        }
-
-                        function mostrarVistaPrevia(input) {
-                            const preview = document.getElementById('imagePreview');
-                            const imagenUrlInput = document.getElementById('imagenUrl');
-
-                            if (input.files && input.files[0]) {
-                                const file = input.files[0];
-                                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-
-                                if (!validTypes.includes(file.type)) {
-                                    alert('Por favor, seleccione una imagen en formato JPG, JPEG, PNG o WEBP');
-                                    input.value = '';
-                                    return;
-                                }
-
-                                if (file.size > 5 * 1024 * 1024) { // 5MB
-                                    alert('La imagen es demasiado grande. Por favor, seleccione una imagen menor a 5MB');
-                                    input.value = '';
-                                    return;
-                                }
-
-                                const reader = new FileReader();
-
-                                reader.onload = function (e) {
-                                    preview.innerHTML = `<img src="${e.target.result}" class="preview-image" />`;
-
-                                    // La URL se establecerá después de subir el archivo
-                                    // Por ahora, solo mostramos la vista previa
-                                    imagenUrlInput.value = 'temp_preview';
-
-                                    // Mostrar información de la imagen
-                                    preview.innerHTML += `
-                                    <div class="image-info">
-                                        <p>Nombre: ${file.name}</p>
-                                        <p>Tamaño: ${(file.size / 1024).toFixed(2)} KB</p>
-                                        <p>Formato: ${extension.toUpperCase()}</p>
-                                        <p style="color: #28a745;">✓ Imagen lista para subir</p>
-                                    </div>`;
-                                }
-
-                                reader.readAsDataURL(file);
-                            }
-                        }
-
-                        function toggleCantidad(checkbox) {
-                            const talla = checkbox.value;
-                            const cantidadInput = document.getElementById('cantidad_' + talla);
-
-                            if (checkbox.checked) {
-                                cantidadInput.disabled = false;
-                                cantidadInput.required = true;
-                                cantidadInput.value = cantidadInput.value || "1";  // Mantener el valor existente o usar 1 como defecto
-                            } else {
-                                cantidadInput.disabled = true;
-                                cantidadInput.required = false;
-                                cantidadInput.value = "";
-                            }
-                        }
-
-                        // Inicializar los checkboxes y cantidades al cargar la página
-                        document.addEventListener('DOMContentLoaded', function () {
-                            document.querySelectorAll('.talla-checkbox input[type="checkbox"]').forEach(checkbox => {
-                                const cantidadInput = document.getElementById('cantidad_' + checkbox.value);
-                                if (cantidadInput && cantidadInput.value) {
-                                    checkbox.checked = true;
-                                    cantidadInput.disabled = false;
-                                }
-                            });
-                        });
-                    </script>
+                    <div class="form-actions">
+                        <button type="submit" class="submit-btn" onclick="return validarFormulario()">
+                            <i class="fa-solid fa-save"></i>
+                            Guardar Producto
+                        </button>
+                        <button type="reset" class="reset-btn">
+                            <i class="fa-solid fa-undo"></i>
+                            Limpiar Formulario
+                        </button>
+                    </div>
                 </form>
             </section>
 
+            <!-- Tabla de productos -->
             <section class="tabla-productos">
-                <h2>Productos en Stock</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Imagen</th>
-                            <th>Nombre</th>
-                            <th>Precio</th>
-                            <th>Categoría</th>
-                            <th>Tallas y Cantidades</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="producto : ${productos}">
-                            <td>
-                                <img class="product-img"
-                                    th:src="${producto.imagenUrl != null ? producto.imagenUrl : 'img/imgDefecto.png'}"
-                                    alt="Imagen del Producto">
-                            </td>
-                            <td th:text="${producto.nombre}">Nombre</td>
-                            <td th:text="${producto.precio}">Precio</td>
-                            <td
-                                th:text="${#strings.capitalize(#strings.toLowerCase(producto.categoria.name().replace('_', ' ')))}">
-                                Categoría</td>
-                            <td>
-                                <div class="tallas-disponibles">
-                                    <span th:each="tallaCantidad : ${producto.tallasCantidades}" class="talla-badge">
-                                        <span th:text="${tallaCantidad.talla}"></span>:
-                                        <span th:text="${tallaCantidad.cantidad}"></span>
-                                    </span>
-                                </div>
-                            </td>
-                            <td>
-                                <a th:href="@{'/formularioRopa?codigo=' + ${producto.codigo}}">Editar</a>
-                                <form th:action="@{'/eliminar/' + ${producto.codigo}}" method="post">
-                                    <button type="submit">Eliminar</button>
-                                </form>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </section>
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-table"></i> Productos en Stock</h2>
+                </div>
 
+                <div class="table-container">
+                    <table class="products-table">
+                        <thead>
+                            <tr>
+                                <th><i class="fa-solid fa-image"></i> Imagen</th>
+                                <th><i class="fa-solid fa-tag"></i> Nombre</th>
+                                <th><i class="fa-solid fa-dollar-sign"></i> Precio</th>
+                                <th><i class="fa-solid fa-list"></i> Categoría</th>
+                                <th><i class="fa-solid fa-ruler"></i> Tallas y Stock</th>
+                                <th><i class="fa-solid fa-cogs"></i> Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="producto : ${productos}" class="product-row">
+                                <td class="image-cell">
+                                    <img class="product-thumbnail"
+                                        th:src="${producto.imagenUrl != null ? producto.imagenUrl : 'img/imgDefecto.png'}"
+                                        alt="Imagen del Producto">
+                                </td>
+                                <td class="name-cell" th:text="${producto.nombre}">Nombre</td>
+                                <td class="price-cell">
+                                    <span class="price-value" th:text="'$' + ${#numbers.formatDecimal(producto.precio, 0, 'COMMA', 0, 'POINT')}">Precio</span>
+                                </td>
+                                <td class="category-cell">
+                                    <span class="category-badge"
+                                        th:text="${#strings.capitalize(#strings.toLowerCase(producto.categoria.name().replace('_', ' ')))}">
+                                        Categoría
+                                    </span>
+                                </td>
+                                <td class="sizes-cell">
+                                    <div class="sizes-container">
+                                        <span th:each="tallaCantidad : ${producto.tallasCantidades}" class="size-badge">
+                                            <span class="size" th:text="${tallaCantidad.talla}"></span>
+                                            <span class="stock" th:text="${tallaCantidad.cantidad}"></span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="actions-cell">
+                                    <div class="action-buttons">
+                                        <a th:href="@{'/formularioRopa?codigo=' + ${producto.codigo}}" class="edit-btn" title="Editar producto">
+                                            <i class="fa-solid fa-edit"></i>
+                                        </a>
+                                        <form th:action="@{'/eliminar/' + ${producto.codigo}}" method="post" style="display:inline;"
+                                              onsubmit="return confirm('¿Está seguro de eliminar este producto?')">
+                                            <button type="submit" class="delete-btn" title="Eliminar producto">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
         </main>
     </div>
 
-    <style>
-        .tallas-container {
-            margin-bottom: 20px;
+    <script>
+        function scrollToForm() {
+            document.getElementById('form-section').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
         }
 
-        .tallas-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            gap: 15px;
-            margin-top: 10px;
+        function validarFormulario() {
+            const categoria = document.getElementById('categoria').value;
+            if (!categoria) {
+                alert('Por favor, seleccione una categoría.');
+                return false;
+            }
+
+            // Verificar que al menos una talla esté seleccionada
+            const tallasSeleccionadas = document.querySelectorAll('.talla-checkbox:checked');
+            if (tallasSeleccionadas.length === 0) {
+                alert('Por favor, seleccione al menos una talla y su cantidad.');
+                return false;
+            }
+
+            // Verificar que todas las tallas seleccionadas tengan cantidad
+            let cantidadesValidas = true;
+            tallasSeleccionadas.forEach(checkbox => {
+                const cantidadInput = document.getElementById('cantidad_' + checkbox.value);
+                if (!cantidadInput.value || parseInt(cantidadInput.value) < 1) {
+                    cantidadesValidas = false;
+                }
+            });
+
+            if (!cantidadesValidas) {
+                alert('Por favor, asegúrese de que todas las tallas seleccionadas tengan una cantidad válida.');
+                return false;
+            }
+
+            return true;
         }
 
-        .talla-item {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
+        function mostrarVistaPrevia(input) {
+            const preview = document.getElementById('imagePreview');
+            const imagenUrlInput = document.getElementById('imagenUrl');
+
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+
+                if (!validTypes.includes(file.type)) {
+                    alert('Por favor, seleccione una imagen en formato JPG, JPEG, PNG o WEBP');
+                    input.value = '';
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) { // 5MB
+                    alert('La imagen es demasiado grande. Por favor, seleccione una imagen menor a 5MB');
+                    input.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                const extension = file.name.split('.').pop();
+
+                reader.onload = function (e) {
+                    preview.innerHTML = `
+                        <div class="preview-card">
+                            <img src="${e.target.result}" class="preview-image" />
+                            <div class="image-info">
+                                <p><i class="fa-solid fa-file"></i> ${file.name}</p>
+                                <p><i class="fa-solid fa-weight"></i> ${(file.size / 1024).toFixed(2)} KB</p>
+                                <p><i class="fa-solid fa-image"></i> ${extension.toUpperCase()}</p>
+                                <p class="success"><i class="fa-solid fa-check"></i> Imagen lista para subir</p>
+                            </div>
+                        </div>`;
+
+                    // La URL se establecerá después de subir el archivo
+                    imagenUrlInput.value = 'temp_preview';
+                }
+
+                reader.readAsDataURL(file);
+            }
         }
 
-        .talla-checkbox {
-            display: flex;
-            align-items: center;
-            gap: 5px;
+        function toggleCantidad(checkbox) {
+            const talla = checkbox.value;
+            const cantidadInput = document.getElementById('cantidad_' + talla);
+            const tallaCard = checkbox.closest('.talla-card');
+
+            if (checkbox.checked) {
+                cantidadInput.disabled = false;
+                cantidadInput.required = true;
+                cantidadInput.value = cantidadInput.value || "1";
+                tallaCard.classList.add('active');
+            } else {
+                cantidadInput.disabled = true;
+                cantidadInput.required = false;
+                cantidadInput.value = "";
+                tallaCard.classList.remove('active');
+            }
         }
 
-        .talla-cantidad input {
-            width: 100%;
-            padding: 5px;
-            border: 1px solid #ddd;
-            border-radius: 3px;
-        }
-
-        .tallas-disponibles {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .talla-badge {
-            background-color: #f0f0f0;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 0.9em;
-            white-space: nowrap;
-            border: 1px solid #ddd;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .talla-badge span:first-child {
-            font-weight: bold;
-            color: #333;
-        }
-
-        .talla-badge span:last-child {
-            color: #666;
-        }
-
-        .image-upload-container {
-            margin-top: 15px;
-        }
-
-        .image-upload-label {
-            display: inline-block;
-            padding: 8px 15px;
-            background-color: #f8f9fa;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .image-upload-label:hover {
-            background-color: #e9ecef;
-        }
-
-        .image-upload-input {
-            display: none;
-        }
-
-        .preview-image {
-            max-width: 200px;
-            margin-top: 10px;
-            border-radius: 4px;
-            display: block;
-        }
-
-        .image-info {
-            margin-top: 10px;
-            padding: 10px;
-            background-color: #f8f9fa;
-            border-radius: 4px;
-            font-size: 0.9em;
-        }
-
-        .image-info p {
-            margin: 5px 0;
-            color: #666;
-        }
-
-        .talla-cantidad input:disabled {
-            background-color: #f8f9fa;
-            cursor: not-allowed;
-        }
-
-        .talla-item.active {
-            border-color: #4CAF50;
-            background-color: #f1f8e9;
-        }
-
-        .product-img {
-            max-width: 100px;
-            height: auto;
-            border-radius: 4px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        table td {
-            vertical-align: middle;
-            padding: 10px;
-        }
-
-        table td img.product-img {
-            display: block;
-            margin: 0 auto;
-        }
-    </style>
+        // Inicializar los checkboxes y cantidades al cargar la página
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.talla-checkbox').forEach(checkbox => {
+                const cantidadInput = document.getElementById('cantidad_' + checkbox.value);
+                const tallaCard = checkbox.closest('.talla-card');
+                
+                if (cantidadInput && cantidadInput.value) {
+                    checkbox.checked = true;
+                    cantidadInput.disabled = false;
+                    tallaCard.classList.add('active');
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>

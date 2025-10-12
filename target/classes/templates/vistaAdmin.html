@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administración || Ebisu</title>
-    <link rel="stylesheet" href="/css/admin.css">
+    <title>Panel de Administración || Ebisu</title>
+    <link rel="stylesheet" href="/css/Admin.css">
+    <link rel="stylesheet" href="/css/Main.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,14 +15,19 @@
 </head>
 
 <body>
-    <header class="header">
+    <!-- Header consistente con las otras vistas -->
+<header>
         <div class="logo">
-            <img src="img/ImgIndex/LogoEbisu.png" alt="Logo" class="logo-img">
+            <img src="img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
         </div>
         <nav class="header_nav">
+
             <ul class="nav-ul">
                 <li class="nav-item">
                     <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/catalogo"><i class="fa-solid fa-store"></i> Catálogo</a>
                 </li>
 
                 <!-- Solo mostrar carrito a clientes -->
@@ -40,106 +46,319 @@
                 </li>
 
                 <!-- Mostrar Logout solo si hay sesión -->
-                <li class="nav-item" sec:authorize="isAuthenticated()">
+                <li sec:authorize="isAuthenticated()">
                     <form th:action="@{/logout}" method="post" style="display:inline;">
                         <button type="submit"
                             style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;">
-                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                            <i class="fa-solid fa-right-to-bracket"></i> Logout
                         </button>
                     </form>
                 </li>
             </ul>
         </nav>
-    </header>
 
-    <div class="contenedor">
+    </header>
+     <nav class="navbar-scroll visible" id="scrollNavbar">
+        <a href="/Menu_Inicio" class="logo-small">EBISU</a>
+        
+        <ul class="nav-links">
+            <li><a href="/Menu_Inicio">Inicio</a></li>
+            <li><a href="/catalogo">Catálogo</a></li>
+            <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Carrito</a></li>
+            <li sec:authorize="hasAnyRole('Administrador','Asesor')"><a href="/vistaAdmin">Administrar</a></li>
+            <li sec:authorize="isAnonymous()"><a href="/login" class="active">Acceder</a></li>
+        </ul>
+
+        <div class="nav-icons">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <i class="fa-solid fa-user"></i>
+            <i class="fa-solid fa-bag-shopping" sec:authorize="hasRole('Cliente')"></i>
+            <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
+                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
+            </form>
+        </div>
+    </nav>
+
+
+    <!-- Contenedor principal del dashboard -->
+    <div class="admin-container">
+        <!-- Sidebar elegante -->
         <aside class="sidebar">
-            <ul class="sidebar-list">
-                <li class="sidebar-item">
-                    <a href="/vistaAdmin">
-                        <i class="fa-solid fa-chart-pie"></i>
-                        <span>Dashboard</span>
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="/formularioUsuarios">
-                        <i class="fa-solid fa-users"></i>
-                        <span>Usuarios</span>
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="/formularioRopa">
-                        <i class="fa-solid fa-shirt"></i>
-                        <span>Ropa</span>
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="/reponer">
-                        <i class="fa-solid fa-box"></i>
-                        <span>Reponer Inventario</span>
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="/finanzas">
-                        <i class="fa-solid fa-coins"></i>
-                        <span>Finanzas</span>
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="/pedidos">
-                        <i class="fa-solid fa-receipt"></i>
-                        <span>Pedidos</span>
-                    </a>
-                </li>
-                <li class="sidebar-item">
-                    <a href="/logout">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        <span>Salir</span>
-                    </a>
-                </li>
-            </ul>
+            <div class="sidebar-header">
+                <div class="admin-profile">
+                    <div class="profile-avatar">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h3>Panel Admin</h3>
+                        <p sec:authentication="name">Administrator</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="sidebar-list">
+                    <li class="sidebar-item active">
+                        <a href="/vistaAdmin">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="/formularioUsuarios">
+                            <i class="fa-solid fa-users"></i>
+                            <span>Gestión de Usuarios</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="/formularioRopa">
+                            <i class="fa-solid fa-shirt"></i>
+                            <span>Gestión de Productos</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="/reponer">
+                            <i class="fa-solid fa-box"></i>
+                            <span>Inventario</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="/pedidos">
+                            <i class="fa-solid fa-receipt"></i>
+                            <span>Gestión de Pedidos</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="/reportes">
+                            <i class="fa-solid fa-file-chart-pie"></i>
+                            <span>Reportes</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
         </aside>
 
-        <main class="dashboard">
-            <section class="card ingresos">
-                <div class="card-icon">
-                    <i class="fa-solid fa-money-bill-wave"></i>
+        <!-- Dashboard principal -->
+        <main class="dashboard-main">
+            <!-- Header del dashboard -->
+            <div class="dashboard-header">
+                <div class="page-title">
+                    <h1><i class="fa-solid fa-chart-pie"></i> Dashboard Ejecutivo</h1>
+                    <p>Resumen general de la plataforma Ebisu</p>
                 </div>
-                <div class="card-content">
-                    <h2>Ingresos</h2>
-                    <p>$100.000.000</p>
+                <div class="dashboard-actions">
+                    <button class="action-btn primary">
+                        <i class="fa-solid fa-download"></i>
+                        Exportar Reporte
+                    </button>
+                    <button class="action-btn secondary">
+                        <i class="fa-solid fa-refresh"></i>
+                        Actualizar
+                    </button>
                 </div>
-            </section>
+            </div>
 
-            <section class="card egresos">
-                <div class="card-icon">
-                    <i class="fa-solid fa-hand-holding-dollar"></i>
+            <!-- Métricas principales -->
+            <div class="metrics-grid">
+                <div class="metric-card revenue">
+                    <div class="metric-icon">
+                        <i class="fa-solid fa-money-bill-trend-up"></i>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-value">$2,450,000</div>
+                        <div class="metric-label">Ingresos Totales</div>
+                        <div class="metric-change positive">
+                            <i class="fa-solid fa-arrow-up"></i>
+                            +15.3% vs mes anterior
+                        </div>
+                    </div>
                 </div>
-                <div class="card-content">
-                    <h2>Egresos</h2>
-                    <p>$10.000</p>
-                </div>
-            </section>
 
-            <section class="card metas">
-                <div class="card-icon">
-                    <i class="fa-solid fa-bullseye"></i>
+                <div class="metric-card orders">
+                    <div class="metric-icon">
+                        <i class="fa-solid fa-shopping-cart"></i>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-value">1,247</div>
+                        <div class="metric-label">Pedidos del Mes</div>
+                        <div class="metric-change positive">
+                            <i class="fa-solid fa-arrow-up"></i>
+                            +8.7% vs mes anterior
+                        </div>
+                    </div>
                 </div>
-                <div class="card-content">
-                    <h2>Metas</h2>
-                    <p>Cumplidas</p>
-                </div>
-            </section>
 
-            <section class="card usuarios">
-                <div class="card-icon">
-                    <i class="fa-solid fa-users"></i>
+                <div class="metric-card users">
+                    <div class="metric-icon">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-value">7,842</div>
+                        <div class="metric-label">Usuarios Activos</div>
+                        <div class="metric-change positive">
+                            <i class="fa-solid fa-arrow-up"></i>
+                            +12.1% vs mes anterior
+                        </div>
+                    </div>
                 </div>
-                <div class="card-content">
-                    <h2>Usuarios activos</h2>
-                    <p>7500</p>
+
+                <div class="metric-card conversion">
+                    <div class="metric-icon">
+                        <i class="fa-solid fa-percentage"></i>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-value">3.8%</div>
+                        <div class="metric-label">Tasa de Conversión</div>
+                        <div class="metric-change negative">
+                            <i class="fa-solid fa-arrow-down"></i>
+                            -2.1% vs mes anterior
+                        </div>
+                    </div>
                 </div>
-            </section>
+            </div>
+
+            <!-- Sección de Power BI Dashboard -->
+            <div class="powerbi-section">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-chart-bar"></i> Análisis Avanzado - Power BI</h2>
+                    <p>Dashboards interactivos para análisis profundo de datos empresariales</p>
+                </div>
+
+                <div class="powerbi-grid">
+                    <!-- Dashboard de Ventas -->
+                    <div class="powerbi-card">
+                        <div class="powerbi-header">
+                            <h3><i class="fa-solid fa-chart-line"></i> Dashboard de Ventas</h3>
+                            <button class="expand-btn">
+                                <i class="fa-solid fa-expand"></i>
+                            </button>
+                        </div>
+                        <div class="powerbi-placeholder">
+                            <div class="placeholder-content">
+                                <i class="fa-brands fa-microsoft"></i>
+                                <h4>Power BI - Análisis de Ventas</h4>
+                                <p>Embed del dashboard de ventas aquí</p>
+                                <div class="placeholder-features">
+                                    <span>• Tendencias de ventas</span>
+                                    <span>• Comparativo mensual</span>
+                                    <span>• Productos más vendidos</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard de Inventario -->
+                    <div class="powerbi-card">
+                        <div class="powerbi-header">
+                            <h3><i class="fa-solid fa-boxes-stacked"></i> Dashboard de Inventario</h3>
+                            <button class="expand-btn">
+                                <i class="fa-solid fa-expand"></i>
+                            </button>
+                        </div>
+                        <div class="powerbi-placeholder">
+                            <div class="placeholder-content">
+                                <i class="fa-brands fa-microsoft"></i>
+                                <h4>Power BI - Control de Inventario</h4>
+                                <p>Embed del dashboard de inventario aquí</p>
+                                <div class="placeholder-features">
+                                    <span>• Stock en tiempo real</span>
+                                    <span>• Alertas de reposición</span>
+                                    <span>• Rotación de productos</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard de Clientes -->
+                    <div class="powerbi-card">
+                        <div class="powerbi-header">
+                            <h3><i class="fa-solid fa-user-group"></i> Dashboard de Clientes</h3>
+                            <button class="expand-btn">
+                                <i class="fa-solid fa-expand"></i>
+                            </button>
+                        </div>
+                        <div class="powerbi-placeholder">
+                            <div class="placeholder-content">
+                                <i class="fa-brands fa-microsoft"></i>
+                                <h4>Power BI - Análisis de Clientes</h4>
+                                <p>Embed del dashboard de clientes aquí</p>
+                                <div class="placeholder-features">
+                                    <span>• Segmentación de clientes</span>
+                                    <span>• Valor de vida del cliente</span>
+                                    <span>• Comportamiento de compra</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Financiero -->
+                    <div class="powerbi-card">
+                        <div class="powerbi-header">
+                            <h3><i class="fa-solid fa-money-bill-wave"></i> Dashboard Financiero</h3>
+                            <button class="expand-btn">
+                                <i class="fa-solid fa-expand"></i>
+                            </button>
+                        </div>
+                        <div class="powerbi-placeholder">
+                            <div class="placeholder-content">
+                                <i class="fa-brands fa-microsoft"></i>
+                                <h4>Power BI - Análisis Financiero</h4>
+                                <p>Embed del dashboard financiero aquí</p>
+                                <div class="placeholder-features">
+                                    <span>• P&L en tiempo real</span>
+                                    <span>• Flujo de caja</span>
+                                    <span>• Proyecciones financieras</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actividad reciente -->
+            <div class="recent-activity">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-clock"></i> Actividad Reciente</h2>
+                </div>
+                <div class="activity-list">
+                    <div class="activity-item">
+                        <div class="activity-icon user">
+                            <i class="fa-solid fa-user-plus"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p><strong>Nuevo usuario registrado:</strong> María González</p>
+                            <span class="activity-time">Hace 5 minutos</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon order">
+                            <i class="fa-solid fa-shopping-bag"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p><strong>Pedido completado:</strong> #EB-2024-1247 por $250.000</p>
+                            <span class="activity-time">Hace 12 minutos</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon product">
+                            <i class="fa-solid fa-box"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p><strong>Stock bajo:</strong> Vestido Rosa Kawaii (3 unidades restantes)</p>
+                            <span class="activity-time">Hace 1 hora</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon financial">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p><strong>Meta de ventas:</strong> Alcanzado 85% del objetivo mensual</p>
+                            <span class="activity-time">Hace 2 horas</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
 </body>

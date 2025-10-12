@@ -51,4 +51,14 @@ public class NavPagController {
         return "factura";
     }
 
+    @RequestMapping("/reponer")
+    public String reponer() {
+        return "reponer";
+    }
+
+    @RequestMapping("/pedidos")
+    public String pedidos() {
+        return "pedidos";
+    }
+
 }

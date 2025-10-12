@@ -8,11 +8,11 @@ import com.example.demo.Service.AuthUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.data.domain.Sort;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-
 
 import java.util.ArrayList;
 import java.util.List;
@@ -126,5 +126,48 @@ public class VentaController {
 
         model.addAttribute("venta", venta);
         return "facturaCompleta";
+    }
+
+    // ------------------- GESTIÓN DE PEDIDOS (ADMIN) -------------------
+    @GetMapping("/pedidos")
+    @PreAuthorize("hasAnyRole('Administrador','Asesor')")
+    public String gestionPedidos(Model model) {
+        // Obtener todas las ventas ordenadas por fecha descendente
+        List<VentaModel> ventas = ventaRepository.findAll(Sort.by(Sort.Direction.DESC, "fechaVenta"));
+        
+        // Agregar las ventas al modelo para mostrar en la vista
+        model.addAttribute("ventas", ventas);
+        
+        // Calcular métricas básicas
+        long ventasHoy = ventas.stream()
+            .filter(v -> {
+                java.sql.Date hoy = new java.sql.Date(System.currentTimeMillis());
+                return v.getFechaVenta().equals(hoy);
+            })
+            .count();
+        
+        double ventasTotal = ventas.stream()
+            .mapToDouble(VentaModel::getTotal)
+            .sum();
+            
+        model.addAttribute("ventasHoy", ventasHoy);
+        model.addAttribute("ventasTotal", ventasTotal);
+        model.addAttribute("totalPedidos", ventas.size());
+        
+        return "pedidos";
+    }
+
+    // ------------------- API PARA CAMBIAR ESTADO DE PEDIDO -------------------
+    @PostMapping("/pedidos/cambiar-estado")
+    @PreAuthorize("hasAnyRole('Administrador','Asesor')")
+    @ResponseBody
+    public String cambiarEstadoPedido(@RequestParam Long ventaId, @RequestParam String nuevoEstado) {
+        try {
+            // Aquí podrías agregar un campo de estado al modelo de VentaModel si es necesario
+            // Por ahora solo retornamos éxito
+            return "success";
+        } catch (Exception e) {
+            return "error";
+        }
     }
 }
