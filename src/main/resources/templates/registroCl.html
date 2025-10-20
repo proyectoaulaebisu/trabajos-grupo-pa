@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registro || Ebisu</title>
+    <link rel="stylesheet" href="/css/Main.css">
     <link rel="stylesheet" href="/css/Login.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,65 +13,147 @@
     <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 </head>
 
-<body>
+<body class="login-body navbar-active">
 <header>
-    <div class="logo">
-        <img src="/img/ImgIndex/LogoEbisu.png" alt="" class="logo-img">
-    </div>
-    <nav class="header_nav">
-        <ul class="nav-ul">
-            <li class="nav-item"><a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a></li>
-            <li class="nav-item"><a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a></li>
-<li class="nav-item" th:if="${cliente != null and cliente.rol == 'ADMIN'}">
-                <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
-            </li>
-            <li class="nav-item"><a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a></li>
+        <div class="logo">
+            <img src="img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
+        </div>
+        <nav class="header_nav">
+
+            <ul class="nav-ul">
+                <li class="nav-item">
+                    <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/catalogo"><i class="fa-solid fa-store"></i> Catálogo</a>
+                </li>
+
+            </ul>
+        </nav>
+    </header>
+
+    <nav class="navbar-scroll visible" id="scrollNavbar">
+        <a href="/Menu_Inicio" class="logo-small">EBISU</a>
+        
+        <ul class="nav-links">
+            <li><a href="/Menu_Inicio">Inicio</a></li>
+            <li><a href="/catalogo">Catálogo</a></li>
+            <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Carrito</a></li>
+            <li sec:authorize="hasAnyRole('Administrador','Asesor')"><a href="/vistaAdmin">Administrar</a></li>
+            <li sec:authorize="isAnonymous()"><a href="/login" class="active">Acceder</a></li>
         </ul>
+
+        <div class="nav-icons">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <i class="fa-solid fa-user"></i>
+            <i class="fa-solid fa-bag-shopping" sec:authorize="hasRole('Cliente')"></i>
+            <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
+                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
+            </form>
+        </div>
     </nav>
-</header>
 
-<div class="container">
-    <div class="form_area">
-        <p class="title">REGISTRARSE</p>
-        <p th:if="${error}" th:text="${error}" style="color: red;"></p>
+<main class="login-main">
+    <div class="login-container">
+        <div class="login-form-section" data-aos="fade-right">
+            <div class="email-form-section">
+            <div class="form_area">
+                <p class="form-title">REGISTRARSE</p>
+                <p th:if="${error}" th:text="${error}" style="color: red;"></p>
 
-        <form th:action="@{/registrarCliente}" th:object="${cliente}" method="post">
-            <div class="form_group">
-                <label class="sub_title">Documento</label>
-                <input class="form_style" type="number" min = "1" step = "1" th:field="*{id}" required>
+                <form th:action="@{/registrarCliente}" th:object="${cliente}" method="post" class="login-form">
+                    <div class="form_group">
+                        
+                        <input class="form-input" type="number" min = "1" step = "1" th:field="*{id}" required>
+                        <label class="form-label">Documento</label>
+                    </div>
+                    <div class="form_group">
+                        <input class="form-input" type="text" th:field="*{nombre}" required>
+                        <label class="form-label">Nombre</label>
+                    </div>
+                    <div class="form_group">
+                        <input class="form-input" type="text" th:field="*{telefono}" required>
+                        <label class="form-label">Telefono</label>
+                    </div>
+                    <div class="form_group">
+                        <input class="form-input" type="date" th:field="*{fecha_nac}" th:attr="max=${fechaMaxima}" required>
+                        <label class="form-label">Fecha de nacimiento</label>
+                    </div>
+                    <div class="form_group">
+                        <input class="form-input" type="text" th:field="*{direccion}" required>
+                        <label class="form-label">Direccion</label>
+                    </div>
+                    <div class="form_group">
+                        <input class="form-input" type="email" th:field="*{email}" required>
+                        <label class="form-label">Email</label>
+                    </div>
+                    <div class="form_group">
+                        <input class="form-input" type="password" th:field="*{contrasena}" required>
+                        <label class="form-label">Contraseña</label>
+                    </div>
+                    <button class="submit-btn" type="submit"> 
+                        REGISTRARSE
+                    </button>
+                </form>
+                    <button class="submit-btn" type="button">
+                        <a href="/login">INICIAR SESION</a>
+                    </button>
             </div>
-            <div class="form_group">
-                <label class="sub_title">Nombre</label>
-                <input class="form_style" type="text" th:field="*{nombre}" required>
-            </div>
-            <div class="form_group">
-                <label class="sub_title">Telefono</label>
-                <input class="form_style" type="text" th:field="*{telefono}" required>
-            </div>
-            <div class="form_group">
-                <label class="sub_title">Fecha de nacimiento</label>
-                <input class="form_style" type="date" th:field="*{fecha_nac}" th:attr="max=${fechaMaxima}" required>
-            </div>
-            <div class="form_group">
-                <label class="sub_title">Direccion</label>
-                <input class="form_style" type="text" th:field="*{direccion}" required>
-            </div>
-            <div class="form_group">
-                <label class="sub_title">Email</label>
-                <input class="form_style" type="email" th:field="*{email}" required>
-            </div>
-            <div class="form_group">
-                <label class="sub_title">Contraseña</label>
-                <input class="form_style" type="password" th:field="*{contrasena}" required>
-            </div>
-            <button class="btn" type="submit"> Registrarse
-            </button>
-        </form>
-        <button class="btn" type="button">
-                <a href="/login">INICIAR SESION</a>
-            </button>
+        </div>
     </div>
+    <!-- Lado derecho - Imagen -->
+    <div class="login-image-section" data-aos="fade-left">
+        <div class="image-container">
+            <img src="/img/ImgIndex/CuteMel.jpg" alt="EBISU Collection" class="hero-image">
+            <div class="image-overlay">
+                <div class="overlay-content">
+                    <h3 class="overlay-title">Empieza a guardar</h3>
+                    <p class="overlay-text">Registrate en este nuevo mundo</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
 
-</div>
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Inicializar AOS
+        AOS.init({
+            duration: 1000,
+            easing: 'ease-in-out',
+            once: true,
+            offset: 100
+        });
+
+        // Efecto de focus en inputs
+        document.querySelectorAll('.form-input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.classList.add('focused');
+            });
+
+            input.addEventListener('blur', function() {
+                if (!this.value) {
+                    this.parentElement.classList.remove('focused');
+                }
+            });
+
+            // Mantener el estado si ya tiene valor
+            if (input.value) {
+                input.parentElement.classList.add('focused');
+            }
+        });
+
+        // Efectos de hover en botones
+        document.querySelectorAll('.oauth-btn, .submit-btn').forEach(btn => {
+            btn.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px)';
+            });
+
+            btn.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
 </body>
 </html>
