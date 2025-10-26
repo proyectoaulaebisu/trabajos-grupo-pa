@@ -18,15 +18,29 @@ public class ProductoTallaModel {
     @Column(name = "talla", nullable = false)
     private TallaEnum talla;
 
+    @Column(name = "tallaCalzado", nullable = false)
+    private int tallaCalzado;
+
     @Column(name = "cantidad", nullable = false)
     private Integer cantidad;
 
     // Constructores
     public ProductoTallaModel() {}
 
+
+        //Cuando se crea un objeto Ropa se le coloca su determinada talla y se le asigna valor 0 a la talla de calzado
     public ProductoTallaModel(ProductoModel producto, TallaEnum talla, Integer cantidad) {
         this.producto = producto;
         this.talla = talla;
+        this.tallaCalzado = CalzadoTallaEnum.Na.getTalla();
+        this.cantidad = cantidad;
+    }
+
+        //Cuando se crea un objeto Calzado se le coloca su determinada talla de calzado y se le asigna valor Na a la talla de ropa
+    public ProductoTallaModel(ProductoModel producto, int tallaCalzado, Integer cantidad) {
+        this.producto = producto;
+        this.talla = TallaEnum.Na;
+        this.tallaCalzado = tallaCalzado; 
         this.cantidad = cantidad;
     }
 
@@ -53,6 +67,14 @@ public class ProductoTallaModel {
 
     public void setTalla(TallaEnum talla) {
         this.talla = talla;
+    }
+
+    public int getTallaCalzado() {
+        return tallaCalzado;
+    }
+
+    public void setTallaCalzado(int tallaCalzado) {
+        this.tallaCalzado = tallaCalzado;
     }
 
     public Integer getCantidad() {

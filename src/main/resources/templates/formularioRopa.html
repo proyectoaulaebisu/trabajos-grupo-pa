@@ -170,7 +170,7 @@
 
                         <div class="form-group full-width">
                             <label for="categoria"><i class="fa-solid fa-list"></i> Categoría:</label>
-                            <select id="categoria" th:field="*{categoria}" required>
+                            <select id="categoriaSele" th:field="*{categoria}" required>
                                 <option value="">Seleccione una categoría</option>
                                 <option th:each="cat : ${categorias}" th:value="${cat.name()}"
                                     th:text="${#strings.capitalize(#strings.toLowerCase(cat.name().replace('_', ' ')))}"
@@ -181,15 +181,35 @@
                     </div>
 
                     <!-- Sección de tallas y cantidades -->
-                    <div class="tallas-section">
+                    <div id="tallasRopa" class="tallas-section">
                         <label class="section-label"><i class="fa-solid fa-ruler"></i> Tallas y Cantidades Disponibles:</label>
                         <div class="tallas-grid">
-                            <div th:each="t : ${tallas}" class="talla-card">
+                            <div th:each="t : ${tallas}" th:if="${t != tallaVacia}" class="talla-card">
                                 <div class="talla-header">
                                     <input type="checkbox" th:id="'talla_' + ${t}" th:name="tallas" th:value="${t}"
                                         th:checked="${producto.tallasCantidades != null and producto.tallasCantidades.containsKey(t.toString())}"
                                         onchange="toggleCantidad(this)" class="talla-checkbox" />
                                     <label th:for="'talla_' + ${t}" class="talla-label" th:text="${t}"></label>
+                                </div>
+                                <div class="talla-input">
+                                    <input type="number" th:id="'cantidad_' + ${t}"
+                                        th:name="'tallasCantidades[' + ${t} + ']'"
+                                        th:value="${producto.tallasCantidades != null ? producto.tallasCantidades.get(t.toString()) : ''}"
+                                        placeholder="Cantidad" min="1" class="cantidad-input"
+                                        th:disabled="${producto.tallasCantidades == null or !producto.tallasCantidades.containsKey(t.toString())}" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tallasZapato" class="tallas-section">
+                        <label class="section-label"> <i class="fa-solid fa-ruler"></i> Tallas y Cantidades Disponibles:</label>
+                        <div class="tallas-grid">
+                            <div th:each="t : ${tallasCalzado}" th:if="${t != calzadoVacio}" class="talla-card">
+                                <div class="talla-header">
+                                    <input type="checkbox" th:id="'talla_' + ${t}" th:name="tallasCalzado" th:value="${t}"
+                                        th:checked="${producto.tallasCantidades != null and producto.tallasCantidades.containsKey(t.toString())}"
+                                        onchange="toggleCantidad(this)" class="talla-checkbox" />
+                                    <label th:for="'talla_' + ${t}" class="talla-label" th:text="${t.getTalla()}"></label>
                                 </div>
                                 <div class="talla-input">
                                     <input type="number" th:id="'cantidad_' + ${t}"
@@ -267,11 +287,23 @@
                                     </span>
                                 </td>
                                 <td class="sizes-cell">
-                                    <div class="sizes-container">
-                                        <span th:each="tallaCantidad : ${producto.tallasCantidades}" class="size-badge">
-                                            <span class="size" th:text="${tallaCantidad.talla}"></span>
-                                            <span class="stock" th:text="${tallaCantidad.cantidad}"></span>
-                                        </span>
+                                    <div th:if="${producto.categoria == categoriaCalzado}">
+                                        <div class="sizes-container">
+                                            <span th:each="tallaCantidad : ${producto.tallasCantidades}" class="size-badge">
+                                                <span class="size" th:text="${tallaCantidad.tallaCalzado}"></span>
+                                                <span>: </span>
+                                                <span class="stock" th:text="${tallaCantidad.cantidad}"></span>
+                                            </span>
+                                        </div>  
+                                    </div>
+                                    <div th:if="${producto.categoria != categoriaCalzado}">
+                                        <div class="sizes-container">
+                                            <span th:each="tallaCantidad : ${producto.tallasCantidades}" class="size-badge">
+                                                <span class="size" th:text="${tallaCantidad.talla}"></span>
+                                                <span>: </span>
+                                                <span class="stock" th:text="${tallaCantidad.cantidad}"></span>
+                                            </span>
+                                        </div>
                                     </div>
                                 </td>
                                 <td class="actions-cell">
@@ -280,7 +312,7 @@
                                             <i class="fa-solid fa-edit"></i>
                                         </a>
                                         <form th:action="@{'/eliminar/' + ${producto.codigo}}" method="post" style="display:inline;"
-                                              onsubmit="return confirm('¿Está seguro de eliminar este producto?')">
+                                            onsubmit="return confirm('¿Está seguro de eliminar este producto?')">
                                             <button type="submit" class="delete-btn" title="Eliminar producto">
                                                 <i class="fa-solid fa-trash"></i>
                                             </button>
@@ -407,7 +439,27 @@
                 }
             });
         });
-    </script>
+
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const select = document.getElementById("categoriaSele");
+        const tallaR = document.getElementById("tallasRopa");
+        const tallaZ = document.getElementById("tallasZapato");
+        function actualizar() {
+            const seleccion = select.value;
+            if (seleccion.toLowerCase() === "calzado") {
+                tallaR.style.display = "none";
+                tallaZ.style.display = "block";
+            } else {
+                tallaR.style.display = "block";
+                tallaZ.style.display = "none";
+            }
+        }
+        actualizar();
+        select.addEventListener("change", actualizar);
+    });
+    
+</script>
 </body>
 
 </html>

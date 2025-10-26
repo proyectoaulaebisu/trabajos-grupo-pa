@@ -16,7 +16,7 @@
 
 <body>
     <!-- Header consistente -->
-   <header>
+    <header>
         <div class="logo">
             <img src="img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
         </div>
@@ -58,7 +58,7 @@
         </nav>
 
     </header>
-     <nav class="navbar-scroll visible" id="scrollNavbar">
+    <nav class="navbar-scroll visible" id="scrollNavbar">
         <a href="/Menu_Inicio" class="logo-small">EBISU</a>
         
         <ul class="nav-links">
@@ -182,28 +182,31 @@
                             
                             <div class="sizes-list">
                                 <div th:each="tallaCantidad : ${producto.tallasCantidades}" 
-                                     class="size-item" 
-                                     th:classappend="${tallaCantidad.cantidad < 5} ? 'critical' : ''">
-                                    <div class="size-info">
-                                        <span class="size-label" th:text="${tallaCantidad.talla}">TALLA</span>
-                                        <span class="stock-count" th:text="${tallaCantidad.cantidad} + ' unidades'">0 unidades</span>
-                                    </div>
-                                    
+                                    class="size-item" 
+                                    th:classappend="${tallaCantidad.cantidad < 5} ? 'critical' : ''">
+                                        <div th:if="${producto.categoria != calzado}" class="size-info">
+                                            <span class="size-label" th:text="${tallaCantidad.talla}">TALLA</span>
+                                            <span class="stock-count" th:text="${tallaCantidad.cantidad} + ' unidades'">0 unidades</span>
+                                        </div>
+                                        <div th:if="${producto.categoria == calzado}" class="size-info">
+                                            <span class="size-label" th:text="${tallaCantidad.tallaCalzado}">TALLA</span>
+                                            <span class="stock-count" th:text="${tallaCantidad.cantidad} + ' unidades'">0 unidades</span>
+                                        </div>
                                     <form th:if="${tallaCantidad.cantidad < 5}" 
-                                          th:action="@{/reponer}" 
-                                          method="post"
-                                          class="restock-form">
+                                        th:action="@{/reponer}" 
+                                        method="post"
+                                        class="restock-form">
                                         <input type="hidden" name="id" th:value="${producto.codigo}" />
-                                        <input type="hidden" name="talla" th:value="${tallaCantidad.talla}" />
-                                        
+                                        <input th:if="${producto.categoria != calzado}" type="hidden" name="talla" th:value="${tallaCantidad.talla}" />
+                                        <input th:if="${producto.categoria == calzado}" type="hidden" name="tallaCalzado" th:value="${tallaCantidad.tallaCalzado}" />
                                         <div class="restock-input">
                                             <input type="number" 
-                                                   name="cantidadAdicional" 
-                                                   placeholder="Cantidad" 
-                                                   min="1" 
-                                                   max="100"
-                                                   required 
-                                                   class="quantity-input" />
+                                                name="cantidadAdicional" 
+                                                placeholder="Cantidad" 
+                                                min="1" 
+                                                max="100"
+                                                required 
+                                                class="quantity-input" />
                                             <button type="submit" class="restock-btn">
                                                 <i class="fa-solid fa-plus"></i>
                                                 Reponer

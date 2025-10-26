@@ -1,6 +1,7 @@
 package com.example.demo.Controller;
 
 import com.example.demo.DTO.ProductoFormDTO;
+import com.example.demo.Model.CalzadoTallaEnum;
 import com.example.demo.Model.CategoriaEnum;
 import com.example.demo.Model.ProductoModel;
 import com.example.demo.Model.ProductoTallaModel;
@@ -44,6 +45,10 @@ public class ProductoController {
         model.addAttribute("productos", productos);
         model.addAttribute("tallas", TallaEnum.values());
         model.addAttribute("categorias", CategoriaEnum.values());
+        model.addAttribute("tallasCalzado", CalzadoTallaEnum.values());
+        model.addAttribute("categoriaCalzado", CategoriaEnum.Calzado);
+        model.addAttribute("calzadoVacio", CalzadoTallaEnum.Na);
+        model.addAttribute("tallaVacia", TallaEnum.Na);
         return "formularioRopa";
     }
 
@@ -51,7 +56,7 @@ public class ProductoController {
     @PostMapping("/agregar")
     @PreAuthorize("hasRole('ADMIN') or hasRole('ASESOR')")
     public String agregarProducto(@ModelAttribute ProductoFormDTO productoForm,
-                                  @RequestParam("imagen") MultipartFile file) {
+                                @RequestParam("imagen") MultipartFile file) {
         try {
             ProductoModel producto = new ProductoModel();
             producto.setNombre(productoForm.getNombre());
@@ -65,12 +70,22 @@ public class ProductoController {
 
             producto.setTallasCantidades(new HashSet<>());
 
+            if(producto.getCategoria() == CategoriaEnum.Calzado) {
+                for (Map.Entry<String, Integer> entry : productoForm.getTallasCantidades().entrySet()) {
+                if (entry.getValue() > 0) {
+                    CalzadoTallaEnum CalzadoTalla = CalzadoTallaEnum.valueOf(entry.getKey());
+                    ProductoTallaModel productoTalla = new ProductoTallaModel(producto, CalzadoTalla.getTalla(), entry.getValue());
+                    producto.getTallasCantidades().add(productoTalla);
+                }
+            }
+            } else{
             for (Map.Entry<String, Integer> entry : productoForm.getTallasCantidades().entrySet()) {
                 if (entry.getValue() > 0) {
                     TallaEnum talla = TallaEnum.valueOf(entry.getKey());
                     ProductoTallaModel productoTalla = new ProductoTallaModel(producto, talla, entry.getValue());
                     producto.getTallasCantidades().add(productoTalla);
                 }
+            }
             }
 
             productoRepository.save(producto);
@@ -85,7 +100,7 @@ public class ProductoController {
     @PostMapping("/editar")
     @PreAuthorize("hasRole('ADMIN') or hasRole('ASESOR')")
     public String editarRopa(@ModelAttribute ProductoFormDTO productoForm,
-                             @RequestParam(value = "imagen", required = false) MultipartFile file) {
+                            @RequestParam(value = "imagen", required = false) MultipartFile file) {
         try {
             ProductoModel producto = productoRepository.findById(productoForm.getCodigo())
                     .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
@@ -98,15 +113,24 @@ public class ProductoController {
                 String imagenUrl = fileStorageService.saveFile(file);
                 producto.setImagenUrl(imagenUrl);
             }
-
             producto.getTallasCantidades().clear();
-
+            
+            if(producto.getCategoria() == CategoriaEnum.Calzado) {
+                for (Map.Entry<String, Integer> entry : productoForm.getTallasCantidades().entrySet()) {
+                if (entry.getValue() > 0) {
+                    CalzadoTallaEnum CalzadoTalla = CalzadoTallaEnum.valueOf(entry.getKey());
+                    ProductoTallaModel productoTalla = new ProductoTallaModel(producto, CalzadoTalla.getTalla(), entry.getValue());
+                    producto.getTallasCantidades().add(productoTalla);
+                }
+            }
+            } else{
             for (Map.Entry<String, Integer> entry : productoForm.getTallasCantidades().entrySet()) {
                 if (entry.getValue() > 0) {
                     TallaEnum talla = TallaEnum.valueOf(entry.getKey());
                     ProductoTallaModel productoTalla = new ProductoTallaModel(producto, talla, entry.getValue());
                     producto.getTallasCantidades().add(productoTalla);
                 }
+            }
             }
 
             productoRepository.save(producto);
@@ -138,14 +162,15 @@ public class ProductoController {
 
         Queue<ProductoModel> colaProductos = new LinkedList<>(productosBajos);
         model.addAttribute("colaProductos", colaProductos);
+        model.addAttribute("calzado", CategoriaEnum.Calzado);
         return "reponer";
     }
 
     @PostMapping("/reponer")
     @PreAuthorize("hasRole('ADMIN') or hasRole('ASESOR')")
     public String reponerStock(@RequestParam("id") Long id,
-                               @RequestParam("talla") String talla,
-                               @RequestParam("cantidadAdicional") int cantidadAdicional) {
+                            @RequestParam("talla") String talla,
+                            @RequestParam("cantidadAdicional") int cantidadAdicional) {
 
         ProductoModel producto = productoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
@@ -171,8 +196,24 @@ public class ProductoController {
         dto.setImagenUrl(producto.getImagenUrl());
 
         Map<String, Integer> tallasCantidades = new HashMap<>();
-        for (ProductoTallaModel pt : producto.getTallasCantidades()) {
-            tallasCantidades.put(pt.getTalla().toString(), pt.getCantidad());
+        // Si el producto es Calzado, en el DTO almacenamos las claves como
+        // los nombres de CalzadoTallaEnum (p.ej. "Talla_28") para que coincidan
+        // con lo que el formulario espera al editar (y con la lógica de agregar/editar).
+        if (producto.getCategoria() == CategoriaEnum.Calzado) {
+            for (ProductoTallaModel pt : producto.getTallasCantidades()) {
+                // Buscar la constante de CalzadoTallaEnum que tenga el valor entero
+                int tallaInt = pt.getTallaCalzado();
+                for (CalzadoTallaEnum c : CalzadoTallaEnum.values()) {
+                    if (c.getTalla() == tallaInt) {
+                        tallasCantidades.put(c.name(), pt.getCantidad());
+                        break;
+                    }
+                }
+            }
+        } else {
+            for (ProductoTallaModel pt : producto.getTallasCantidades()) {
+                tallasCantidades.put(pt.getTalla().toString(), pt.getCantidad());
+            }
         }
         dto.setTallasCantidades(tallasCantidades);
 
