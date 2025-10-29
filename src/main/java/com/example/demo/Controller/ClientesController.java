@@ -2,6 +2,7 @@ package com.example.demo.Controller;
 
 import com.example.demo.DTO.ProductoDto;
 import com.example.demo.Model.CarritoModel;
+import com.example.demo.Model.CategoriaEnum;
 import com.example.demo.Model.ClientesModel;
 import com.example.demo.Model.ProductoModel;
 import com.example.demo.Model.TallaEnum;
@@ -97,8 +98,13 @@ public class ClientesController {
                     .map(pt -> pt.getTalla())
                     .collect(Collectors.toList());
 
+            List<Integer> calzadoTallasDisponibles = producto.getTallasCantidades().stream()
+                    .filter(pt -> pt.getCantidad() > 0)
+                    .map(pt -> pt.getTallaCalzado())
+                    .collect(Collectors.toList());
+
             if (!tallasDisponibles.isEmpty()) {
-                productosCatalogo.add(new ProductoDto(producto, tallasDisponibles));
+                productosCatalogo.add(new ProductoDto(producto, tallasDisponibles, calzadoTallasDisponibles));
             }
         }
 
@@ -114,18 +120,33 @@ public class ClientesController {
         List<ProductoDto> productosCatalogo = new ArrayList<>();
 
         for (ProductoModel producto : productos) {
-            List<TallaEnum> tallasDisponibles = producto.getTallasCantidades().stream()
+
+                List<Integer> calzadoTallasDisponibles = producto.getTallasCantidades().stream()
+                        .filter(pt -> pt.getCantidad() > 0)
+                        .map(pt -> pt.getTallaCalzado())
+                        .collect(Collectors.toList());
+
+                List<TallaEnum> tallasDisponibles = producto.getTallasCantidades().stream()
                     .filter(pt -> pt.getCantidad() > 0)
                     .map(pt -> pt.getTalla())
                     .collect(Collectors.toList());
 
-            if (!tallasDisponibles.isEmpty()) {
-                productosCatalogo.add(new ProductoDto(producto, tallasDisponibles));
+                if (!calzadoTallasDisponibles.isEmpty()) {
+                    productosCatalogo.add(new ProductoDto(producto, tallasDisponibles, calzadoTallasDisponibles));
+                
             }
+        }
+        
+
+        for(ProductoDto pdto : productosCatalogo){
+            System.out.println("Producto: " + pdto.getProducto().getNombre() + " - Tallas disponibles: " + pdto.getTallasDisponibles() + " - Tallas calzado disponibles: " + pdto.getCalzadoTallasDisponibles());
         }
 
         model.addAttribute("productos", productosCatalogo);
+        model.addAttribute("categoriaCalzado", CategoriaEnum.Calzado);
         return "catalogo";
-    }
-
+    
+}       
 }
+
+

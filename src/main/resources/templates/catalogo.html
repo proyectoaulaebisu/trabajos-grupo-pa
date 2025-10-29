@@ -177,8 +177,8 @@
 
                 <div class="products-grid" id="productsGrid">
                     <div th:each="productoDTO : ${productos}" class="product-card" 
-                         th:data-category="${productoDTO.producto.categoria?.name()?.toLowerCase()}"
-                         th:data-price="${productoDTO.producto.precio}">
+                        th:data-category="${productoDTO.producto.categoria?.name()?.toLowerCase()}"
+                        th:data-price="${productoDTO.producto.precio}">
                         <div class="product-image-container">
                             <img class="product-img"
                                 th:src="${productoDTO.producto.imagenUrl != null ? productoDTO.producto.imagenUrl : '/img/imgDefecto.png'}"
@@ -200,10 +200,15 @@
 
                                 <div class="form-group">
                                     <label for="talla">Talla:</label>
-                                    <select name="talla" required class="form-select">
+                                    <select th:if="${productoDTO.producto.categoria != categoriaCalzado}" name="talla" required class="form-select">
                                         <option value="" disabled selected>Selecciona una talla</option>
                                         <option th:each="t : ${productoDTO.tallasDisponibles}" th:value="${t}" th:text="${t}">
                                         </option>
+                                    </select>
+
+                                    <select th:if="${productoDTO.producto.categoria == categoriaCalzado}" name="talla" required class="form-select">
+                                        <option value="" disabled selected>Selecciona una talla</option>
+                                        <option th:each="t : ${productoDTO.calzadoTallasDisponibles}" th:value="${t}" th:text="${t}">
                                     </select>
                                 </div>
 

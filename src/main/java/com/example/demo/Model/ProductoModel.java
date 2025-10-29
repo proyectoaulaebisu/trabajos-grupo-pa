@@ -47,18 +47,41 @@ public class ProductoModel {
     }
 
     // Métodos helper para manejar las tallas y cantidades
+
+        //Metodo para agregar ropa y cantidad
     public void agregarTallaCantidad(TallaEnum talla, Integer cantidad) {
         ProductoTallaModel productoTalla = new ProductoTallaModel(this, talla, cantidad);
         tallasCantidades.add(productoTalla);
     }
 
+        //Metodo para agregar calzado y cantidad
+    public void agregarTallaCalzado(Integer talla, Integer cantidad) {
+        ProductoTallaModel productoCalzadoTalla = new ProductoTallaModel(this, talla, cantidad);
+        tallasCantidades.add(productoCalzadoTalla);
+    }
+
+        //Metodo para remover ropa y cantidad
     public void removerTallaCantidad(TallaEnum talla) {
         tallasCantidades.removeIf(pt -> pt.getTalla().equals(talla));
     }
 
+        //Metodo para remover calzado y cantidad
+    public void removerTallaCalzado(Integer talla) {
+        tallasCantidades.removeIf(pt -> pt.getTallaCalzado() == talla);
+    }
+
+        //Metodo para actualizar la cantidad de una determinada talla de ropa
     public void actualizarCantidad(TallaEnum talla, Integer nuevaCantidad) {
         tallasCantidades.stream()
             .filter(pt -> pt.getTalla().equals(talla))
+            .findFirst()
+            .ifPresent(pt -> pt.setCantidad(nuevaCantidad));
+    }
+
+        //Metodo para actualizar la cantidad de una determinada talla de calzado
+    public void actualizarCantidadCalzado(Integer talla, Integer nuevaCantidad) {
+        tallasCantidades.stream()
+            .filter(pt -> pt.getTallaCalzado() == talla)
             .findFirst()
             .ifPresent(pt -> pt.setCantidad(nuevaCantidad));
     }
@@ -68,6 +91,7 @@ public class ProductoModel {
             .mapToInt(ProductoTallaModel::getCantidad)
             .sum();
     }
+    
 
     public Long getCodigo() {
         return codigo;
