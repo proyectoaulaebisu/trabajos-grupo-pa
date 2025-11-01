@@ -22,6 +22,9 @@ public class CarritoProductoModel {
     @Column(name = "talla", nullable = false)
     private TallaEnum talla;
 
+    @Column(name = "tallaCalzado", nullable = false)
+    private int tallaCalzado;
+
     @Column(name = "cantidad", nullable = false)
     private int cantidad;
 
@@ -34,10 +37,17 @@ public class CarritoProductoModel {
         this.carrito = carrito;
         this.producto = producto;
         this.talla = talla;
+        this.tallaCalzado = CalzadoTallaEnum.Na.getTalla();
         this.cantidad = cantidad;
     }
 
-
+    public CarritoProductoModel(CarritoModel carrito, ProductoModel producto, int tallaCalzado, int cantidad) {
+        this.carrito = carrito;
+        this.producto = producto;
+        this.talla = TallaEnum.Na;
+        this.tallaCalzado = tallaCalzado;
+        this.cantidad = cantidad;
+    }
 
     public Long getId() {
         return id;
@@ -77,5 +87,13 @@ public class CarritoProductoModel {
 
     public void setTalla(TallaEnum talla) {
         this.talla = talla;
+    }
+
+    public int getTallaCalzado() {
+        return tallaCalzado;
+    }
+
+    public void setTallaCalzado(int tallaCalzado) {
+        this.tallaCalzado = tallaCalzado;
     }
 }

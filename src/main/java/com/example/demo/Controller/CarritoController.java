@@ -2,6 +2,7 @@ package com.example.demo.Controller;
 
 import com.example.demo.Model.CarritoModel;
 import com.example.demo.Model.CarritoProductoModel;
+import com.example.demo.Model.CategoriaEnum;
 import com.example.demo.Model.ClientesModel;
 import com.example.demo.Model.ProductoModel;
 import com.example.demo.Model.TallaEnum;
@@ -46,7 +47,7 @@ public class CarritoController {
 
     @GetMapping("/carrito")
     public String verCarrito(@AuthenticationPrincipal Object user, Model model)
- {
+{
         ClientesModel cliente = authUtils.getCliente(user);
         if (cliente == null) {
             return "redirect:/login";
@@ -70,6 +71,7 @@ public class CarritoController {
         carrito.setCostoCarrito(total);
 
         model.addAttribute("carrito", carrito);
+        model.addAttribute("categoriaCalzado", CategoriaEnum.Calzado);
         model.addAttribute("carritoProductos", productosEnCarrito != null ? productosEnCarrito : new ArrayList<>());
 
         return "carrito";
@@ -78,29 +80,15 @@ public class CarritoController {
 
     @PostMapping("/agregarAlCarrito")
     public String agregarAlCarrito(@AuthenticationPrincipal Object user,
-                                   @RequestParam String nombre,
-                                   @RequestParam TallaEnum talla,
-                                   @RequestParam int cantidad,
-                                   RedirectAttributes redirectAttributes) {
+                                @RequestParam String nombre,
+                                @RequestParam(required = false) TallaEnum talla,
+                                @RequestParam(required = false) Integer tallaCalzado,
+                                @RequestParam int cantidad,
+                                @RequestParam String categoria,
+                                RedirectAttributes redirectAttributes) {
+        int Stock;
         ClientesModel cliente = authUtils.getCliente(user);
         if (cliente == null) return "redirect:/login";
-
-        List<ProductoModel> productos = productoRepository.findByNombre(nombre);
-        if (productos.isEmpty()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Producto no encontrado");
-            return "redirect:/Menu_Inicio";
-        }
-        
-        ProductoModel producto = productos.get(0);
-
-        int stockDisponible = productoService.obtenerCantidadTalla(producto, talla);
-        if (!productoService.verificarStockDisponible(producto, talla, cantidad)) {
-            redirectAttributes.addFlashAttribute("errorMessage", 
-                String.format("Stock insuficiente. Solo quedan %d unidades disponibles en talla %s", 
-                    stockDisponible, talla.toString()));
-            return "redirect:/Menu_Inicio";
-        }
-
         CarritoModel carrito = cliente.getCarrito();
         if (carrito == null) {
             carrito = new CarritoModel();
@@ -109,7 +97,62 @@ public class CarritoController {
             cliente.setCarrito(carrito);
             clientesRepository.save(cliente);
         }
+        List<ProductoModel> productos = productoRepository.findByNombre(nombre);
+        if (productos.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Producto no encontrado");
+            return "redirect:/Menu_Inicio";
+        }
+        
+        ProductoModel producto = productos.get(0);
 
+        //Devuelte la cantdidad disponible segun la categoria y talla
+        if(categoria.equals("Calzado")) {
+            int stockDisponible = productoService.obtenerCantidadTalla(producto, tallaCalzado);
+            if (!productoService.verificarStockDisponible(producto, tallaCalzado, cantidad)) {
+                redirectAttributes.addFlashAttribute("errorMessage", 
+                    String.format("Stock insuficiente. Solo quedan %d unidades disponibles en talla %d", 
+                        stockDisponible, tallaCalzado));
+                return "redirect:/Menu_Inicio";
+            }
+            Stock = stockDisponible;
+        } else {
+        int stockDisponible = productoService.obtenerCantidadTalla(producto, talla);
+        if (!productoService.verificarStockDisponible(producto, talla, cantidad)) {
+            redirectAttributes.addFlashAttribute("errorMessage", 
+                String.format("Stock insuficiente. Solo quedan %d unidades disponibles en talla %s", 
+                    stockDisponible, talla.toString()));
+            return "redirect:/Menu_Inicio";
+        }
+        Stock = stockDisponible;
+    }
+    
+    if(categoria.equals("Calzado")) {
+        boolean existe = false;
+        for (CarritoProductoModel item : carrito.getCarritoProductos()) {
+            if (item.getProducto().getNombre().equals(nombre) && item.getTallaCalzado() == tallaCalzado) {
+                int nuevaCantidad = item.getCantidad() + cantidad;
+
+                if (!productoService.verificarStockDisponible(producto, tallaCalzado, nuevaCantidad)) {
+                    redirectAttributes.addFlashAttribute("errorMessage", 
+                        String.format("No se puede agregar más unidades. Solo quedan %d unidades disponibles en talla %d", 
+                            Stock, tallaCalzado));
+                    return "redirect:/carrito";
+                }
+
+                item.setCantidad(nuevaCantidad);
+                carritoProductoRepository.save(item);
+                existe = true;
+                break;
+            }
+        if (!existe) {
+            CarritoProductoModel nuevoItem = new CarritoProductoModel(carrito, producto, tallaCalzado, cantidad);
+            carrito.getCarritoProductos().add(nuevoItem);
+            carritoProductoRepository.save(nuevoItem);
+        }
+
+        return "redirect:/carrito";
+    }}
+    else {  
         boolean existe = false;
         for (CarritoProductoModel item : carrito.getCarritoProductos()) {
             if (item.getProducto().getNombre().equals(nombre) && item.getTalla() == talla) {
@@ -118,7 +161,7 @@ public class CarritoController {
                 if (!productoService.verificarStockDisponible(producto, talla, nuevaCantidad)) {
                     redirectAttributes.addFlashAttribute("errorMessage", 
                         String.format("No se puede agregar más unidades. Solo quedan %d unidades disponibles en talla %s", 
-                            stockDisponible, talla.toString()));
+                            Stock, talla.toString()));
                     return "redirect:/carrito";
                 }
 
@@ -128,22 +171,26 @@ public class CarritoController {
                 break;
             }
         }
-
         if (!existe) {
             CarritoProductoModel nuevoItem = new CarritoProductoModel(carrito, producto, talla, cantidad);
             carrito.getCarritoProductos().add(nuevoItem);
             carritoProductoRepository.save(nuevoItem);
         }
-
         return "redirect:/carrito";
     }
+    return "redirect:/carrito";
+}
+
+
+
+
 
     @PostMapping("/actualizar/{productoId}")
     public String actualizarCantidad(@AuthenticationPrincipal Object user,
-                                     @PathVariable Long productoId,
-                                     @RequestParam int cantidad,
-                                     @RequestParam TallaEnum talla,
-                                     RedirectAttributes redirectAttributes) {
+                                    @PathVariable Long productoId,
+                                    @RequestParam int cantidad,
+                                    @RequestParam TallaEnum talla,
+                                    RedirectAttributes redirectAttributes) {
         ClientesModel cliente = authUtils.getCliente(user);
         if (cliente == null) return "redirect:/login";
 

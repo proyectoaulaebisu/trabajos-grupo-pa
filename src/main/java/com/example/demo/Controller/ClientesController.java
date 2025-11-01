@@ -136,7 +136,6 @@ public class ClientesController {
                 
             }
         }
-        
 
         for(ProductoDto pdto : productosCatalogo){
             System.out.println("Producto: " + pdto.getProducto().getNombre() + " - Tallas disponibles: " + pdto.getTallasDisponibles() + " - Tallas calzado disponibles: " + pdto.getCalzadoTallasDisponibles());

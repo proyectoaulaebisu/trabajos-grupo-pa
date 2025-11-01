@@ -30,8 +30,28 @@ public class ProductoService {
                 .findFirst();
     }
 
+    public Optional<ProductoTallaModel> obtenerProductoTalla(ProductoModel producto, int tallaCalzado) {
+        if (producto == null) {
+            return Optional.empty();
+        }
+        // Recargar el producto para asegurar que las tallas estén inicializadas
+        ProductoModel productoRecargado = productoRepository.findById(producto.getCodigo()).orElse(null);
+        if (productoRecargado == null) {
+            return Optional.empty();
+        }
+        return productoRecargado.getTallasCantidades().stream()
+                .filter(pt -> pt.getTallaCalzado() == tallaCalzado)
+                .findFirst();
+    }
+
     public int obtenerCantidadTalla(ProductoModel producto, TallaEnum talla) {
         return obtenerProductoTalla(producto, talla)
+                .map(ProductoTallaModel::getCantidad)
+                .orElse(0);
+    }
+
+    public int obtenerCantidadTalla(ProductoModel producto, int tallaCalzado) {
+        return obtenerProductoTalla(producto, tallaCalzado)
                 .map(ProductoTallaModel::getCantidad)
                 .orElse(0);
     }
@@ -67,6 +87,13 @@ public class ProductoService {
             return false;
         }
         return obtenerCantidadTalla(producto, talla) >= cantidadRequerida;
+    }
+
+    public boolean verificarStockDisponible(ProductoModel producto, int tallaCalzado, int cantidadRequerida) {
+        if (producto == null || cantidadRequerida <= 0) {
+            return false;
+        }
+        return obtenerCantidadTalla(producto, tallaCalzado) >= cantidadRequerida;
     }
 
     public boolean tieneTallaDisponible(ProductoModel producto, TallaEnum talla) {

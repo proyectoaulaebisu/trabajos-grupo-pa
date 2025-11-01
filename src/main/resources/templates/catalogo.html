@@ -199,6 +199,7 @@
                                 <input type="hidden" name="nombre" th:value="${productoDTO.producto.nombre}" />
 
                                 <div class="form-group">
+                                    <input type="text" name="categoria" th:value="${productoDTO.producto.categoria}" hidden />
                                     <label for="talla">Talla:</label>
                                     <select th:if="${productoDTO.producto.categoria != categoriaCalzado}" name="talla" required class="form-select">
                                         <option value="" disabled selected>Selecciona una talla</option>
@@ -206,7 +207,7 @@
                                         </option>
                                     </select>
 
-                                    <select th:if="${productoDTO.producto.categoria == categoriaCalzado}" name="talla" required class="form-select">
+                                    <select th:if="${productoDTO.producto.categoria == categoriaCalzado}" name="tallaCalzado" required class="form-select">
                                         <option value="" disabled selected>Selecciona una talla</option>
                                         <option th:each="t : ${productoDTO.calzadoTallasDisponibles}" th:value="${t}" th:text="${t}">
                                     </select>

@@ -104,7 +104,8 @@
                                 <div class="item-attributes">
                                     <span class="attribute">
                                         <i class="fa-solid fa-tag"></i>
-                                        Talla: <strong th:text="${item.talla}">M</strong>
+                                        Talla: <strong th:if="${item.producto.categoria == categoriaCalzado}" th:text="${item.tallaCalzado}">M</strong>
+                                        <strong th:if="${item.producto.categoria != categoriaCalzado}" th:text="${item.talla}">M</strong>
                                     </span>
                                 </div>
                             </div>
