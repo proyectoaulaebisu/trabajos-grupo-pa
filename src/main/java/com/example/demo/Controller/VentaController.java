@@ -46,13 +46,11 @@ public class VentaController {
             return "factura";
         }
 
-        // --- CORRECCIÓN APLICADA AQUÍ ---
         double total = carrito.getCarritoProductos().stream()
                              .mapToDouble(item -> item.getProducto().getPrecio() * item.getCantidad()) // Corregido de getCantancia a getCantidad
                              .sum();
         carrito.setCostoCarrito((float) total);
         carritoRepository.save(carrito);
-        // --- FIN DE LA CORRECCIÓN ---
 
         model.addAttribute("carrito", carrito);
         model.addAttribute("clienteSaldo", cliente.getSaldo());
