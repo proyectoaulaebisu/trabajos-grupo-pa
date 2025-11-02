@@ -1,49 +1,43 @@
 package com.example.demo.Controller;
 
 import com.example.demo.Model.*;
-import com.example.demo.Repository.*;
-import com.example.demo.Service.ProductoService;
+import com.example.demo.Repository.CarritoRepository;
+import com.example.demo.Service.VentaService;
 import com.example.demo.Service.AuthUtils;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.data.domain.Sort;
-
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.ArrayList;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 public class VentaController {
 
     @Autowired
-    private VentaRepository ventaRepository;
+    private VentaService ventaService;
 
     @Autowired
     private CarritoRepository carritoRepository;
-
-    @Autowired
-    private ClientesRepository clientesRepository;
-
-    @Autowired
-    private ProductoRepository productoRepository;
-
-    @Autowired
-    private ProductoService productoService;
-
+    
     @Autowired
     private AuthUtils authUtils;
 
-    // ------------------- MOSTRAR FACTURA -------------------
+    // ------------------- MOSTRAR FACTURA (PRE-VENTA) -------------------
     @GetMapping("/factura")
     @PreAuthorize("hasRole('Cliente')")
     public String verCarrito(@AuthenticationPrincipal Object user, Model model) {
         ClientesModel cliente = authUtils.getCliente(user);
-        if (cliente == null) return "redirect:/login";
+        if (cliente == null) {
+            return "redirect:/login";
+        }
 
         CarritoModel carrito = cliente.getCarrito();
         if (carrito == null || carrito.getCarritoProductos().isEmpty()) {
@@ -52,98 +46,55 @@ public class VentaController {
             return "factura";
         }
 
-        float total = 0;
-        for (CarritoProductoModel item : carrito.getCarritoProductos()) {
-            total += item.getProducto().getPrecio() * item.getCantidad();
-        }
-        carrito.setCostoCarrito(total);
+        // --- CORRECCIÓN APLICADA AQUÍ ---
+        double total = carrito.getCarritoProductos().stream()
+                             .mapToDouble(item -> item.getProducto().getPrecio() * item.getCantidad()) // Corregido de getCantancia a getCantidad
+                             .sum();
+        carrito.setCostoCarrito((float) total);
         carritoRepository.save(carrito);
+        // --- FIN DE LA CORRECCIÓN ---
 
         model.addAttribute("carrito", carrito);
+        model.addAttribute("clienteSaldo", cliente.getSaldo());
         return "factura";
     }
 
     // ------------------- PROCESAR VENTA -------------------
     @PostMapping("/procesar-venta")
     @PreAuthorize("hasRole('Cliente')")
-    public String procesarVenta(@AuthenticationPrincipal Object user, Model model) {
+    public String procesarVenta(@AuthenticationPrincipal Object user, RedirectAttributes redirectAttributes) {
         ClientesModel cliente = authUtils.getCliente(user);
-        if (cliente == null) return "redirect:/login";
-
-        CarritoModel carrito = cliente.getCarrito();
-        if (carrito == null || carrito.getCarritoProductos().isEmpty()) {
-            return "redirect:/carrito?error=El+carrito+está+vacío";
+        if (cliente == null) {
+            return "redirect:/login";
         }
 
-        VentaModel venta = new VentaModel();
-        venta.setCliente(cliente);
-        venta.setFechaVenta(new java.sql.Date(System.currentTimeMillis()));
-        List<DetalleVentaModel> detalles = new ArrayList<>();
-        double totalVenta = 0;
-
-        for (CarritoProductoModel item : carrito.getCarritoProductos()) {
-            ProductoModel producto = item.getProducto();
-            int cantidadVendida = item.getCantidad();
-
-            if (!productoService.verificarStockDisponible(producto, item.getTalla(), cantidadVendida)) {
-                model.addAttribute("error", "Stock insuficiente para el producto " 
-                        + producto.getNombre() + " en talla " + item.getTalla());
-                model.addAttribute("carrito", carrito);
-                return "factura";
-            }
-
-            productoService.restarCantidadTalla(producto, item.getTalla(), cantidadVendida);
-            productoRepository.save(producto);
-
-            double subtotal = producto.getPrecio() * cantidadVendida;
-            totalVenta += subtotal;
-
-            DetalleVentaModel detalle = new DetalleVentaModel();
-            detalle.setVenta(venta);
-            detalle.setProducto(producto);
-            detalle.setTalla(item.getTalla());
-            detalle.setCantidad(cantidadVendida);
-            detalle.setSubtotal(subtotal);
-            detalles.add(detalle);
+        try {
+            VentaModel venta = ventaService.procesarNuevaVenta(cliente);
+            redirectAttributes.addFlashAttribute("successMessage", 
+                "¡Compra realizada con éxito! Su pedido #" + venta.getVentaId() + " está " + venta.getEstado().name() + ".");
+            return "redirect:/mis-pedidos";
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/factura";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Ocurrió un error inesperado al procesar la venta.");
+            return "redirect:/factura";
         }
-
-        venta.setTotal(totalVenta);
-        venta.setDetalles(detalles);
-
-        if (cliente.getSaldo() < totalVenta) {
-            model.addAttribute("error", "Saldo insuficiente para completar la compra.");
-            model.addAttribute("carrito", carrito);
-            return "factura";
-        }
-
-        cliente.setSaldo(cliente.getSaldo() - totalVenta);
-        clientesRepository.save(cliente);
-        ventaRepository.save(venta);
-
-        carrito.getCarritoProductos().clear();
-        carrito.setCostoCarrito(0);
-        carritoRepository.save(carrito);
-
-        model.addAttribute("venta", venta);
-        return "facturaCompleta";
     }
 
     // ------------------- GESTIÓN DE PEDIDOS (ADMIN) -------------------
     @GetMapping("/pedidos")
     @PreAuthorize("hasAnyRole('Administrador','Asesor')")
     public String gestionPedidos(Model model) {
-        // Obtener todas las ventas ordenadas por fecha descendente
-        List<VentaModel> ventas = ventaRepository.findAll(Sort.by(Sort.Direction.DESC, "fechaVenta"));
+        List<VentaModel> ventas = ventaService.getTodasLasVentasOrdenadasDesc();
         
-        // Agregar las ventas al modelo para mostrar en la vista
         model.addAttribute("ventas", ventas);
         
-        // Calcular métricas básicas
+        LocalDateTime hoyInicio = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0).withNano(0);
+        LocalDateTime hoyFin = LocalDateTime.now().withHour(23).withMinute(59).withSecond(59).withNano(999999999);
+
         long ventasHoy = ventas.stream()
-            .filter(v -> {
-                java.sql.Date hoy = new java.sql.Date(System.currentTimeMillis());
-                return v.getFechaVenta().equals(hoy);
-            })
+            .filter(v -> v.getFechaCreacion().isAfter(hoyInicio) && v.getFechaCreacion().isBefore(hoyFin))
             .count();
         
         double ventasTotal = ventas.stream()
@@ -153,21 +104,85 @@ public class VentaController {
         model.addAttribute("ventasHoy", ventasHoy);
         model.addAttribute("ventasTotal", ventasTotal);
         model.addAttribute("totalPedidos", ventas.size());
-        
+        model.addAttribute("estadosDisponibles", EstadoVentaEnum.values());
+
         return "pedidos";
     }
 
-    // ------------------- API PARA CAMBIAR ESTADO DE PEDIDO -------------------
+    // ------------------- API PARA CAMBIAR ESTADO DE PEDIDO (ADMIN) -------------------
     @PostMapping("/pedidos/cambiar-estado")
     @PreAuthorize("hasAnyRole('Administrador','Asesor')")
     @ResponseBody
-    public String cambiarEstadoPedido(@RequestParam Long ventaId, @RequestParam String nuevoEstado) {
+    public String cambiarEstadoPedido(@RequestParam Long ventaId, 
+                                      @RequestParam String nuevoEstado,
+                                      @RequestParam(required = false) String fecha) {
         try {
-            // Aquí podrías agregar un campo de estado al modelo de VentaModel si es necesario
-            // Por ahora solo retornamos éxito
+            EstadoVentaEnum estadoEnum = EstadoVentaEnum.valueOf(nuevoEstado);
+            LocalDateTime fechaParam = null;
+            if (fecha != null && !fecha.isEmpty()) {
+                try {
+                    fechaParam = LocalDateTime.parse(fecha);
+                } catch (DateTimeParseException e) {
+                    return "error: Formato de fecha inválido. Use YYYY-MM-DDTHH:MM:SS";
+                }
+            }
+            ventaService.actualizarEstadoVenta(ventaId, estadoEnum, fechaParam);
             return "success";
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return "error: " + e.getMessage();
         } catch (Exception e) {
-            return "error";
+            return "error: Ocurrió un error inesperado al cambiar el estado del pedido.";
         }
+    }
+    
+    // ------------------- VISTA DE PEDIDOS DEL CLIENTE -------------------
+    @GetMapping("pedidosCliente")
+    @PreAuthorize("hasRole('Cliente')")
+    public String verMisPedidos(@AuthenticationPrincipal Object user, Model model) {
+        ClientesModel cliente = authUtils.getCliente(user);
+        if (cliente == null) {
+            return "redirect:/login";
+        }
+
+        List<VentaModel> misVentas = ventaService.getVentasByCliente(cliente);
+        model.addAttribute("misVentas", misVentas);
+        return "misPedidos";
+    }
+
+    // ------------------- DETALLE DE UN PEDIDO ESPECÍFICO DEL CLIENTE -------------------
+    @GetMapping("/pedidosCliente/{ventaId}")
+    @PreAuthorize("hasRole('Cliente')")
+    public String verDetalleMiPedido(@AuthenticationPrincipal Object user, @PathVariable Long ventaId, Model model, RedirectAttributes redirectAttributes) {
+        ClientesModel cliente = authUtils.getCliente(user);
+        if (cliente == null) {
+            return "redirect:/login";
+        }
+
+        Optional<VentaModel> optVenta = ventaService.getVentaById(ventaId);
+        if (optVenta.isEmpty() || !optVenta.get().getCliente().getId().equals(cliente.getId())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Pedido no encontrado o no te pertenece.");
+            return "redirect:/mis-pedidos";
+        }
+
+        model.addAttribute("venta", optVenta.get());
+        return "detalleMiPedido";
+    }
+
+        @PostMapping("/pedidosCliente/{ventaId}/cancelar")
+    @PreAuthorize("hasRole('Cliente')")
+    public String cancelarMiPedido(@AuthenticationPrincipal Object user, @PathVariable Long ventaId, RedirectAttributes redirectAttributes) {
+        ClientesModel cliente = authUtils.getCliente(user);
+        if (cliente == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            ventaService.cancelarVentaCliente(ventaId, cliente);
+            redirectAttributes.addFlashAttribute("successMessage", "El pedido #" + ventaId + " ha sido cancelado y tu saldo ha sido reembolsado.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error al cancelar el pedido: " + e.getMessage());
+        }
+
+        return "redirect:/pedidosCliente";
     }
 }

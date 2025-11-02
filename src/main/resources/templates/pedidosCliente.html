@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Pedidos || Ebisu</title>
+    <!-- Los mismos estilos que tu página de inicio para coherencia -->
+    <link rel="stylesheet" href="/css/Main.css">
+    <link rel="stylesheet" href="/css/Admin.css"> <!-- Reutilizamos el CSS del admin para la tabla y el layout -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- Modal de Error (tomado de tu Menu_Inicio.html) -->
+    <div id="errorModal" class="modal" th:if="${errorMessage}">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Error</h2>
+            <p th:text="${errorMessage}">Mensaje de error</p>
+        </div>
+    </div>
+    
+    <!-- Header (tomado de tu Menu_Inicio.html) -->
+    <header>
+        <div class="logo">
+            <img src="/img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
+        </div>
+        <nav class="header_nav">
+            <ul class="nav-ul">
+                <li class="nav-item"><a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a></li>
+                <li class="nav-item"><a href="/catalogo"><i class="fa-solid fa-store"></i> Catálogo</a></li>
+                <li class="nav-item" sec:authorize="hasRole('Cliente')"><a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a></li>
+                <li class="nav-item" sec:authorize="hasAnyRole('Administrador','Asesor')"><a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a></li>
+                <li class="nav-item" sec:authorize="isAnonymous()"><a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a></li>
+                <li sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post" style="display:inline;">
+                        <button type="submit" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;"><i class="fa-solid fa-right-to-bracket"></i> Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Navbar que aparece al scroll (tomado de tu Menu_Inicio.html) -->
+    <nav class="navbar-scroll" id="scrollNavbar">
+        <a href="/Menu_Inicio" class="logo-small">EBISU</a>
+        <ul class="nav-links">
+            <li><a href="/Menu_Inicio">Inicio</a></li>
+            <li><a href="/catalogo">Catálogo</a></li>
+            <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Carrito</a></li>
+            <li sec:authorize="hasAnyRole('Administrador','Asesor')"><a href="/vistaAdmin">Administrar</a></li>
+            <li sec:authorize="isAnonymous()"><a href="/login">Acceder</a></li>
+        </ul>
+        <div class="nav-icons">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <i class="fa-solid fa-user"></i>
+            <i class="fa-solid fa-bag-shopping" sec:authorize="hasRole('Cliente')"></i>
+            <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
+                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Contenedor principal que reutiliza el estilo del panel de admin -->
+    <div class="admin-container" style="margin-top: 100px;"> <!-- Añadimos un margen superior para que no quede debajo del header -->
+        <!-- SIDEBAR ADAPTADO PARA EL CLIENTE -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="admin-profile">
+                    <div class="profile-avatar"><i class="fa-solid fa-user-circle"></i></div>
+                    <div class="profile-info">
+                        <h3>Mi Cuenta</h3>
+                        <p sec:authentication="name"></p>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <ul class="sidebar-list">
+                    <li class="sidebar-item"><a href="#"><i class="fa-solid fa-id-card"></i><span>Mi Perfil</span></a></li>
+                    <li class="sidebar-item active"><a th:href="@{/pedidosCliente}"><i class="fa-solid fa-receipt"></i><span>Mis Pedidos</span></a></li>
+                    <li class="sidebar-item"><a href="#"><i class="fa-solid fa-map-marker-alt"></i><span>Mis Direcciones</span></a></li>
+                    <li class="sidebar-item"><a th:href="@{/catalogo}"><i class="fa-solid fa-store"></i><span>Volver a la Tienda</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL DE LA PÁGINA "MIS PEDIDOS" -->
+        <main class="dashboard-main">
+            <div class="dashboard-header">
+                <div class="page-title">
+                    <h1><i class="fa-solid fa-receipt"></i> Mis Pedidos</h1>
+                    <p>Aquí puedes ver el historial y estado de todas tus compras.</p>
+                </div>
+            </div>
+
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}" style="margin: 0 20px 20px; background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 15px; border-radius: 5px;"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}" style="margin: 0 20px 20px; background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; padding: 15px; border-radius: 5px;"></div>
+
+            <section class="orders-list">
+                <div class="elegant-table-container">
+                    <div class="table-wrapper">
+                        <table class="elegant-orders-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-id"><i class="fa-solid fa-hashtag"></i><span>ID Pedido</span></th>
+                                    <th class="th-date"><i class="fa-solid fa-calendar-alt"></i><span>Fecha</span></th>
+                                    <th class="th-status"><i class="fa-solid fa-flag"></i><span>Estado</span></th>
+                                    <th class="th-total"><i class="fa-solid fa-coins"></i><span>Total</span></th>
+                                    <th class="th-actions"><i class="fa-solid fa-tools"></i><span>Acciones</span></th>
+                                </tr>
+                            </thead>
+                            <tbody th:if="${#lists.isEmpty(misVentas)}">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; padding: 20px; font-style: italic;">Aún no has realizado ningún pedido.</td>
+                                </tr>
+                            </tbody>
+                            <tbody th:unless="${#lists.isEmpty(misVentas)}">
+                                <tr class="order-row" th:each="venta : ${misVentas}" th:attr="data-status=${venta.estado.name().toLowerCase()}">
+                                    <td class="td-id"><div class="id-badge"><i class="fa-solid fa-receipt"></i><span th:text="'EB-' + ${venta.ventaId}"></span></div></td>
+                                    <td class="td-date"><span th:text="${#temporals.format(venta.fechaCreacion, 'dd/MM/yyyy HH:mm')}"></span></td>
+                                    <td class="td-status">
+                                        <div class="status-cell" th:switch="${venta.estado.name()}">
+                                            <span th:case="'PENDIENTE'" class="status-badge status-pendiente"><i class="fa-solid fa-clock"></i> <span th:text="${venta.estado.name()}"></span></span>
+                                            <span th:case="'CONFIRMADO'" class="status-badge status-procesando"><i class="fa-solid fa-check"></i> <span th:text="${venta.estado.name()}"></span></span>
+                                            <span th:case="'ENVIADO'" class="status-badge status-enviado"><i class="fa-solid fa-truck"></i> <span th:text="${venta.estado.name()}"></span></span>
+                                            <span th:case="'ENTREGADO'" class="status-badge status-entregado"><i class="fa-solid fa-check-circle"></i> <span th:text="${venta.estado.name()}"></span></span>
+                                            <span th:case="'CANCELADO'" class="status-badge status-cancelado"><i class="fa-solid fa-times-circle"></i> <span th:text="${venta.estado.name()}"></span></span>
+                                            <span th:case="*" class="status-badge"><i class="fa-solid fa-cog"></i> <span th:text="${venta.estado.name()}"></span></span>
+                                        </div>
+                                    </td>
+                                    <td class="td-total"><div class="total-amount"><i class="fa-solid fa-dollar-sign"></i> <span th:text="${#numbers.formatDecimal(venta.total, 0, 'COMMA', 0, 'POINT')}"></span></div></td>
+                                    <td class="td-actions">
+                                        <div class="actions-cell">
+                                            <a class="action-btn btn-view" th:href="@{/pedidosCliente/{id}(id=${venta.ventaId})}" title="Ver Detalle"><i class="fa-solid fa-eye"></i></a>
+                                            <form th:if="${venta.estado.name() == 'PENDIENTE' or venta.estado.name() == 'CONFIRMADO'}"
+                                                  th:action="@{/pedidosCliente/{id}/cancelar(id=${venta.ventaId})}"
+                                                  method="post" style="display: inline;"
+                                                  onsubmit="return confirm('¿Estás seguro de que deseas cancelar este pedido? El total será reembolsado a tu saldo.');">
+                                                <button type="submit" class="action-btn btn-cancel" title="Cancelar Pedido"><i class="fa-solid fa-times"></i></button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Footer (tomado de tu Menu_Inicio.html) -->
+    <footer class="footer">
+         <!-- ... Tu código de footer completo aquí ... -->
+    </footer>
+
+    <!-- Script para el modal y el navbar (tomado de tu Menu_Inicio.html) -->
+    <script>
+        var modal = document.getElementById("errorModal");
+        if (modal) {
+            var span = modal.querySelector(".close");
+            window.onload = function () {
+                modal.style.display = "block";
+            }
+            if(span) {
+                span.onclick = function () {
+                    modal.style.display = "none";
+                }
+            }
+            window.onclick = function (event) {
+                if (event.target == modal) {
+                    modal.style.display = "none";
+                }
+            }
+        }
+
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('scrollNavbar');
+            if (navbar && window.scrollY > 100) { // Un umbral fijo para páginas sin hero section
+                navbar.classList.add('visible');
+            } else if (navbar) {
+                navbar.classList.remove('visible');
+            }
+        });
+    </script>
+</body>
+</html>

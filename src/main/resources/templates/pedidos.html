@@ -5,6 +5,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Gestión de Pedidos || Ebisu</title>
+
+    
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
     <link rel="stylesheet" href="/css/Admin.css" />
     <link rel="stylesheet" href="/css/Main.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -15,564 +20,204 @@
 </head>
 
 <body>
-    <!-- Header consistente -->
-<header>
+    
+    <header>
         <div class="logo">
-            <img src="img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
+            <img src="/img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
         </div>
         <nav class="header_nav">
-
             <ul class="nav-ul">
-                <li class="nav-item">
-                    <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
-                </li>
-                <li class="nav-item">
-                    <a href="/catalogo"><i class="fa-solid fa-store"></i> Catálogo</a>
-                </li>
-
-                <!-- Solo mostrar carrito a clientes -->
-                <li class="nav-item" sec:authorize="hasRole('Cliente')">
-                    <a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a>
-                </li>
-
-                <!-- Mostrar botón de administración a admins o asesores -->
-                <li class="nav-item" sec:authorize="hasAnyRole('Administrador','Asesor')">
-                    <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
-                </li>
-
-                <!-- Mostrar Login solo si NO hay sesión -->
-                <li class="nav-item" sec:authorize="isAnonymous()">
-                    <a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a>
-                </li>
-
-                <!-- Mostrar Logout solo si hay sesión -->
+                <li class="nav-item"><a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a></li>
+                <li class="nav-item"><a href="/catalogo"><i class="fa-solid fa-store"></i> Catálogo</a></li>
+                <li class="nav-item" sec:authorize="hasRole('Cliente')"><a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a></li>
+                <li class="nav-item" sec:authorize="hasAnyRole('Administrador','Asesor')"><a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a></li>
+                <li class="nav-item" sec:authorize="isAnonymous()"><a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a></li>
                 <li sec:authorize="isAuthenticated()">
                     <form th:action="@{/logout}" method="post" style="display:inline;">
-                        <button type="submit"
-                            style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;">
-                            <i class="fa-solid fa-right-to-bracket"></i> Logout
-                        </button>
+                        <button type="submit" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;"><i class="fa-solid fa-right-to-bracket"></i> Logout</button>
                     </form>
                 </li>
             </ul>
         </nav>
-
     </header>
-     <nav class="navbar-scroll visible" id="scrollNavbar">
-        <a href="/Menu_Inicio" class="logo-small">EBISU</a>
+    <nav class="navbar-scroll visible" id="scrollNavbar">
         
-        <ul class="nav-links">
-            <li><a href="/Menu_Inicio">Inicio</a></li>
-            <li><a href="/catalogo">Catálogo</a></li>
-            <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Carrito</a></li>
-            <li sec:authorize="hasAnyRole('Administrador','Asesor')"><a href="/vistaAdmin">Administrar</a></li>
-            <li sec:authorize="isAnonymous()"><a href="/login" class="active">Acceder</a></li>
-        </ul>
-
-        <div class="nav-icons">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <i class="fa-solid fa-user"></i>
-            <i class="fa-solid fa-bag-shopping" sec:authorize="hasRole('Cliente')"></i>
-            <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
-                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
-            </form>
-        </div>
     </nav>
-    <!-- Contenedor principal del dashboard -->
+
     <div class="admin-container">
-        <!-- Sidebar elegante -->
+        
         <aside class="sidebar">
             <div class="sidebar-header">
                 <div class="admin-profile">
-                    <div class="profile-avatar">
-                        <i class="fa-solid fa-receipt"></i>
-                    </div>
+                    <div class="profile-avatar"><i class="fa-solid fa-receipt"></i></div>
                     <div class="profile-info">
                         <h3>Gestión de Pedidos</h3>
                         <p sec:authentication="name">Administrator</p>
                     </div>
                 </div>
             </div>
-            
             <nav class="sidebar-nav">
                 <ul class="sidebar-list">
-                    <li class="sidebar-item">
-                        <a href="/vistaAdmin">
-                            <i class="fa-solid fa-chart-pie"></i>
-                            <span>Dashboard</span>
-                        </a>
-                    </li>
-                    <li class="sidebar-item">
-                        <a href="/formularioUsuarios">
-                            <i class="fa-solid fa-users"></i>
-                            <span>Gestión de Usuarios</span>
-                        </a>
-                    </li>
-                    <li class="sidebar-item">
-                        <a href="/formularioRopa">
-                            <i class="fa-solid fa-shirt"></i>
-                            <span>Gestión de Productos</span>
-                        </a>
-                    </li>
-                    <li class="sidebar-item">
-                        <a href="/reponer">
-                            <i class="fa-solid fa-box"></i>
-                            <span>Inventario</span>
-                        </a>
-                    </li>
-                    <li class="sidebar-item active">
-                        <a href="/pedidos">
-                            <i class="fa-solid fa-receipt"></i>
-                            <span>Gestión de Pedidos</span>
-                        </a>
-                    </li>
+                    <li class="sidebar-item"><a href="/vistaAdmin"><i class="fa-solid fa-chart-pie"></i><span>Dashboard</span></a></li>
+                    <li class="sidebar-item"><a href="/formularioUsuarios"><i class="fa-solid fa-users"></i><span>Gestión de Usuarios</span></a></li>
+                    <li class="sidebar-item"><a href="/formularioRopa"><i class="fa-solid fa-shirt"></i><span>Gestión de Productos</span></a></li>
+                    <li class="sidebar-item"><a href="/reponer"><i class="fa-solid fa-box"></i><span>Inventario</span></a></li>
+                    <li class="sidebar-item active"><a href="/pedidos"><i class="fa-solid fa-receipt"></i><span>Gestión de Pedidos</span></a></li>
                 </ul>
             </nav>
         </aside>
 
-        <!-- Dashboard principal -->
         <main class="dashboard-main">
-            <!-- Header del dashboard -->
             <div class="dashboard-header">
                 <div class="page-title">
                     <h1><i class="fa-solid fa-receipt"></i> Gestión de Pedidos</h1>
                     <p>Administrar y hacer seguimiento de todos los pedidos</p>
                 </div>
                 <div class="dashboard-actions">
-                    <button class="action-btn secondary" onclick="location.reload()">
-                        <i class="fa-solid fa-refresh"></i>
-                        Actualizar
-                    </button>
-                    <button class="action-btn primary" onclick="exportarPedidos()">
-                        <i class="fa-solid fa-download"></i>
-                        Exportar
-                    </button>
+                    <button class="action-btn secondary" onclick="location.reload()"><i class="fa-solid fa-refresh"></i> Actualizar</button>
+                    <button class="action-btn primary" onclick="exportarPedidos()"><i class="fa-solid fa-download"></i> Exportar</button>
                 </div>
             </div>
 
-            <!-- Métricas de pedidos -->
+            
             <div class="metrics-grid">
                 <div class="metric-card orders-today">
-                    <div class="metric-icon">
-                        <i class="fa-solid fa-calendar-day"></i>
-                    </div>
+                    <div class="metric-icon"><i class="fa-solid fa-calendar-day"></i></div>
                     <div class="metric-content">
-                        <div class="metric-value">24</div>
+                        <div class="metric-value" th:text="${ventasHoy}">0</div>
                         <div class="metric-label">Pedidos Hoy</div>
-                        <div class="metric-change positive">
-                            <i class="fa-solid fa-arrow-up"></i>
-                            +18% vs ayer
-                        </div>
                     </div>
                 </div>
-
                 <div class="metric-card pending-orders">
-                    <div class="metric-icon">
-                        <i class="fa-solid fa-clock"></i>
-                    </div>
+                    <div class="metric-icon"><i class="fa-solid fa-clock"></i></div>
                     <div class="metric-content">
-                        <div class="metric-value">8</div>
-                        <div class="metric-label">Pendientes</div>
-                        <div class="metric-change neutral">
-                            <i class="fa-solid fa-minus"></i>
-                            Sin cambios
-                        </div>
+                        <div class="metric-value" th:text="${ventas.?[estado.name() == 'PENDIENTE' or estado.name() == 'CONFIRMADO'].size()}">0</div>
+                        <div class="metric-label">Pendientes / Confirmados</div>
                     </div>
                 </div>
-
                 <div class="metric-card completed-orders">
-                    <div class="metric-icon">
-                        <i class="fa-solid fa-check-circle"></i>
-                    </div>
+                    <div class="metric-icon"><i class="fa-solid fa-check-circle"></i></div>
                     <div class="metric-content">
-                        <div class="metric-value">156</div>
+                        <div class="metric-value" th:text="${ventas.?[estado.name() == 'ENTREGADO'].size()}">0</div>
                         <div class="metric-label">Completados</div>
-                        <div class="metric-change positive">
-                            <i class="fa-solid fa-arrow-up"></i>
-                            +12% esta semana
-                        </div>
                     </div>
                 </div>
-
                 <div class="metric-card revenue-today">
-                    <div class="metric-icon">
-                        <i class="fa-solid fa-dollar-sign"></i>
-                    </div>
+                    <div class="metric-icon"><i class="fa-solid fa-dollar-sign"></i></div>
                     <div class="metric-content">
-                        <div class="metric-value">$2,450</div>
-                        <div class="metric-label">Ventas Hoy</div>
-                        <div class="metric-change positive">
-                            <i class="fa-solid fa-arrow-up"></i>
-                            +25% vs ayer
-                        </div>
+                        <div class="metric-value" th:text="'S/ ' + ${#numbers.formatDecimal(ventasTotal, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                        <div class="metric-label">Ventas Totales</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Filtros y búsqueda -->
+            
             <section class="orders-filters">
-                <div class="section-header">
-                    <h2><i class="fa-solid fa-filter"></i> Filtros y Búsqueda</h2>
-                </div>
                 
                 <div class="filters-container">
-                    <div class="filter-group">
-                        <label for="search-order"><i class="fa-solid fa-search"></i> Buscar Pedido:</label>
-                        <div class="search-input-group">
-                            <i class="fa-solid fa-search search-icon"></i>
-                            <input type="text" id="search-order" placeholder="ID, cliente, email..." class="search-input">
-                        </div>
-                    </div>
-
                     <div class="filter-group">
                         <label for="status-filter"><i class="fa-solid fa-list"></i> Estado:</label>
                         <select id="status-filter" class="filter-select">
                             <option value="">Todos los estados</option>
-                            <option value="pendiente">Pendiente</option>
-                            <option value="procesando">Procesando</option>
-                            <option value="enviado">Enviado</option>
-                            <option value="entregado">Entregado</option>
-                            <option value="cancelado">Cancelado</option>
+                            <option th:each="est : ${estadosDisponibles}"
+                                    th:value="${est.name().toLowerCase()}"
+                                    th:text="${est.name()}">
+                            </option>
                         </select>
                     </div>
-
-                    <div class="filter-group">
-                        <label for="date-from"><i class="fa-solid fa-calendar"></i> Desde:</label>
-                        <input type="date" id="date-from" class="filter-date">
-                    </div>
-
-                    <div class="filter-group">
-                        <label for="date-to"><i class="fa-solid fa-calendar"></i> Hasta:</label>
-                        <input type="date" id="date-to" class="filter-date">
-                    </div>
-
-                    <div class="filter-actions">
-                        <button class="filter-btn primary" onclick="aplicarFiltros()">
-                            <i class="fa-solid fa-search"></i>
-                            Filtrar
-                        </button>
-                        <button class="filter-btn secondary" onclick="limpiarFiltros()">
-                            <i class="fa-solid fa-times"></i>
-                            Limpiar
-                        </button>
-                    </div>
+                    
                 </div>
             </section>
 
-            <!-- Lista de pedidos -->
+            
             <section class="orders-list">
                 <div class="section-header">
                     <h2><i class="fa-solid fa-list"></i> Lista de Pedidos</h2>
                     <div class="list-actions">
                         <div class="orders-count">
                             <i class="fa-solid fa-receipt"></i>
-                            <span>Total: <strong th:text="${totalPedidos ?: 3}">3</strong> pedidos</span>
+                            <span>Total: <strong th:text="${totalPedidos}">0</strong> pedidos</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Tabla Elegante de Pedidos -->
                 <div class="elegant-table-container">
                     <div class="table-wrapper">
                         <table class="elegant-orders-table">
                             <thead>
                                 <tr>
-                                    <th class="th-id">
-                                        <i class="fa-solid fa-hashtag"></i>
-                                        <span>ID Pedido</span>
-                                    </th>
-                                    <th class="th-customer">
-                                        <i class="fa-solid fa-user-circle"></i>
-                                        <span>Cliente</span>
-                                    </th>
-                                    <th class="th-date">
-                                        <i class="fa-solid fa-calendar-alt"></i>
-                                        <span>Fecha & Hora</span>
-                                    </th>
-                                    <th class="th-status">
-                                        <i class="fa-solid fa-flag"></i>
-                                        <span>Estado</span>
-                                    </th>
-                                    <th class="th-products">
-                                        <i class="fa-solid fa-shopping-bag"></i>
-                                        <span>Productos</span>
-                                    </th>
-                                    <th class="th-total">
-                                        <i class="fa-solid fa-coins"></i>
-                                        <span>Total</span>
-                                    </th>
-                                    <th class="th-actions">
-                                        <i class="fa-solid fa-tools"></i>
-                                        <span>Acciones</span>
-                                    </th>
+                                    <th class="th-id"><i class="fa-solid fa-hashtag"></i><span>ID Pedido</span></th>
+                                    <th class="th-customer"><i class="fa-solid fa-user-circle"></i><span>Cliente</span></th>
+                                    <th class="th-date"><i class="fa-solid fa-calendar-alt"></i><span>Fecha & Hora</span></th>
+                                    <th class="th-status"><i class="fa-solid fa-flag"></i><span>Estado</span></th>
+                                    <th class="th-products"><i class="fa-solid fa-shopping-bag"></i><span>Productos</span></th>
+                                    <th class="th-total"><i class="fa-solid fa-coins"></i><span>Total</span></th>
+                                    <th class="th-actions"><i class="fa-solid fa-tools"></i><span>Acciones</span></th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <!-- Pedido 1 -->
-                                <tr class="order-row" data-status="pendiente">
-                                    <td class="td-id">
-                                        <div class="order-id-cell">
-                                            <div class="id-badge">
-                                                <i class="fa-solid fa-receipt"></i>
-                                                <span>EB-2024-001</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="td-customer">
-                                        <div class="customer-info-cell">
-                                            <div class="customer-avatar">
-                                                <i class="fa-solid fa-user"></i>
-                                            </div>
-                                            <div class="customer-details">
-                                                <div class="customer-name">María González</div>
-                                                <div class="customer-email">maria.gonzalez@email.com</div>
-                                                <div class="customer-phone">
-                                                    <i class="fa-solid fa-phone"></i>
-                                                    +57 300 123 4567
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="td-date">
-                                        <div class="date-cell">
-                                            <div class="date-primary">
-                                                <i class="fa-solid fa-calendar"></i>
-                                                11/10/2024
-                                            </div>
-                                            <div class="time-secondary">
-                                                <i class="fa-solid fa-clock"></i>
-                                                14:30
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="td-status">
-                                        <div class="status-cell">
-                                            <span class="status-badge status-pendiente">
-                                                <i class="fa-solid fa-clock"></i>
-                                                <span>Pendiente</span>
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td class="td-products">
-                                        <div class="products-cell">
-                                            <div class="products-summary">
-                                                <div class="products-count">
-                                                    <i class="fa-solid fa-shopping-bag"></i>
-                                                    <span>3 productos</span>
-                                                </div>
-                                                <div class="products-preview">
-                                                    <div class="product-mini">
-                                                        <img src="img/ImgProductos/vestido1.jpg" alt="Producto" class="product-mini-img">
-                                                        <span>Vestido Rosa</span>
-                                                    </div>
-                                                    <div class="product-mini">
-                                                        <img src="img/ImgProductos/blusa1.jpg" alt="Producto" class="product-mini-img">
-                                                        <span>Blusa Vintage</span>
-                                                    </div>
-                                                    <div class="more-products">+1 más</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="td-total">
-                                        <div class="total-cell">
-                                            <div class="total-amount">
-                                                <i class="fa-solid fa-dollar-sign"></i>
-                                                <span>125,000</span>
-                                            </div>
-                                            <div class="currency">COP</div>
-                                        </div>
-                                    </td>
-                                    <td class="td-actions">
-                                        <div class="actions-cell">
-                                            <button class="action-btn btn-view" onclick="verDetalle('EB-2024-001')" title="Ver Detalle">
-                                                <i class="fa-solid fa-eye"></i>
-                                            </button>
-                                            <button class="action-btn btn-process" onclick="cambiarEstado('EB-2024-001', 'procesando')" title="Procesar">
-                                                <i class="fa-solid fa-play"></i>
-                                            </button>
-                                            <button class="action-btn btn-cancel" onclick="cancelarPedido('EB-2024-001')" title="Cancelar">
-                                                <i class="fa-solid fa-times"></i>
-                                            </button>
-                                        </div>
-                                    </td>
+                            <!-- MENSAJE SI NO HAY VENTAS -->
+                            <tbody th:if="${#lists.isEmpty(ventas)}">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 20px; font-style: italic;">No se encontraron pedidos.</td>
                                 </tr>
-
-                                <!-- Pedido 2 -->
-                                <tr class="order-row" data-status="procesando">
+                            </tbody>
+                            <!-- BUCLE PARA MOSTRAR CADA VENTA -->
+                            <tbody th:unless="${#lists.isEmpty(ventas)}">
+                                <tr class="order-row" th:each="venta : ${ventas}" th:attr="data-status=${venta.estado.name().toLowerCase()}">
                                     <td class="td-id">
                                         <div class="order-id-cell">
-                                            <div class="id-badge">
-                                                <i class="fa-solid fa-receipt"></i>
-                                                <span>EB-2024-002</span>
-                                            </div>
+                                            <div class="id-badge"><i class="fa-solid fa-receipt"></i><span th:text="'EB-' + ${venta.ventaId}"></span></div>
                                         </div>
                                     </td>
                                     <td class="td-customer">
                                         <div class="customer-info-cell">
-                                            <div class="customer-avatar">
-                                                <i class="fa-solid fa-user"></i>
-                                            </div>
+                                            <div class="customer-avatar"><i class="fa-solid fa-user"></i></div>
                                             <div class="customer-details">
-                                                <div class="customer-name">Ana Rodríguez</div>
-                                                <div class="customer-email">ana.rodriguez@email.com</div>
-                                                <div class="customer-phone">
-                                                    <i class="fa-solid fa-phone"></i>
-                                                    +57 301 987 6543
-                                                </div>
+                                                <div class="customer-name" th:text="${venta.cliente.nombre}"></div>
+                                                <div class="customer-email" th:text="${venta.cliente.email}"></div>
                                             </div>
                                         </div>
                                     </td>
                                     <td class="td-date">
                                         <div class="date-cell">
-                                            <div class="date-primary">
-                                                <i class="fa-solid fa-calendar"></i>
-                                                11/10/2024
-                                            </div>
-                                            <div class="time-secondary">
-                                                <i class="fa-solid fa-clock"></i>
-                                                10:15
-                                            </div>
+                                            <div class="date-primary"><i class="fa-solid fa-calendar"></i> <span th:text="${#temporals.format(venta.fechaCreacion, 'dd/MM/yyyy')}"></span></div>
+                                            <div class="time-secondary"><i class="fa-solid fa-clock"></i> <span th:text="${#temporals.format(venta.fechaCreacion, 'HH:mm')}"></span></div>
                                         </div>
                                     </td>
                                     <td class="td-status">
-                                        <div class="status-cell">
-                                            <span class="status-badge status-procesando">
-                                                <i class="fa-solid fa-cog fa-spin"></i>
-                                                <span>Procesando</span>
-                                            </span>
+                                        <div class="status-cell" th:switch="${venta.estado.name()}">
+                                            <span th:case="'PENDIENTE'" class="status-badge status-pendiente"><i class="fa-solid fa-clock"></i> <span th:text="${venta.estado.name()}"></span></span>
+                                            <span th:case="'CONFIRMADO'" class="status-badge status-procesando"><i class="fa-solid fa-check"></i> <span th:text="${venta.estado.name()}"></span></span>
+                                            <span th:case="'EN_PREPARACION'" class="status-badge status-procesando"><i class="fa-solid fa-box"></i> <span th:text="${venta.estado.name()}"></span></span>
+                                            <span th:case="'ENVIADO'" class="status-badge status-enviado"><i class="fa-solid fa-truck"></i> <span th:text="${venta.estado.name()}"></span></span>
+                                            <span th:case="'ENTREGADO'" class="status-badge status-entregado"><i class="fa-solid fa-check-circle"></i> <span th:text="${venta.estado.name()}"></span></span>
+                                            <span th:case="'CANCELADO'" class="status-badge status-cancelado"><i class="fa-solid fa-times-circle"></i> <span th:text="${venta.estado.name()}"></span></span>
+                                            <span th:case="*" class="status-badge"><i class="fa-solid fa-cog"></i> <span th:text="${venta.estado.name()}"></span></span>
                                         </div>
                                     </td>
                                     <td class="td-products">
                                         <div class="products-cell">
                                             <div class="products-summary">
-                                                <div class="products-count">
-                                                    <i class="fa-solid fa-shopping-bag"></i>
-                                                    <span>2 productos</span>
-                                                </div>
-                                                <div class="products-preview">
-                                                    <div class="product-mini">
-                                                        <img src="img/ImgProductos/falda1.jpg" alt="Producto" class="product-mini-img">
-                                                        <span>Falda Plisada</span>
-                                                    </div>
-                                                    <div class="product-mini">
-                                                        <img src="img/ImgProductos/top1.jpg" alt="Producto" class="product-mini-img">
-                                                        <span>Top Crop</span>
-                                                    </div>
-                                                </div>
+                                                <div class="products-count"><i class="fa-solid fa-shopping-bag"></i> <span th:text="${#lists.size(venta.detalles) + ' productos'}"></span></div>
                                             </div>
                                         </div>
                                     </td>
                                     <td class="td-total">
                                         <div class="total-cell">
-                                            <div class="total-amount">
-                                                <i class="fa-solid fa-dollar-sign"></i>
-                                                <span>89,500</span>
-                                            </div>
+                                            <div class="total-amount"><i class="fa-solid fa-dollar-sign"></i> <span th:text="${#numbers.formatDecimal(venta.total, 0, 'COMMA', 0, 'POINT')}"></span></div>
                                             <div class="currency">COP</div>
                                         </div>
                                     </td>
                                     <td class="td-actions">
                                         <div class="actions-cell">
-                                            <button class="action-btn btn-view" onclick="verDetalle('EB-2024-002')" title="Ver Detalle">
-                                                <i class="fa-solid fa-eye"></i>
-                                            </button>
-                                            <button class="action-btn btn-ship" onclick="cambiarEstado('EB-2024-002', 'enviado')" title="Enviar">
-                                                <i class="fa-solid fa-truck"></i>
-                                            </button>
-                                            <button class="action-btn btn-cancel" onclick="cancelarPedido('EB-2024-002')" title="Cancelar">
-                                                <i class="fa-solid fa-times"></i>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-
-                                <!-- Pedido 3 -->
-                                <tr class="order-row" data-status="entregado">
-                                    <td class="td-id">
-                                        <div class="order-id-cell">
-                                            <div class="id-badge">
-                                                <i class="fa-solid fa-receipt"></i>
-                                                <span>EB-2024-003</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="td-customer">
-                                        <div class="customer-info-cell">
-                                            <div class="customer-avatar">
-                                                <i class="fa-solid fa-user"></i>
-                                            </div>
-                                            <div class="customer-details">
-                                                <div class="customer-name">Laura Martínez</div>
-                                                <div class="customer-email">laura.martinez@email.com</div>
-                                                <div class="customer-phone">
-                                                    <i class="fa-solid fa-phone"></i>
-                                                    +57 302 456 7890
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="td-date">
-                                        <div class="date-cell">
-                                            <div class="date-primary">
-                                                <i class="fa-solid fa-calendar"></i>
-                                                10/10/2024
-                                            </div>
-                                            <div class="time-secondary">
-                                                <i class="fa-solid fa-clock"></i>
-                                                16:45
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="td-status">
-                                        <div class="status-cell">
-                                            <span class="status-badge status-entregado">
-                                                <i class="fa-solid fa-check-circle"></i>
-                                                <span>Entregado</span>
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td class="td-products">
-                                        <div class="products-cell">
-                                            <div class="products-summary">
-                                                <div class="products-count">
-                                                    <i class="fa-solid fa-shopping-bag"></i>
-                                                    <span>4 productos</span>
-                                                </div>
-                                                <div class="products-preview">
-                                                    <div class="product-mini">
-                                                        <img src="img/ImgProductos/conjunto1.jpg" alt="Producto" class="product-mini-img">
-                                                        <span>Conjunto Deportivo</span>
-                                                    </div>
-                                                    <div class="product-mini">
-                                                        <img src="img/ImgProductos/accesorios1.jpg" alt="Producto" class="product-mini-img">
-                                                        <span>Accesorios</span>
-                                                    </div>
-                                                    <div class="more-products">+2 más</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="td-total">
-                                        <div class="total-cell">
-                                            <div class="total-amount">
-                                                <i class="fa-solid fa-dollar-sign"></i>
-                                                <span>156,000</span>
-                                            </div>
-                                            <div class="currency">COP</div>
-                                        </div>
-                                    </td>
-                                    <td class="td-actions">
-                                        <div class="actions-cell">
-                                            <button class="action-btn btn-view" onclick="verDetalle('EB-2024-003')" title="Ver Detalle">
-                                                <i class="fa-solid fa-eye"></i>
-                                            </button>
-                                            <button class="action-btn btn-download" onclick="descargarFactura('EB-2024-003')" title="Descargar Factura">
-                                                <i class="fa-solid fa-download"></i>
-                                            </button>
-                                            <button class="action-btn btn-print" onclick="imprimirFactura('EB-2024-003')" title="Imprimir">
-                                                <i class="fa-solid fa-print"></i>
-                                            </button>
+                                            <button class="action-btn btn-view" th:onclick="'verDetalle(' + ${venta.ventaId} + ')'" title="Ver Detalle"><i class="fa-solid fa-eye"></i></button>
+                                            <select class="action-select" th:onchange="'cambiarEstado(' + ${venta.ventaId} + ', this.value)'" title="Cambiar Estado">
+                                                <option value="">Cambiar...</option>
+                                                <option th:each="est : ${estadosDisponibles}"
+                                                        th:value="${est.name()}"
+                                                        th:text="${est.name()}"
+                                                        th:selected="${est == venta.estado}"></option>
+                                            </select>
                                         </div>
                                     </td>
                                 </tr>
@@ -580,267 +225,90 @@
                         </table>
                     </div>
                 </div>
-
-                <!-- Paginación -->
+                
                 <div class="pagination">
-                    <button class="page-btn" disabled>
-                        <i class="fa-solid fa-chevron-left"></i>
-                        Anterior
-                    </button>
-
-                    <span class="page-info">
-                        <i class="fa-solid fa-file-alt"></i>
-                        Página 1 de 5
-                    </span>
-
-                    <button class="page-btn">
-                        Siguiente
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </button>
+                    
                 </div>
             </section>
         </main>
     </div>
 
-    <!-- Modal de Detalle del Pedido -->
+    
     <div id="modal-detalle" class="modal-overlay" style="display: none;">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3><i class="fa-solid fa-receipt"></i> Detalle del Pedido</h3>
-                <button class="modal-close" onclick="cerrarModal()">
-                    <i class="fa-solid fa-times"></i>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="detalle-grid">
-                    <div class="detalle-seccion">
-                        <h4><i class="fa-solid fa-user"></i> Información del Cliente</h4>
-                        <div class="info-grid">
-                            <div class="info-item">
-                                <label>Nombre:</label>
-                                <span id="modal-cliente-nombre">María González</span>
-                            </div>
-                            <div class="info-item">
-                                <label>Email:</label>
-                                <span id="modal-cliente-email">maria.gonzalez@email.com</span>
-                            </div>
-                            <div class="info-item">
-                                <label>Teléfono:</label>
-                                <span id="modal-cliente-telefono">+57 300 123 4567</span>
-                            </div>
-                            <div class="info-item">
-                                <label>Dirección:</label>
-                                <span id="modal-cliente-direccion">Calle 123 #45-67, Bogotá</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="detalle-seccion">
-                        <h4><i class="fa-solid fa-info-circle"></i> Información del Pedido</h4>
-                        <div class="info-grid">
-                            <div class="info-item">
-                                <label>ID Pedido:</label>
-                                <span id="modal-pedido-id">EB-2024-001</span>
-                            </div>
-                            <div class="info-item">
-                                <label>Fecha:</label>
-                                <span id="modal-pedido-fecha">11/10/2024 - 14:30</span>
-                            </div>
-                            <div class="info-item">
-                                <label>Estado:</label>
-                                <span id="modal-pedido-estado" class="status-badge status-pendiente">Pendiente</span>
-                            </div>
-                            <div class="info-item">
-                                <label>Método de Pago:</label>
-                                <span id="modal-pedido-pago">Tarjeta de Crédito</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="detalle-productos">
-                    <h4><i class="fa-solid fa-shopping-bag"></i> Productos del Pedido</h4>
-                    <div class="productos-lista">
-                        <div class="producto-detalle">
-                            <img src="img/ImgProductos/vestido1.jpg" alt="Producto" class="producto-img">
-                            <div class="producto-info">
-                                <h5>Vestido Rosa Kawaii</h5>
-                                <p>Talla: M | Cantidad: 1</p>
-                                <p>Precio unitario: $45,000</p>
-                            </div>
-                            <div class="producto-total">
-                                <strong>$45,000</strong>
-                            </div>
-                        </div>
-                        <div class="producto-detalle">
-                            <img src="img/ImgProductos/blusa1.jpg" alt="Producto" class="producto-img">
-                            <div class="producto-info">
-                                <h5>Blusa Vintage</h5>
-                                <p>Talla: S | Cantidad: 2</p>
-                                <p>Precio unitario: $40,000</p>
-                            </div>
-                            <div class="producto-total">
-                                <strong>$80,000</strong>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="pedido-totales">
-                        <div class="total-linea">
-                            <span>Subtotal:</span>
-                            <span>$125,000</span>
-                        </div>
-                        <div class="total-linea">
-                            <span>Envío:</span>
-                            <span>Gratis</span>
-                        </div>
-                        <div class="total-linea total-final">
-                            <span><strong>Total:</strong></span>
-                            <span><strong>$125,000</strong></span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="modal-btn secondary" onclick="cerrarModal()">
-                    <i class="fa-solid fa-times"></i>
-                    Cerrar
-                </button>
-                <button class="modal-btn primary" onclick="imprimirFactura()">
-                    <i class="fa-solid fa-print"></i>
-                    Imprimir Factura
-                </button>
-                <button class="modal-btn success" onclick="cambiarEstadoModal()">
-                    <i class="fa-solid fa-edit"></i>
-                    Cambiar Estado
-                </button>
-            </div>
-        </div>
+        
     </div>
 
     <script>
-        // Aplicar filtros
+        // Obtenemos el token y header CSRF desde las etiquetas meta del head
+        const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+
+        // FUNCIÓN PARA CAMBIAR EL ESTADO - AHORA CONECTADA AL BACKEND
+        function cambiarEstado(pedidoId, nuevoEstado) {
+            if (!nuevoEstado) return; // No hacer nada si se selecciona la opción "Cambiar..."
+
+            if (confirm(`¿Está seguro de cambiar el estado del pedido ${pedidoId} a ${nuevoEstado}?`)) {
+                
+                const formData = new FormData();
+                formData.append('ventaId', pedidoId);
+                formData.append('nuevoEstado', nuevoEstado);
+
+                // Llamada AJAX al endpoint del VentaController
+                fetch('/pedidos/cambiar-estado', {
+                    method: 'POST',
+                    headers: {
+                        // Incluimos el header CSRF en la petición, es obligatorio para la seguridad
+                        [csrfHeader]: csrfToken
+                    },
+                    body: new URLSearchParams(formData)
+                })
+                .then(response => response.text())
+                .then(result => {
+                    if (result === 'success') {
+                        alert('¡Estado actualizado con éxito!');
+                        location.reload(); // Recargamos la página para ver el cambio
+                    } else {
+                        // Si el backend devuelve un error, lo mostramos
+                        alert('Error al actualizar el estado: ' + result);
+                        location.reload(); // Recargamos para resetear el selector
+                    }
+                })
+                .catch(error => {
+                    console.error('Error en la petición:', error);
+                    alert('Ocurrió un error de red. Por favor, revise la consola e inténtelo de nuevo.');
+                });
+            } else {
+                // Si el usuario presiona "Cancelar" en el diálogo de confirmación, recargamos para resetear el <select>
+                location.reload();
+            }
+        }
+
+        // El resto de tus funciones JS
         function aplicarFiltros() {
-            const searchTerm = document.getElementById('search-order').value.toLowerCase();
             const statusFilter = document.getElementById('status-filter').value;
-            const dateFrom = document.getElementById('date-from').value;
-            const dateTo = document.getElementById('date-to').value;
-
-            const rows = document.querySelectorAll('.order-row');
-            
-            rows.forEach(row => {
-                let showRow = true;
-                
-                // Filtro de búsqueda
-                if (searchTerm) {
-                    const rowText = row.textContent.toLowerCase();
-                    showRow = showRow && rowText.includes(searchTerm);
-                }
-                
-                // Filtro de estado
-                if (statusFilter) {
-                    const rowStatus = row.getAttribute('data-status');
-                    showRow = showRow && (rowStatus === statusFilter);
-                }
-                
-                // Aquí puedes agregar filtros de fecha si es necesario
-                
-                row.style.display = showRow ? '' : 'none';
-            });
-        }
-
-        // Limpiar filtros
-        function limpiarFiltros() {
-            document.getElementById('search-order').value = '';
-            document.getElementById('status-filter').value = '';
-            document.getElementById('date-from').value = '';
-            document.getElementById('date-to').value = '';
-            
-            // Mostrar todas las filas
             document.querySelectorAll('.order-row').forEach(row => {
-                row.style.display = '';
+                const rowStatus = row.getAttribute('data-status');
+                if (statusFilter === '' || rowStatus === statusFilter) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
             });
         }
-
-        // Ver detalle del pedido
+        
         function verDetalle(pedidoId) {
-            document.getElementById('modal-detalle').style.display = 'flex';
-            // Aquí cargarías los datos del pedido específico
+            alert('Funcionalidad para ver el detalle del pedido ' + pedidoId + ' no implementada aún.');
+            // Aquí iría el código para hacer un fetch a /api/pedidos/{pedidoId} y poblar el modal.
         }
 
-        // Cerrar modal
         function cerrarModal() {
             document.getElementById('modal-detalle').style.display = 'none';
         }
 
-        // Cambiar estado del pedido
-        function cambiarEstado(pedidoId, nuevoEstado) {
-            if (confirm(`¿Está seguro de cambiar el estado del pedido ${pedidoId} a ${nuevoEstado}?`)) {
-                // Aquí iría la lógica para cambiar el estado
-                console.log(`Cambiando estado del pedido ${pedidoId} a ${nuevoEstado}`);
-                
-                // Actualizar visualmente el estado en la tabla
-                const row = document.querySelector(`[data-status]`);
-                // Lógica para actualizar el badge de estado
-            }
-        }
-
-        // Cancelar pedido
-        function cancelarPedido(pedidoId) {
-            if (confirm(`¿Está seguro de cancelar el pedido ${pedidoId}? Esta acción no se puede deshacer.`)) {
-                // Aquí iría la lógica para cancelar el pedido
-                console.log(`Cancelando pedido ${pedidoId}`);
-            }
-        }
-
-        // Descargar factura
-        function descargarFactura(pedidoId) {
-            // Aquí iría la lógica para descargar la factura
-            console.log(`Descargando factura del pedido ${pedidoId}`);
-        }
-
-        // Imprimir factura específica
-        function imprimirFactura(pedidoId) {
-            // Aquí iría la lógica para imprimir la factura específica
-            console.log(`Imprimiendo factura del pedido ${pedidoId}`);
-            window.print();
-        }
-
-        // Exportar pedidos
         function exportarPedidos() {
-            // Aquí iría la lógica para exportar los pedidos
-            console.log('Exportando pedidos...');
+            alert('Funcionalidad para exportar pedidos no implementada aún.');
         }
 
-        // Imprimir factura general
-        function imprimirFactura() {
-            window.print();
-        }
-
-        // Cambiar estado desde modal
-        function cambiarEstadoModal() {
-            const pedidoId = document.getElementById('modal-pedido-id').textContent;
-            const nuevoEstado = prompt('Ingrese el nuevo estado (pendiente, procesando, enviado, entregado, cancelado):');
-            if (nuevoEstado) {
-                cambiarEstado(pedidoId, nuevoEstado);
-                cerrarModal();
-            }
-        }
-
-        // Cerrar modal al hacer clic fuera de él
-        document.getElementById('modal-detalle').addEventListener('click', function(e) {
-            if (e.target === this) {
-                cerrarModal();
-            }
-        });
-
-        // Auto-refresh cada 30 segundos
-        setInterval(() => {
-            // Aquí podrías actualizar los datos sin recargar la página
-            console.log('Auto-actualizando datos...');
-        }, 30000);
-    </script>
     </script>
 </body>
-
 </html>

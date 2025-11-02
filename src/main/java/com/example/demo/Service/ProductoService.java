@@ -20,7 +20,6 @@ public class ProductoService {
         if (producto == null || talla == null) {
             return Optional.empty();
         }
-        // Recargar el producto para asegurar que las tallas estén inicializadas
         ProductoModel productoRecargado = productoRepository.findById(producto.getCodigo()).orElse(null);
         if (productoRecargado == null) {
             return Optional.empty();
@@ -34,7 +33,6 @@ public class ProductoService {
         if (producto == null) {
             return Optional.empty();
         }
-        // Recargar el producto para asegurar que las tallas estén inicializadas
         ProductoModel productoRecargado = productoRepository.findById(producto.getCodigo()).orElse(null);
         if (productoRecargado == null) {
             return Optional.empty();
@@ -78,6 +76,43 @@ public class ProductoService {
                         throw new IllegalStateException("No hay suficiente stock disponible");
                     }
                     pt.setCantidad(nuevaCantidad);
+                    productoRepository.save(producto);
+                });
+    }
+
+    // --- ESTE ES EL MÉTODO QUE FALTABA ---
+    public void restarCantidadTalla(ProductoModel producto, int tallaCalzado, int cantidad) {
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad a restar debe ser positiva");
+        }
+        obtenerProductoTalla(producto, tallaCalzado)
+                .ifPresent(pt -> {
+                    int nuevaCantidad = pt.getCantidad() - cantidad;
+                    if (nuevaCantidad < 0) {
+                        throw new IllegalStateException("No hay suficiente stock disponible");
+                    }
+                    pt.setCantidad(nuevaCantidad);
+                    productoRepository.save(producto);
+                });
+    }
+        public void agregarCantidadTalla(ProductoModel producto, TallaEnum talla, int cantidad) {
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad a agregar debe ser positiva");
+        }
+        obtenerProductoTalla(producto, talla)
+                .ifPresent(pt -> {
+                    pt.setCantidad(pt.getCantidad() + cantidad);
+                    productoRepository.save(producto);
+                });
+    }
+
+    public void agregarCantidadTalla(ProductoModel producto, int tallaCalzado, int cantidad) {
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad a agregar debe ser positiva");
+        }
+        obtenerProductoTalla(producto, tallaCalzado)
+                .ifPresent(pt -> {
+                    pt.setCantidad(pt.getCantidad() + cantidad);
                     productoRepository.save(producto);
                 });
     }

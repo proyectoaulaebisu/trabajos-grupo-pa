@@ -8,12 +8,12 @@ public class DetalleVentaModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long CompraId;
 
-    @ManyToOne
-    @JoinColumn(name = "VentaId")
+    @ManyToOne(fetch = FetchType.LAZY) // Lazy para evitar carga excesiva
+    @JoinColumn(name = "venta_id") // Renombrado a venta_id para claridad
     private VentaModel venta;
 
-    @ManyToOne
-    @JoinColumn(name = "codigo")
+    @ManyToOne(fetch = FetchType.EAGER) // Eager para que el producto esté disponible al ver el detalle
+    @JoinColumn(name = "producto_codigo") // Renombrado a producto_codigo para claridad
     private ProductoModel producto;
 
     private Integer cantidad;
@@ -22,23 +22,29 @@ public class DetalleVentaModel {
     @Enumerated(EnumType.STRING)
     @Column(name = "talla", nullable = false)
     private TallaEnum talla;
+
+    @Column(name = "talla_calzado", nullable = false) // Nuevo campo para talla de calzado
+    private int tallaCalzado;
     
-    public DetalleVentaModel(Long CompraId, VentaModel venta, ProductoModel producto, TallaEnum talla, Integer cantidad, Double subtotal) {
+    public DetalleVentaModel(Long CompraId, VentaModel venta, ProductoModel producto, TallaEnum talla, int tallaCalzado, Integer cantidad, Double subtotal) {
         this.CompraId = CompraId;
         this.venta = venta;
         this.producto = producto;
         this.talla = talla;
+        this.tallaCalzado = tallaCalzado;
         this.cantidad = cantidad;
         this.subtotal = subtotal;
     }
 
     public DetalleVentaModel() {
+        this.talla = TallaEnum.Na; // Valor por defecto
+        this.tallaCalzado = CalzadoTallaEnum.Na.getTalla(); // Valor por defecto
     }
 
-    public Long getId() {
+    public Long getCompraId() { // Renombré getId() a getCompraId() para consistencia
         return CompraId;
     }
-    public void setId(Long CompraId) {
+    public void setCompraId(Long CompraId) {
         this.CompraId = CompraId;
     }
     public VentaModel getVenta() {
@@ -72,5 +78,13 @@ public class DetalleVentaModel {
 
     public void setTalla(TallaEnum talla) {
         this.talla = talla;
+    }
+
+    public int getTallaCalzado() {
+        return tallaCalzado;
+    }
+
+    public void setTallaCalzado(int tallaCalzado) {
+        this.tallaCalzado = tallaCalzado;
     }
 }

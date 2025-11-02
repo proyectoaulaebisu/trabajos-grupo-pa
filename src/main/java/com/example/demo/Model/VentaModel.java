@@ -1,9 +1,9 @@
 package com.example.demo.Model;
 
-import java.sql.Date;
-import java.util.List;
-
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.ArrayList;
 
 @Entity
 @Table(name = "ventas")
@@ -13,30 +13,54 @@ public class VentaModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long ventaId;
 
-    private Date fechaVenta;
+    @Column(name = "fecha_creacion", nullable = false)
+    private LocalDateTime fechaCreacion;
 
+    @Column(name = "fecha_envio")
+    private LocalDateTime fechaEnvio;
+
+    @Column(name = "fecha_entrega_estimada")
+    private LocalDateTime fechaEntregaEstimada;
+
+    @Column(name = "fecha_entrega_real")
+    private LocalDateTime fechaEntregaReal;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado", nullable = false)
+    private EstadoVentaEnum estado;
+
+    @Column(name = "total", nullable = false)
     private Double total;
 
-    @ManyToOne
-    @JoinColumn(name = "id") 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cliente_id", nullable = false)
     private ClientesModel cliente;
 
-    @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<DetalleVentaModel> detalles;
+    @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<DetalleVentaModel> detalles = new ArrayList<>();
 
-    
     public VentaModel() {
+        this.fechaCreacion = LocalDateTime.now();
+        this.estado = EstadoVentaEnum.PENDIENTE;
+        this.total = 0.0;
     }
 
-    public VentaModel(Long ventaId, Date fechaVenta, Double total, ClientesModel cliente, List<DetalleVentaModel> detalles) {
+    public VentaModel(Long ventaId, LocalDateTime fechaCreacion, LocalDateTime fechaEnvio, LocalDateTime fechaEntregaEstimada,
+                      LocalDateTime fechaEntregaReal, EstadoVentaEnum estado, Double total, ClientesModel cliente,
+                      List<DetalleVentaModel> detalles) {
         this.ventaId = ventaId;
-        this.fechaVenta = fechaVenta;
+        this.fechaCreacion = fechaCreacion;
+        this.fechaEnvio = fechaEnvio;
+        this.fechaEntregaEstimada = fechaEntregaEstimada;
+        this.fechaEntregaReal = fechaEntregaReal;
+        this.estado = estado;
         this.total = total;
         this.cliente = cliente;
-        this.detalles = detalles;
+        if (detalles != null) {
+            this.detalles = detalles;
+        }
     }
 
-    
     public Long getVentaId() {
         return ventaId;
     }
@@ -45,12 +69,44 @@ public class VentaModel {
         this.ventaId = ventaId;
     }
 
-    public Date getFechaVenta() {
-        return fechaVenta;
+    public LocalDateTime getFechaCreacion() {
+        return fechaCreacion;
     }
 
-    public void setFechaVenta(Date fechaVenta) {
-        this.fechaVenta = fechaVenta;
+    public void setFechaCreacion(LocalDateTime fechaCreacion) {
+        this.fechaCreacion = fechaCreacion;
+    }
+
+    public LocalDateTime getFechaEnvio() {
+        return fechaEnvio;
+    }
+
+    public void setFechaEnvio(LocalDateTime fechaEnvio) {
+        this.fechaEnvio = fechaEnvio;
+    }
+
+    public LocalDateTime getFechaEntregaEstimada() {
+        return fechaEntregaEstimada;
+    }
+
+    public void setFechaEntregaEstimada(LocalDateTime fechaEntregaEstimada) {
+        this.fechaEntregaEstimada = fechaEntregaEstimada;
+    }
+
+    public LocalDateTime getFechaEntregaReal() {
+        return fechaEntregaReal;
+    }
+
+    public void setFechaEntregaReal(LocalDateTime fechaEntregaReal) {
+        this.fechaEntregaReal = fechaEntregaReal;
+    }
+
+    public EstadoVentaEnum getEstado() {
+        return estado;
+    }
+
+    public void setEstado(EstadoVentaEnum estado) {
+        this.estado = estado;
     }
 
     public Double getTotal() {
