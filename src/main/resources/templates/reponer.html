@@ -197,8 +197,8 @@
                                         method="post"
                                         class="restock-form">
                                         <input type="hidden" name="id" th:value="${producto.codigo}" />
-                                        <input th:if="${producto.categoria != calzado}" type="hidden" name="talla" th:value="${tallaCantidad.talla}" />
-                                        <input th:if="${producto.categoria == calzado}" type="hidden" name="tallaCalzado" th:value="${tallaCantidad.tallaCalzado}" />
+                                        <input type="hidden" name="talla" th:value="${tallaCantidad.talla}" />
+                                        <input type="hidden" name="tallaCalzado" th:value="${tallaCantidad.tallaCalzado}" />
                                         <div class="restock-input">
                                             <input type="number" 
                                                 name="cantidadAdicional" 
@@ -219,6 +219,7 @@
                                         Stock Suficiente
                                     </div>
                                 </div>
+
                             </div>
                         </div>
                     </div>

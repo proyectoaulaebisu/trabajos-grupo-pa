@@ -170,21 +170,41 @@ public class ProductoController {
     @PreAuthorize("hasRole('ADMIN') or hasRole('ASESOR')")
     public String reponerStock(@RequestParam("id") Long id,
                             @RequestParam("talla") String talla,
-                            @RequestParam("cantidadAdicional") int cantidadAdicional) {
+                            @RequestParam("cantidadAdicional") int cantidadAdicional,
+                            @RequestParam("tallaCalzado") String tallaCalzado) {
 
         ProductoModel producto = productoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
 
-        TallaEnum tallaEnum = TallaEnum.valueOf(talla);
-
-        producto.getTallasCantidades().stream()
+        if (producto.getCategoria() == CategoriaEnum.Calzado) {
+            int calzadoTallaEnum = Integer.parseInt(tallaCalzado);
+            producto.getTallasCantidades().stream()
+                .filter(pt -> pt.getTallaCalzado() == calzadoTallaEnum)
+                .findFirst()
+                .ifPresent(pt -> pt.setCantidad(pt.getCantidad() + cantidadAdicional));
+            productoRepository.save(producto);
+            return "redirect:/reponer";
+        } else{
+            TallaEnum tallaEnum = TallaEnum.valueOf(talla);
+            producto.getTallasCantidades().stream()
                 .filter(pt -> pt.getTalla().equals(tallaEnum))
                 .findFirst()
                 .ifPresent(pt -> pt.setCantidad(pt.getCantidad() + cantidadAdicional));
-
         productoRepository.save(producto);
         return "redirect:/reponer";
+        }
     }
+
+    @PostMapping("/imprimir")
+    public String imprimir(@RequestParam("id") Long id,
+                            @RequestParam("talla") String talla,
+                            @RequestParam("cantidadAdicional") int cantidadAdicional,
+                            @RequestParam("tallaCalzado") String tallaCalzado){
+                                System.out.println("Imprimiendo orden de reposición para el producto ID: " + id +
+                                ", Talla: " + talla + ", Cantidad adicional: " + cantidadAdicional +
+                                ", Talla Calzado: " + tallaCalzado);
+                                return "redirect:/reponer";
+                            }
 
     // ------------------- CONVERTIR A DTO -------------------
     private ProductoFormDTO convertirADTO(ProductoModel producto) {
