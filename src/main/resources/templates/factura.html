@@ -2,82 +2,104 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
     xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detalles Previos || Ebisu</title>
-    <link rel="stylesheet" href="/css/Main.css">
+    <link rel="stylesheet" href="/css/factura.css">
+    <link rel="stylesheet" href="Main.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
         rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 </head>
 
-<body>
-
-    <header>
-        <div class="logo">
-            <img src="img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
+<body class="navbar-active">
+    <nav class="navbar-scroll" id="scrollNavbar">
+        <a href="/Menu_Inicio" class="logo-small">EBISU</a>
+        <ul class="nav-links">
+            <li><a href="/Menu_Inicio">Inicio</a></li>
+            <li><a href="/catalogo">Catálogo</a></li>
+            <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Carrito</a></li>
+            <li sec:authorize="hasAnyRole('Administrador','Asesor')"><a href="/vistaAdmin">Administrar</a></li>
+            <li sec:authorize="isAnonymous()"><a href="/login">Acceder</a></li>
+        </ul>
+        <div class="nav-icons">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <i class="fa-solid fa-user"></i>
+            <i class="fa-solid fa-bag-shopping" sec:authorize="hasRole('Cliente')"></i>
+            <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
+                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
+            </form>
         </div>
-        <nav class="header_nav">
-            <ul class="nav-ul">
-                <li class="nav-item">
-                    <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
-                </li>
+    </nav>
 
-                <!-- Solo mostrar carrito a clientes -->
-                <li class="nav-item" sec:authorize="hasRole('Cliente')">
-                    <a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a>
-                </li>
+    <div class="factura-container" data-aos="fade-up">
+        <div class="factura-header">
+            <h1 class="factura-title">RESUMEN DE TU COMPRA</h1>
+            <p class="factura-subtitle">Revisa los detalles antes de continuar</p>
+        </div>
 
-                <!-- Mostrar botón de administración a admins o asesores -->
-                <li class="nav-item" sec:authorize="hasAnyRole('Administrador','Asesor')">
-                    <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
-                </li>
-
-                <!-- Mostrar Login solo si NO hay sesión -->
-                <li class="nav-item" sec:authorize="isAnonymous()">
-                    <a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a>
-                </li>
-
-                <!-- Mostrar Logout solo si hay sesión -->
-                <li class="nav-item" sec:authorize="isAuthenticated()">
-                    <form th:action="@{/logout}" method="post" style="display:inline;">
-                        <button type="submit"
-                            style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;">
-                            <i class="fa-solid fa-right-from-bracket"></i> Logout
-                        </button>
-                    </form>
-                </li>
-            </ul>
-        </nav>
-    </header>
-
-    <div class="factura-container">
-        <div class="detalles-factura">
-            <h3>Resumen de la Compra</h3>
-            <ul th:if="${carrito != null and carrito.carritoProductos != null}">
-                <li th:each="item : ${carrito.carritoProductos}">
+        <div class="detalles-factura" data-aos="fade-up" data-aos-delay="200">
+            <ul class="productos-lista" th:if="${carrito != null and carrito.carritoProductos != null}">
+                <li class="producto-item" th:each="item : ${carrito.carritoProductos}">
                     <img class="factura-img-producto" th:src="${item.producto.imagenUrl}" alt="Imagen del producto" />
-                    <span th:text="${item.producto.nombre}">Producto</span>
-                    <span> - $<span th:text="${item.producto.precio}">0</span></span>
-                    <span> x <span th:text="${item.cantidad}">1</span> </span>
-                    <span>= $<span th:text="${item.producto.precio * item.cantidad}">0</span></span>
+                    <div class="producto-info">
+                        <span class="producto-nombre" th:text="${item.producto.nombre}">Producto</span>
+                        <div class="producto-detalles">
+                            <span class="producto-precio">$<span th:text="${item.producto.precio}">0</span></span>
+                            <span class="producto-cantidad">x <span th:text="${item.cantidad}">1</span></span>
+                            <span class="producto-total">$<span th:text="${item.producto.precio * item.cantidad}">0</span></span>
+                        </div>
+                    </div>
                 </li>
             </ul>
-            <p><strong>Total:</strong> $<span th:text="${carrito.costoCarrito}">0</span></p>
-            <p th:if="${error != null}" th:text="${error}"></p>
+
+            <div class="factura-total">
+                <span class="total-label">Total a Pagar:</span>
+                <span class="total-monto">$<span th:text="${carrito.costoCarrito}">0</span></span>
+            </div>
+
+            <div class="error-message" th:if="${error != null}">
+                <i class="fas fa-exclamation-circle"></i>
+                <span th:text="${error}"></span>
+            </div>
         </div>
 
         <div class="acciones">
             <form th:action="@{/procesar-venta}" method="post">
-                <button type="submit">Confirmar compra</button>
+                <button type="submit" class="btn-confirmar">
+                    <i class="fas fa-check"></i> Confirmar Compra
+                </button>
             </form>
-            <button type="button" onclick="window.history.back()">Volver</button>
+            <button type="button" class="btn-volver" onclick="window.history.back()">
+                <i class="fas fa-arrow-left"></i> Volver
+            </button>
         </div>
     </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 1000,
+            easing: 'ease-in-out',
+            once: true,
+            offset: 100
+        });
+
+        // Control del navbar al hacer scroll
+        window.addEventListener('scroll', function() {
+            var navbar = document.getElementById('scrollNavbar');
+            if (window.scrollY > 100) {
+                navbar.classList.add('visible');
+            } else {
+                navbar.classList.remove('visible');
+            }
+        });
+    </script>
 </body>
 
 </html>
