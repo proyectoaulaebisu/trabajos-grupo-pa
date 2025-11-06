@@ -70,7 +70,7 @@ public class VentaController {
             VentaModel venta = ventaService.procesarNuevaVenta(cliente);
             redirectAttributes.addFlashAttribute("successMessage", 
                 "¡Compra realizada con éxito! Su pedido #" + venta.getVentaId() + " está " + venta.getEstado().name() + ".");
-            return "redirect:/mis-pedidos";
+            return "redirect:/catalogo";
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/factura";

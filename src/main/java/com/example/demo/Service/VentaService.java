@@ -16,8 +16,6 @@ public class VentaService {
     @Autowired
     private VentaRepository ventaRepository;
 
-    @Autowired
-    private DetalleVentaRepository detalleVentaRepository;
     
     @Autowired
     private ClientesRepository clientesRepository;

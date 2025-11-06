@@ -144,6 +144,7 @@ public class CarritoController {
                 existe = true;
                 break;
             }
+        }
         if (!existe) {
             CarritoProductoModel nuevoItem = new CarritoProductoModel(carrito, producto, tallaCalzado, cantidad);
             carrito.getCarritoProductos().add(nuevoItem);
@@ -151,8 +152,7 @@ public class CarritoController {
         }
 
         return "redirect:/carrito";
-    }}
-    else {  
+    } else {  
         boolean existe = false;
         for (CarritoProductoModel item : carrito.getCarritoProductos()) {
             if (item.getProducto().getNombre().equals(nombre) && item.getTalla() == talla) {
@@ -178,12 +178,7 @@ public class CarritoController {
         }
         return "redirect:/carrito";
     }
-    return "redirect:/carrito";
 }
-
-
-
-
 
     @PostMapping("/actualizar/{productoId}")
     public String actualizarCantidad(@AuthenticationPrincipal Object user,
