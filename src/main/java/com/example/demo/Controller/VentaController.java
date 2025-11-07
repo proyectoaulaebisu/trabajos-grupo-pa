@@ -80,6 +80,27 @@ public class VentaController {
         }
     }
 
+    // ------------------- SIMULAR PAGO (VISTA INTERMEDIA) -------------------
+    @PostMapping("/simular-pago")
+    @PreAuthorize("hasRole('Cliente')")
+    public String simularPago(@AuthenticationPrincipal Object user, Model model) {
+        ClientesModel cliente = authUtils.getCliente(user);
+        if (cliente == null) {
+            return "redirect:/login";
+        }
+
+        CarritoModel carrito = cliente.getCarrito();
+        if (carrito == null || carrito.getCarritoProductos().isEmpty()) {
+            model.addAttribute("error", "Tu carrito está vacío.");
+            model.addAttribute("carrito", new CarritoModel());
+            return "factura";
+        }
+
+        model.addAttribute("carrito", carrito);
+        model.addAttribute("clienteSaldo", cliente.getSaldo());
+        return "pagoSimulado";
+    }
+
     // ------------------- GESTIÓN DE PEDIDOS (ADMIN) -------------------
     @GetMapping("/pedidos")
     @PreAuthorize("hasAnyRole('Administrador','Asesor')")

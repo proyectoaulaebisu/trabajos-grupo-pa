@@ -5,19 +5,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detalles Previos || Ebisu</title>
+    <title>Factura || Ebisu</title>
+    <link rel="stylesheet" href="/css/Main.css">
     <link rel="stylesheet" href="/css/factura.css">
-    <link rel="stylesheet" href="Main.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
         rel="stylesheet">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 </head>
 
-<body class="navbar-active">
-    <nav class="navbar-scroll" id="scrollNavbar">
+<body id="facturaPage" class="navbar-active">
+    <nav class="navbar-scroll visible" id="scrollNavbar">
         <a href="/Menu_Inicio" class="logo-small">EBISU</a>
         <ul class="nav-links">
             <li><a href="/Menu_Inicio">Inicio</a></li>
@@ -27,39 +26,127 @@
             <li sec:authorize="isAnonymous()"><a href="/login">Acceder</a></li>
         </ul>
         <div class="nav-icons">
-            <i class="fa-solid fa-magnifying-glass"></i>
             <i class="fa-solid fa-user"></i>
-            <i class="fa-solid fa-bag-shopping" sec:authorize="hasRole('Cliente')"></i>
             <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
                 <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
             </form>
         </div>
     </nav>
 
-    <div class="factura-container" data-aos="fade-up">
+    <div class="factura-container">
         <div class="factura-header">
-            <h1 class="factura-title">RESUMEN DE TU COMPRA</h1>
-            <p class="factura-subtitle">Revisa los detalles antes de continuar</p>
+            <div class="factura-logo">
+                <h1>EBISU</h1>
+                <span class="factura-tipo">Factura Pre-Pago</span>
+            </div>
+            <div class="factura-info">
+                <div class="info-grupo">
+                    <label>Fecha</label>
+                    <span th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy')}">07/11/2025</span>
+                </div>
+                <div class="info-grupo">
+                    <label>No. Pedido</label>
+                    <span>0001</span>
+                </div>
+            </div>
         </div>
 
-        <div class="detalles-factura" data-aos="fade-up" data-aos-delay="200">
-            <ul class="productos-lista" th:if="${carrito != null and carrito.carritoProductos != null}">
-                <li class="producto-item" th:each="item : ${carrito.carritoProductos}">
-                    <img class="factura-img-producto" th:src="${item.producto.imagenUrl}" alt="Imagen del producto" />
-                    <div class="producto-info">
-                        <span class="producto-nombre" th:text="${item.producto.nombre}">Producto</span>
-                        <div class="producto-detalles">
-                            <span class="producto-precio">$<span th:text="${item.producto.precio}">0</span></span>
-                            <span class="producto-cantidad">x <span th:text="${item.cantidad}">1</span></span>
-                            <span class="producto-total">$<span th:text="${item.producto.precio * item.cantidad}">0</span></span>
-                        </div>
-                    </div>
-                </li>
-            </ul>
+        <!-- Tabla de Productos -->
+        <div class="factura-tabla">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Descripción</th>
+                        <th>Cantidad</th>
+                        <th>Precio Unit.</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody th:if="${carrito != null and carrito.carritoProductos != null}">
+                    <tr th:each="item : ${carrito.carritoProductos}">
+                        <td th:text="${item.producto.codigo}">001</td>
+                        <td>
+                            <div class="producto-detalle">
+                                <span class="nombre" th:text="${item.producto.nombre}">Nombre del Producto</span>
+                            </div>
+                        </td>
+                        <td th:text="${item.cantidad}">1</td>
+                        <td>$<span th:text="${item.producto.precio}">0.00</span></td>
+                        <td>$<span th:text="${item.producto.precio * item.cantidad}">0.00</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
-            <div class="factura-total">
-                <span class="total-label">Total a Pagar:</span>
-                <span class="total-monto">$<span th:text="${carrito.costoCarrito}">0</span></span>
+        <!-- Resumen y totales -->
+        <div class="factura-footer">
+            <div class="opciones-envio">
+                <h3>Método de Envío</h3>
+                <div class="opciones-grupo">
+                    <div class="opcion-envio selected">
+                        <label>
+                            <input type="radio" name="envio" checked>
+                            <span>Envío Estándar (5-7 días laborales)</span>
+                            <span class="envio-gratis">Gratis</span>
+                        </label>
+                    </div>
+                    <div class="opcion-envio">
+                        <label>
+                            <input type="radio" name="envio">
+                            <span>Envío Express (2-3 días laborales)</span>
+                            <span class="envio-precio">$15.00</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="factura-totales">
+                <div class="total-linea">
+                    <span>Subtotal</span>
+                    <span>$<span th:text="${carrito.costoCarrito}">0</span></span>
+                </div>
+                <div class="total-linea">
+                    <span>Envío</span>
+                    <span class="envio-gratis">Gratis</span>
+                </div>
+                <div class="total-linea">
+                    <span>Impuestos</span>
+                    <span>Incluidos</span>
+                </div>
+                <div class="total-final">
+                    <span>Total a Pagar</span>
+                    <span>$<span th:text="${carrito.costoCarrito}">0</span></span>
+                </div>
+                    
+                    <div class="resumen-detalles">
+                        <div class="resumen-item">
+                            <span>Subtotal</span>
+                            <span>$<span th:text="${carrito.costoCarrito}">0</span></span>
+                        </div>
+                        <div class="resumen-item">
+                            <span>Envío</span>
+                            <span class="envio-gratis">Gratis</span>
+                        </div>
+                        <div class="resumen-item">
+                            <span>Impuestos</span>
+                            <span>Incluidos</span>
+                        </div>
+                        <div class="resumen-total">
+                            <span>Total</span>
+                            <span class="precio-total">$<span th:text="${carrito.costoCarrito}">0</span></span>
+                        </div>
+            </div>
+
+            <div class="factura-acciones">
+                <form th:action="@{/simular-pago}" method="post">
+                    <button type="submit" class="btn-pagar">
+                        <i class="fas fa-credit-card"></i> Proceder al Pago
+                    </button>
+                </form>
+                <button type="button" class="btn-seguir-comprando" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left"></i> Seguir Comprando
+                </button>
             </div>
 
             <div class="error-message" th:if="${error != null}">
@@ -67,29 +154,9 @@
                 <span th:text="${error}"></span>
             </div>
         </div>
-
-        <div class="acciones">
-            <form th:action="@{/procesar-venta}" method="post">
-                <button type="submit" class="btn-confirmar">
-                    <i class="fas fa-check"></i> Confirmar Compra
-                </button>
-            </form>
-            <button type="button" class="btn-volver" onclick="window.history.back()">
-                <i class="fas fa-arrow-left"></i> Volver
-            </button>
-        </div>
     </div>
 
-    <!-- Scripts -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
-        AOS.init({
-            duration: 1000,
-            easing: 'ease-in-out',
-            once: true,
-            offset: 100
-        });
-
         // Control del navbar al hacer scroll
         window.addEventListener('scroll', function() {
             var navbar = document.getElementById('scrollNavbar');

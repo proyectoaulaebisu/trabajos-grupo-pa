@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulación de Pago || Ebisu</title>
+    <link rel="stylesheet" href="/css/Main.css">
+    <link rel="stylesheet" href="/css/factura.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .payment-container {
+            padding-top: 80px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .payment-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+        .payment-header {
+            text-align: center;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid #f5f5f5;
+        }
+        .payment-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #333;
+            margin: 16px 0;
+        }
+        .payment-description {
+            color: #666;
+            margin-bottom: 8px;
+        }
+        .payment-security {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #4CAF50;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+        .payment-method-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .payment-method-box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+        .payment-method-box:hover {
+            border-color: #ff69b4;
+            transform: translateY(-2px);
+        }
+        .payment-method-box.selected {
+            border-color: #ff69b4;
+            background: #fff0f5;
+        }
+        .payment-detail-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 12px 0;
+        }
+        .payment-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #ff69b4;
+            background: #fff0f5;
+            border-radius: 12px;
+        }
+        .payment-text {
+            flex: 1;
+        }
+        .payment-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        .payment-value {
+            font-weight: 600;
+            color: #333;
+        }
+        .payment-info {
+            font-size: 0.8rem;
+            color: #999;
+        }
+        .secure-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 24px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="navbar-active">
+    <nav class="navbar-scroll visible" id="scrollNavbar">
+        <a href="/Menu_Inicio" class="logo-small">EBISU</a>
+        <ul class="nav-links">
+            <li><a href="/Menu_Inicio">Inicio</a></li>
+            <li><a href="/catalogo">Catálogo</a></li>
+        </ul>
+        <div class="nav-icons">
+            <i class="fa-solid fa-user"></i>
+        </div>
+    </nav>
+
+    <div class="payment-container">
+        <div class="payment-card">
+            <div class="payment-header">
+                <h1 style="font-size: 1.8rem; color: #333; margin-bottom: 8px;">Simulación de Pago</h1>
+                <p class="payment-description">Por favor verifica los detalles antes de confirmar</p>
+                <div class="payment-amount">
+                    $<span th:text="${#numbers.formatDecimal(carrito.costoCarrito, 0, 'COMMA', 2, 'POINT')}">0.00</span>
+                </div>
+                <div class="payment-security">
+                    <i class="fas fa-lock"></i>
+                    <span>Conexión segura</span>
+                </div>
+            </div>
+
+            <div class="payment-method-container">
+                <div class="payment-method-box selected">
+                    <div class="payment-label">Método de pago</div>
+                    <div class="payment-detail-row">
+                        <div class="payment-icon">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <div class="payment-text">
+                            <div class="payment-value">Tarjeta de Crédito</div>
+                            <div class="payment-info">Visa •••• 4242</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="payment-method-box">
+                    <div class="payment-label">Proveedor de pago</div>
+                    <div class="payment-detail-row">
+                        <div class="payment-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="payment-text">
+                            <div class="payment-value">MockPay</div>
+                            <div class="payment-info">Transacción segura</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="payment-details">
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 16px; margin-bottom: 24px;">
+                    <h3 style="margin: 0 0 12px 0; color: #333; font-size: 1.1rem;">Detalles del pedido</h3>
+                    <div style="display: grid; gap: 8px;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: #666;">Subtotal</span>
+                            <span style="color: #333;">$<span th:text="${#numbers.formatDecimal(carrito.costoCarrito, 0, 'COMMA', 2, 'POINT')}">0.00</span></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: #666;">Envío</span>
+                            <span style="color: #4CAF50;">Gratis</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid #eee; margin-top: 8px; font-weight: 600;">
+                            <span>Total</span>
+                            <span>$<span th:text="${#numbers.formatDecimal(carrito.costoCarrito, 0, 'COMMA', 2, 'POINT')}">0.00</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form th:action="@{/procesar-venta}" method="post" style="display: flex; gap: 16px; margin-top: 24px;">
+                <button type="submit" class="btn-pagar" style="flex: 1; font-size: 1.1rem; padding: 16px;">
+                    <i class="fas fa-lock" style="margin-right: 8px;"></i>
+                    Confirmar Pago
+                </button>
+                <a href="/factura" class="btn-seguir-comprando" style="padding: 16px; border-radius: 8px;">
+                    <i class="fas fa-arrow-left" style="margin-right: 8px;"></i>
+                    Volver
+                </a>
+            </form>
+
+            <div class="secure-badge">
+                <i class="fas fa-shield-alt"></i>
+                <span>Esta es una simulación segura - No se realizarán cargos reales</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const boxes = document.querySelectorAll('.payment-method-box');
+            boxes.forEach(box => {
+                box.addEventListener('click', function() {
+                    boxes.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

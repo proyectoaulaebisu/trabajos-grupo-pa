@@ -27,10 +27,10 @@ public class CarritoModel {
         this.carritoProductos = carritoProductos;
     }
 
-    public long getid() {
+    public long getId() {
         return id;
     }
-    public void setid(long id) {
+    public void setId(long id) {
         this.id = id;
     }
     public float getCostoCarrito() {

@@ -15,13 +15,14 @@
 
 <body class="navbar-active">
     <!-- Navbar minimalista -->
+    
     <nav class="navbar-scroll visible" id="scrollNavbar">
         <a href="/Menu_Inicio" class="logo-small">EBISU</a>
         
         <ul class="nav-links">
             <li><a href="/Menu_Inicio">Inicio</a></li>
-            <li><a href="/catalogo">Catálogo</a></li>
-            <li sec:authorize="hasRole('Cliente')"><a href="/carrito" class="active">Carrito</a></li>
+            <li><a href="/catalogo" class="active">Catálogo</a></li>
+            <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Carrito</a></li>
             <li sec:authorize="hasAnyRole('Administrador','Asesor')"><a href="/vistaAdmin">Administrar</a></li>
             <li sec:authorize="isAnonymous()"><a href="/login">Acceder</a></li>
         </ul>
@@ -35,6 +36,7 @@
             </form>
         </div>
     </nav>
+
 
     <!-- Modal de Error Elegante -->
     <div id="errorModal" class="modal" th:if="${errorMessage}">
@@ -64,16 +66,7 @@
 
     <!-- Container Principal del Carrito -->
     <main class="cart-container">
-        <!-- Breadcrumb elegante -->
-        <nav class="cart-breadcrumb">
-            <div class="container">
-                <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
-                <i class="fa-solid fa-chevron-right"></i>
-                <a href="/catalogo">Catálogo</a>
-                <i class="fa-solid fa-chevron-right"></i>
-                <span>Carrito de Compras</span>
-            </div>
-        </nav>
+    
 
         <div class="container">
             <!-- Header del Carrito -->
