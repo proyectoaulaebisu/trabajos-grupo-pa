@@ -1,25 +1,26 @@
-spring:
-  security:
-    oauth2:
-      client:
-        registration:
-          google:
-            client-id: 30404692835-fq0dep92jh50dej94srrj31uifj5lsoq.apps.googleusercontent.com
-            client-secret: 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
-            scope:
-              - openid
-              - profile
-              - email
+services:
+  mysql-db:
+    image: mysql:8.1
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: ebisubd
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
 
-          github:
-            client-id: Ov23liM7czzI6tWObedI
-            client-secret: 3fcf0fa4c1ec97512565783e99e2305f7a9735c3
-            scope:
-              - user:email
+  springboot-app:
+    build: .
+    container_name: springboot-app
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mysql-db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/ebisubd?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: rootpassword
 
-        provider:
-          github:
-            authorization-uri: https://github.com/login/oauth/authorize
-            token-uri: https://github.com/login/oauth/access_token
-            user-info-uri: https://api.github.com/user
-            user-name-attribute: login
+volumes:
+  mysql-data:
