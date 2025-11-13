@@ -118,7 +118,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/Menu_Inicio", "/index", "/registroCl", "/registrarCliente", "/login",
-                                 "/css/**", "/img/**", "/js/**").permitAll()
+                                "/css/**", "/img/**", "/js/**").permitAll()
                 .requestMatchers("/vistaAdmin", "/formularioUsuarios", "/formularioRopa", "/formularioEdit", "/reponer")
                     .hasAnyRole("Asesor", "Administrador")
                 .requestMatchers("/carrito", "/factura", "/facturaCompleta").hasRole("Cliente")

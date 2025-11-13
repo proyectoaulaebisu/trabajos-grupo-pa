@@ -93,7 +93,16 @@
                         <p class="section-subtitle">Por favor, complete los siguientes datos para finalizar su registro.</p>
 
                         <form th:action="@{/guardarClienteOAuth}" th:object="${cliente}" method="post" class="login-form">
-                            <div th:if="${error}" class="error-message">
+
+                            <input type="hidden" th:field="*{email}">
+                            <input type="hidden" th:field="*{nombre}">
+
+                            <div class="form-group">
+                                <label class="form-label">AVISO !</label>
+                                <p class="form-input display-value">Faltan datos para la compra y envio de productos</p>
+                            </div>
+
+                            <!--<div th:if="${error}" class="error-message">
                                 <i class="fas fa-exclamation-triangle"></i>
                                 <span th:text="${error}"></span>
                             </div>
@@ -108,31 +117,29 @@
                                 <p class="form-input display-value" th:text="*{email}"></p>
                             </div>
 
-                            <input type="hidden" th:field="*{email}">
-                            <input type="hidden" th:field="*{nombre}">
-
+                            
                             <div class="form-group">
                                 <label for="documento" class="form-label">DOCUMENTO DE IDENTIDAD*</label>
-                                <input type="number" id="documento" min="1" step="1" class="form-input" th:field="*{id}" required 
-                                       placeholder="Ingrese su número de documento">
+                                <input type="number" id="documento" min="1" step="1" class="form-input" th:field="*{id}"  
+                                    placeholder="Ingrese su número de documento">
                             </div>
 
                             <div class="form-group">
                                 <label for="telefono" class="form-label">TELÉFONO DE CONTACTO*</label>
-                                <input type="text" id="telefono" class="form-input" th:field="*{telefono}" required 
-                                       placeholder="Ingrese su número telefónico">
+                                <input type="text" id="telefono" class="form-input" th:field="*{telefono}"  
+                                    placeholder="Ingrese su número telefónico">
                             </div>
 
                             <div class="form-group">
                                 <label for="fechaNac" class="form-label">FECHA DE NACIMIENTO*</label>
-                                <input type="date" id="fechaNac" class="form-input" th:field="*{fecha_nac}" th:attr="max=${fechaMaxima}" required>
+                                <input type="date" id="fechaNac" class="form-input" th:field="*{fecha_nac}" th:attr="max=${fechaMaxima}" >
                             </div>
 
                             <div class="form-group">
                                 <label for="direccion" class="form-label">DIRECCIÓN DE ENTREGA*</label>
-                                <input type="text" id="direccion" class="form-input" th:field="*{direccion}" required 
-                                       placeholder="Ingrese su dirección completa">
-                            </div>
+                                <input type="text" id="direccion" class="form-input" th:field="*{direccion}"  
+                                    placeholder="Ingrese su dirección completa">
+                            </div>-->
 
                             <button type="submit" class="submit-btn">
                                 COMPLETAR REGISTRO

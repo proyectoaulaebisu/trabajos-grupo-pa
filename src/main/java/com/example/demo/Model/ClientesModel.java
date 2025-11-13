@@ -15,13 +15,16 @@ public class ClientesModel {
     @Column(name = "nombre", nullable = false)
     private String nombre;
 
-    @Column(name = "telefono", nullable = false)
+    @Column(name = "documento", nullable = true)
+    private String documento;
+
+    @Column(name = "telefono")
     private String telefono;
 
-    @Column(name = "fecha_nac", nullable = false)
+    @Column(name = "fecha_nac")
     private Date fecha_nac;
 
-    @Column(name = "direccion", nullable = false)
+    @Column(name = "direccion")
     private String direccion;
 
     @Column(name = "email", nullable = false)
@@ -37,7 +40,7 @@ public class ClientesModel {
     @Column(name = "rol", nullable = false)
     private String rol;
 
-    @Column(name = "saldo", nullable = false)
+    @Column(name = "saldo")
     private double saldo;
 
     @OneToOne(cascade = CascadeType.ALL)

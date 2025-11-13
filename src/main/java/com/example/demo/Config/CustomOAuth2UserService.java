@@ -1,6 +1,8 @@
 package com.example.demo.Config;
 
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -29,12 +31,18 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
     public OAuth2User loadUser(OAuth2UserRequest userRequest) {
         DefaultOAuth2UserService delegate = new DefaultOAuth2UserService();
         OAuth2User oauth2User = delegate.loadUser(userRequest);
+        String registrationId = userRequest.getClientRegistration().getRegistrationId();
 
-        String email = oauth2User.getAttribute("email");
+        String email;
+        if (registrationId.equals("github")) {
+            email = oauth2User.getAttribute("login") + "@github.com"; // pseudo-email temporal
+        } else{
+            email = oauth2User.getAttribute("email");
+        }
         String nombre = oauth2User.getAttribute("name");
-
+        
+        
         ClientesModel cliente = clientesRepo.findByEmail(email);
-
         if (cliente == null) {
             session.setAttribute("oauthEmail", email);
             session.setAttribute("oauthName", nombre);
@@ -44,9 +52,13 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
         }
 
         String rol = (cliente != null) ? cliente.getRol() : "Cliente";
+        
+        Map<String, Object> attributes = new HashMap<>(oauth2User.getAttributes());
+        attributes.put("email", email); // garantiza que siempre exista
+
         return new DefaultOAuth2User(
             Collections.singleton(new SimpleGrantedAuthority("ROLE_" + rol)),
-            oauth2User.getAttributes(),
+            attributes,
             "email"
         );
     }
