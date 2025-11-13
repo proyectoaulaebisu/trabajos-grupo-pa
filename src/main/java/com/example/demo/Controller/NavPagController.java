@@ -56,9 +56,9 @@ public class NavPagController {
         return "reponer";
     }
 
-    @RequestMapping("/pedidos")
-    public String pedidos() {
-        return "pedidos";
+    @RequestMapping("/misPedidos")
+    public String misPedidos() {
+        return "redirect:/pedidosCliente";
     }
 
 }

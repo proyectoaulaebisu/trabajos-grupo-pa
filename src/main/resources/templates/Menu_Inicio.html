@@ -216,9 +216,7 @@
         </ul>
 
         <div class="nav-icons">
-            <i class="fa-solid fa-magnifying-glass"></i>
             <i class="fa-solid fa-user"></i>
-            <i class="fa-solid fa-bag-shopping" sec:authorize="hasRole('Cliente')"></i>
             <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
                 <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
             </form>
@@ -345,6 +343,8 @@
                 navbar.classList.remove('visible');
             }
         });
+        </script>
+        <script src="/js/header.js"></script>
     </script>
 </body>
 

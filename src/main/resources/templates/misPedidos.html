@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mis Pedidos || Ebisu</title>
+
+    <link rel="stylesheet" href="/css/Main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
+    
+    <style>
+        .orders-container {
+            max-width: 1000px;
+            margin: 60px auto 40px;
+            padding: 0 20px;
+        }
+        .orders-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .orders-header h1 {
+            font-size: 2.2em;
+            color: var(--primary-color);    
+            margin-bottom: 10px;
+        }
+        .orders-header p {
+            color: #666;
+            font-size: 1em;
+        }
+        .orders-table-wrapper {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .orders-table thead {
+            background: var(--primary-color);
+            color: white;
+        }
+        .orders-table th {
+            padding: 14px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+        .orders-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.95em;
+        }
+        .orders-table tbody tr:hover {
+            background: #f9f9f9;
+        }
+        .order-id {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        .status-pendiente { background: #fff3cd; color: #856404; }
+        .status-confirmado { background: #d1ecf1; color: #0c5460; }
+        .status-procesando { background: #cfe2ff; color: #084298; }
+        .status-enviado { background: #d1e7dd; color: #0f5132; }
+        .status-entregado { background: #d1e7dd; color: #0f5132; }
+        .status-cancelado { background: #f8d7da; color: #842029; }
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #999;
+        }
+        .empty-state i {
+            font-size: 3.5em;
+            color: #ddd;
+            margin-bottom: 15px;
+            display: block;
+        }
+        .empty-state a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .empty-state a:hover {
+            text-decoration: underline;
+        }
+        .view-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-size: 1.1em;
+            padding: 5px;
+        }
+        .view-btn:hover {
+            color: var(--secondary-color);
+        }
+        @media (max-width: 768px) {
+            .orders-header h1 {
+                font-size: 1.8em;
+            }
+            .orders-table {
+                font-size: 0.85em;
+            }
+            .orders-table th, .orders-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            <img src="/img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
+        </div>
+    </header>
+
+    <nav class="navbar-scroll visible" id="scrollNavbar">
+        <a href="/Menu_Inicio" class="logo-small">EBISU</a>
+        <ul class="nav-links">
+            <li><a href="/Menu_Inicio">Inicio</a></li>
+            <li><a href="/catalogo">Catálogo</a></li>
+            <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Carrito</a></li>
+            <li sec:authorize="isAnonymous()"><a href="/login">Acceder</a></li>
+        </ul>
+
+        <div class="nav-icons">
+            <i class="fa-solid fa-user"></i>
+            <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
+                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
+            </form>
+        </div>
+    </nav>
+
+    <div class="orders-container">
+        <div class="orders-header">
+            <h1>Mis Pedidos</h1>
+            <p>Historial de tus compras</p>
+        </div>
+
+        <div class="orders-table-wrapper">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th style="width: 15%;">Pedido #</th>
+                        <th style="width: 20%;">Fecha</th>
+                        <th style="width: 20%;">Estado</th>
+                        <th style="width: 15%;">Productos</th>
+                        <th style="width: 15%;">Total</th>
+                        <th style="width: 15%; text-align: center;">Ver</th>
+                    </tr>
+                </thead>
+                
+                <tbody th:if="${#lists.isEmpty(misPedidos)}">
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-inbox"></i>
+                                <p style="margin: 0 0 20px;">No tienes pedidos aún</p>
+                                <a href="/catalogo">Explora nuestro catálogo</a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+                
+                <tbody th:unless="${#lists.isEmpty(misPedidos)}">
+                    <tr th:each="pedido : ${misPedidos}">
+                        <td class="order-id">EB-<span th:text="${pedido.ventaId}"></span></td>
+                        <td>
+                            <span th:text="${#temporals.format(pedido.fechaCreacion, 'dd/MM/yyyy HH:mm')}"></span>
+                        </td>
+                        <td>
+                            <span th:switch="${pedido.estado.name()}" class="status-badge"
+                                  th:classappend="'status-' + ${pedido.estado.name().toLowerCase()}">
+                                <span th:text="${pedido.estado.name().replace('_', ' ')}"></span>
+                            </span>
+                        </td>
+                        <td th:text="${#lists.size(pedido.detalles) + ' producto(s)'}" style="text-align: center;"></td>
+                        <td style="font-weight: 600;">
+                            <span th:text="'$' + ${#numbers.formatDecimal(pedido.total, 0, 'COMMA', 0, 'POINT')}"></span>
+                        </td>
+                        <td style="text-align: center;">
+                            <button class="view-btn" title="Ver detalles" onclick="alert('Funcionalidad en desarrollo')">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <!-- Logo y descripción -->
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <img src="/img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="footer-logo-img" />
+                        <h3>EBISU</h3>
+                    </div>
+                    <p class="footer-description">
+                        Descubre la elegancia femenina con nuestra exclusiva colección de moda. 
+                        Cada prenda cuenta una historia de estilo y sofisticación.
+                    </p>
+                    <div class="footer-social">
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-pinterest"></i></a>
+                    </div>
+                </div>
+
+                <!-- Enlaces rápidos -->
+                <div class="footer-section">
+                    <h4>Navegación</h4>
+                    <ul class="footer-links">
+                        <li><a href="/Menu_Inicio">Inicio</a></li>
+                        <li><a href="/catalogo">Catálogo</a></li>
+                        <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Mi Carrito</a></li>
+                        <li sec:authorize="hasRole('Cliente')"><a href="/misPedidos">Mis Pedidos</a></li>
+                        <li sec:authorize="isAnonymous()"><a href="/login">Iniciar Sesión</a></li>
+                    </ul>
+                </div>
+
+                <!-- Categorías -->
+                <div class="footer-section">
+                    <h4>Categorías</h4>
+                    <ul class="footer-links">
+                        <li><a href="/catalogo">Blusas</a></li>
+                        <li><a href="/catalogo">Faldas</a></li>
+                        <li><a href="/catalogo">Pantalones</a></li>
+                        <li><a href="/catalogo">Vestidos</a></li>
+                        <li><a href="/catalogo">Accesorios</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contacto -->
+                <div class="footer-section">
+                    <h4>Contacto</h4>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Calle de la Moda 123<br>Madrid, España</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <span>+34 900 123 456</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>info@ebisu.com</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Línea divisoria -->
+            <div class="footer-divider"></div>
+
+            <!-- Footer bottom -->
+            <div class="footer-bottom">
+                <div class="footer-bottom-left">
+                    <p>&copy; 2024 EBISU. Todos los derechos reservados.</p>
+                </div>
+                <div class="footer-bottom-right">
+                    <a href="#">Política de Privacidad</a>
+                    <a href="#">Términos y Condiciones</a>
+                    <a href="#">Cookies</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/header.js"></script>
+</body>
+
+</html>

@@ -57,9 +57,7 @@
             <li sec:authorize="isAnonymous()"><a href="/login">Acceder</a></li>
         </ul>
         <div class="nav-icons">
-            <i class="fa-solid fa-magnifying-glass"></i>
             <i class="fa-solid fa-user"></i>
-            <i class="fa-solid fa-bag-shopping" sec:authorize="hasRole('Cliente')"></i>
             <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
                 <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
             </form>
@@ -188,5 +186,6 @@
             }
         });
     </script>
+    <script src="/js/header.js"></script>
 </body>
 </html>

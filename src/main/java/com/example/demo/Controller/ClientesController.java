@@ -15,9 +15,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+
+import com.example.demo.Service.AuthUtils;
 
 @Controller
 public class ClientesController {
@@ -32,6 +35,9 @@ public class ClientesController {
 
     @Autowired
     private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private AuthUtils authUtils;
 
     @PostMapping("/registrarCliente")
     public String registrarCliente(@ModelAttribute("cliente") ClientesModel cliente, Model model) {
@@ -145,7 +151,19 @@ public class ClientesController {
         model.addAttribute("categoriaCalzado", CategoriaEnum.Calzado);
         return "catalogo";
     
-}       
+    }
+
+    @GetMapping("/perfil")
+    public String mostrarPerfil(@AuthenticationPrincipal Object user, Model model) {
+        ClientesModel cliente = authUtils.getCliente(user);
+        
+        if (cliente == null) {
+            return "redirect:/login";
+        }
+        
+        model.addAttribute("cliente", cliente);
+        return "perfil";
+    }
 }
 
 

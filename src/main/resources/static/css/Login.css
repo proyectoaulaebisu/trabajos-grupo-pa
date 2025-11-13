@@ -167,6 +167,31 @@
     z-index: 1;
 }
 
+.divider-section {
+    position: relative;
+    text-align: center;
+    margin: 2rem 0;
+}
+
+.divider-section::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #ddd;
+}
+
+.divider-section span {
+    background: var(--neutral-white);
+    padding: 0 1rem;
+    color: var(--text-medium);
+    font-weight: 500;
+    position: relative;
+    z-index: 1;
+}
+
 /* Sección de email */
 .email-form-section {
     margin-top: 2rem;
