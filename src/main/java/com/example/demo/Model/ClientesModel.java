@@ -154,4 +154,12 @@ public class ClientesModel {
     public void setCarrito(CarritoModel carrito) {
         this.carrito = carrito;
     }
+
+    public String getDocumento() {
+        return documento;
+    }
+
+    public void setDocumento(String documento) {
+        this.documento = documento;
+    }   
 }

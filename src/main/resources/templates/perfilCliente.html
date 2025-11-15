@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <form th:action="@{/editarPerfil}" method="post" th:object="${cliente}">
+
+    <div class="form-group">
+        <label class="form-label">NOMBRE COMPLETO*</label>
+        <p th:text="*{nombre}"></p>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label">CORREO ELECTRÓNICO*</label>
+        <p th:text="*{email}"></p>
+    </div>
+
+    <input type="hidden" th:field="*{email}" name="email">
+
+    <div class="form-group">
+        <label class="form-label">DOCUMENTO DE IDENTIDAD*</label>
+        <input type="number" name="documento" id="documento" min="1" step="1" class="form-input" disabled> <i class="lockIcon fa-solid fa-lock"></i>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label">TELÉFONO DE CONTACTO*</label>
+        <input type="text" name="telefono" id="telefono" class="form-input" disabled> <i class="lockIcon fa-solid fa-lock"></i>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label">FECHA DE NACIMIENTO*</label>
+        <input type="date" name="fecha_nac" id="fechaNac" class="form-input" th:attr="max=${fechaMaxima}" disabled> <i class="lockIcon fa-solid fa-lock"></i>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label">DIRECCIÓN DE ENTREGA*</label>
+        <input type="text" name="direccion" id="direccion" class="form-input" disabled> <i class="lockIcon fa-solid fa-lock"></i>
+    </div>
+
+    <button type="submit" class="submit-btn">COMPLETAR EDICION</button>
+</form>
+
+<div>
+    <label for="editar">HABILITAR EDICIÓN</label>
+    <input type="checkbox" id="editar">
+</div>
+
+
+    <form th:action="@{/recargarSaldo}" method="post" th:object="${cliente}">
+        <div class="form-group">
+            <label class="form-label">RECARGAR SALDO*</label>
+            <input type="number" name="monto" id="monto" min="1" step="1" class="form-input" required>  
+        </div>
+        <input type="hidden" th:field="*{email}" name="email">
+        <button type="submit">RECARGAR</button>
+    </form>
+
+
+<H1>aca una tabla con los pedidos de ese cliente </H1>
+
+</body>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const editarCheckbox = document.getElementById('editar');
+
+        editarCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                document.getElementById('documento').disabled = false;
+                document.getElementById('telefono').disabled = false;
+                document.getElementById('fechaNac').disabled = false;
+                document.getElementById('direccion').disabled = false;
+
+                document.querySelectorAll('.lockIcon').forEach(icon => {
+                icon.style.display = 'none';
+            });
+
+            } else {
+                document.getElementById('documento').disabled = true;
+                document.getElementById('telefono').disabled = true;
+                document.getElementById('fechaNac').disabled = true;
+                document.getElementById('direccion').disabled = true;
+
+                document.querySelectorAll('.lockIcon').forEach(icon => {
+                    icon.style.display = 'inline';
+                });
+            }
+        }); 
+    });
+
+</script>
+</html>

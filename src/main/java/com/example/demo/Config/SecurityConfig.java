@@ -59,7 +59,7 @@ public class SecurityConfig {
                         .collect(Collectors.toSet());
                 
                 if(request.getSession().getAttribute("oauthPendiente") != null){
-                    response.sendRedirect("/CompletarRegistro");
+                    response.sendRedirect("/guardarClienteOAuth");
                     return;
                 } else {
                     if (roles.contains("ROLE_Administrador")) {

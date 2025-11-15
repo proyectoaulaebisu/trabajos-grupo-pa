@@ -39,7 +39,7 @@ public class DataLoader {
             // 🔹 Generar CLIENTES
             for (int i = 1; i <= 10; i++) {
                 ClientesModel cliente = new ClientesModel();
-                cliente.setId(i);
+
                 cliente.setNombre(faker.name().fullName());
                 cliente.setFecha_nac(Date.valueOf(
                         LocalDate.of(1970 + random.nextInt(30),
@@ -103,4 +103,4 @@ public class DataLoader {
         };
     }
 }
- */
+*/

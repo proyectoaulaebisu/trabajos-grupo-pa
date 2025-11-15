@@ -1,5 +1,6 @@
 package com.example.demo.Controller;
 
+import com.example.demo.Config.OAuth2Controller;
 import com.example.demo.DTO.ProductoDto;
 import com.example.demo.Model.CarritoModel;
 import com.example.demo.Model.CategoriaEnum;
@@ -9,18 +10,27 @@ import com.example.demo.Model.TallaEnum;
 import com.example.demo.Repository.ClientesRepository;
 import com.example.demo.Repository.ProductoRepository;
 
+import jakarta.servlet.http.HttpSession;
+
+import java.net.Authenticator;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
 public class ClientesController {
+
+    OAuth2Controller oAuth2Controller = new OAuth2Controller();
+    
     @Autowired
     private com.example.demo.Repository.CarritoRepository carritoRepository;
 
@@ -87,7 +97,7 @@ public class ClientesController {
     }
 
     @GetMapping("/Menu_Inicio")
-    public String menuInicio(Model model) {
+    public String menuInicio(Model model, HttpSession session) {
         // Carga los productos a la vista
         List<ProductoModel> productos = productoRepository.findAll();
         List<ProductoDto> productosCatalogo = new ArrayList<>();
@@ -145,7 +155,83 @@ public class ClientesController {
         model.addAttribute("categoriaCalzado", CategoriaEnum.Calzado);
         return "catalogo";
     
-}       
+    }
+    
+    @GetMapping("/perfil")
+    public String verPerfil(Model model, HttpSession session, Authentication authentication) {
+        OAuth2User oauth2User = (OAuth2User) authentication.getPrincipal();
+        String email = oauth2User.getAttribute("email");
+
+        ClientesModel cliente = clienteRepository.findByEmail(email);
+        
+        if (cliente.getDocumento().equals("Incompleto")) {
+            session.setAttribute("oauthEmail", cliente.getEmail());
+            session.setAttribute("oauthName", cliente.getNombre());
+            
+            return "redirect:/CompletarRegistro";
+        } else{
+            model.addAttribute("cliente", cliente);
+            model.addAttribute("nombre", cliente.getNombre());
+            model.addAttribute("email", cliente.getEmail());
+
+            System.out.println("Todos los atributos de sesión:");
+            Enumeration<String> attributeNames = session.getAttributeNames();
+            while (attributeNames.hasMoreElements()) {
+                String attributeName = attributeNames.nextElement();
+                Object attributeValue = session.getAttribute(attributeName);
+                System.out.println(attributeName + ": " + attributeValue);
+            }
+        return "perfilCliente";
+        }
+    }
+
+
+    @PostMapping("/editarPerfil")
+public String editarPerfil(HttpSession session,
+    @RequestParam("documento") String documento,
+    @RequestParam("telefono") String telefono,
+    @RequestParam("direccion") String direccion,
+    @RequestParam("fecha_nac") String fecha_nac,
+    String email, Model model) {
+
+    ClientesModel clienteExistente = clienteRepository.findByEmail(email);
+
+    if (clienteExistente != null) {
+        clienteExistente.setTelefono(telefono);
+        clienteExistente.setFecha_nac(java.sql.Date.valueOf(fecha_nac));
+        clienteExistente.setDireccion(direccion);
+        clienteExistente.setDocumento(documento);
+
+        clienteRepository.save(clienteExistente);
+
+        return "redirect:/Menu_Inicio";
+    } else {
+        model.addAttribute("error", "No se encontró el cliente.");
+        return "perfilCliente";
+    }
 }
+
+@PostMapping("/recargarSaldo")
+    public String recargarSaldo(HttpSession session,
+        @RequestParam("monto") double monto,
+        String email, Model model) {
+
+        ClientesModel cliente = clienteRepository.findByEmail(email);
+
+        if (cliente != null) {
+            double nuevoSaldo = cliente.getSaldo() + monto;
+            cliente.setSaldo(nuevoSaldo);
+
+            clienteRepository.save(cliente);
+
+            return "redirect:/Menu_Inicio";
+        } else {
+            model.addAttribute("error", "No se encontró el cliente.");
+            return "perfilCliente";
+        }
+
+    }
+}
+
 
 
