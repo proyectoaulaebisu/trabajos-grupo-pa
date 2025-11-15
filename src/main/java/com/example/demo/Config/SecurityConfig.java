@@ -57,11 +57,6 @@ public class SecurityConfig {
                 Set<String> roles = authentication.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
                         .collect(Collectors.toSet());
-                
-                if(request.getSession().getAttribute("oauthPendiente") != null){
-                    response.sendRedirect("/guardarClienteOAuth");
-                    return;
-                } else {
                     if (roles.contains("ROLE_Administrador")) {
                         response.sendRedirect("/vistaAdmin");
                     } else if (roles.contains("ROLE_Cliente")) {
@@ -72,7 +67,6 @@ public class SecurityConfig {
                         response.sendRedirect("/registroCl");
                     }
                 }
-            }
         };
     }
 

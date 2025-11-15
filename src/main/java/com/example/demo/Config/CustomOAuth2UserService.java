@@ -15,19 +15,16 @@ import org.springframework.stereotype.Service;
 
 import com.example.demo.Model.CarritoModel;
 import com.example.demo.Model.ClientesModel;
-import com.example.demo.Repository.CarritoRepository;
 import com.example.demo.Repository.ClientesRepository;
 
 
 @Service
 public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, OAuth2User> {
 
-    @Autowired 
-    private CarritoRepository CarritoRepository;
-
     @Autowired
     private ClientesRepository clientesRepo;
 
+    
 
     @Override
     public OAuth2User loadUser(OAuth2UserRequest userRequest) {
@@ -56,16 +53,9 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
 
             CarritoModel carrito = new CarritoModel();
             carrito.setCostoCarrito(0.0f);
-            CarritoRepository.save(carrito);
 
-            cliente.setCarrito(carrito);
+            cliente.setCarrito(carrito); // relación establecida
 
-            for (Long id = 1L;; id++) {
-                if (!clientesRepo.existsById(id)) {
-                    cliente.setId(id);
-                    break;
-                }
-            }
             clientesRepo.save(cliente);
         }
 

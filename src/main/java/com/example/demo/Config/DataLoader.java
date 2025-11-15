@@ -49,6 +49,7 @@ public class DataLoader {
                 cliente.setEmail(faker.internet().emailAddress());
                 cliente.setDireccion(faker.address().fullAddress());
                 cliente.setRol("Cliente");
+                cliente.setDocumento(String.valueOf(i));
 
                 String clave = "Cliente" + i;
                 cliente.setContrasena(clave);
