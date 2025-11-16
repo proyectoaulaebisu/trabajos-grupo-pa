@@ -78,7 +78,7 @@
                 <form th:action="@{/registrarCliente}" th:object="${cliente}" method="post" class="login-form">
                     <div class="form_group">
                         
-                        <input class="form-input" type="number" min = "1" step = "1" th:field="*{id}" required>
+                        <input class="form-input" type="number" min = "1" step = "1" th:field="*{documento}" required>
                         <label class="form-label">Documento</label>
                     </div>
                     <div class="form_group">

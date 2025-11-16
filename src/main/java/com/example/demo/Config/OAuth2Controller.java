@@ -5,10 +5,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
-import com.example.demo.Model.CarritoModel;
 import com.example.demo.Model.ClientesModel;
-import com.example.demo.Repository.CarritoRepository;
 import com.example.demo.Repository.ClientesRepository;
 
 import jakarta.servlet.http.HttpSession;
@@ -19,45 +18,36 @@ public class OAuth2Controller {
     @Autowired
     private ClientesRepository clientesRepo;
 
-    @Autowired
-    private CarritoRepository carritoRepository;
-
     @GetMapping("/CompletarRegistro")
-    public String formulario(Model model, HttpSession session) {
-        if (session.getAttribute("oauthPendiente") == null) {
-            return "redirect:/Menu_Inicio";
-        }
-        
-        ClientesModel cliente = new ClientesModel();
+    public String formulario(Model model, HttpSession session, ClientesModel cliente) {       
+        cliente = new ClientesModel();
         cliente.setEmail((String) session.getAttribute("oauthEmail"));
         cliente.setNombre((String) session.getAttribute("oauthName"));
 
         model.addAttribute("cliente", cliente);
+        model.addAttribute("nombre", cliente.getNombre());
+        model.addAttribute("email", cliente.getEmail());
         return "registroCloAuth";
     }
 
     @PostMapping("/guardarClienteOAuth")
-    public String guardarCliente(ClientesModel cliente, HttpSession session) {
+    public String guardarCliente(ClientesModel cliente, HttpSession session,
+    @RequestParam("documento") String documento,
+    @RequestParam("telefono") String telefono,
+    @RequestParam("direccion") String direccion,
+    @RequestParam("fecha_nac") String fecha_nac) {    
+        
         String email = (String) session.getAttribute("oauthEmail");
-        String nombre = (String) session.getAttribute("oauthName");
 
-        cliente.setEmail(email);
-        cliente.setNombre(nombre);
-        cliente.setRol("Cliente");
-        cliente.setContrasena_enc("oauth");
-        cliente.setSaldo(0);
-
-
-        CarritoModel carrito = new CarritoModel();
-        carrito.setCostoCarrito(0.0f);
-        carritoRepository.save(carrito);
-
-        cliente.setCarrito(carrito);
+        cliente = clientesRepo.findByEmail(email);
+        cliente.setDocumento(documento);
+        cliente.setTelefono(telefono);
+        cliente.setDireccion(direccion);
+        cliente.setFecha_nac(java.sql.Date.valueOf(fecha_nac));
 
         clientesRepo.save(cliente);
         session.removeAttribute("oauthEmail");
         session.removeAttribute("oauthName");
-        session.removeAttribute("oauthPendiente");
 
         return "redirect:/Menu_Inicio";
     }

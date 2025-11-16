@@ -57,11 +57,6 @@ public class SecurityConfig {
                 Set<String> roles = authentication.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
                         .collect(Collectors.toSet());
-                
-                if(request.getSession().getAttribute("oauthPendiente") != null){
-                    response.sendRedirect("/CompletarRegistro");
-                    return;
-                } else {
                     if (roles.contains("ROLE_Administrador")) {
                         response.sendRedirect("/vistaAdmin");
                     } else if (roles.contains("ROLE_Cliente")) {
@@ -72,7 +67,6 @@ public class SecurityConfig {
                         response.sendRedirect("/registroCl");
                     }
                 }
-            }
         };
     }
 
@@ -118,7 +112,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/Menu_Inicio", "/index", "/registroCl", "/registrarCliente", "/login",
-                                 "/css/**", "/img/**", "/js/**").permitAll()
+                                "/css/**", "/img/**", "/js/**").permitAll()
                 .requestMatchers("/vistaAdmin", "/formularioUsuarios", "/formularioRopa", "/formularioEdit", "/reponer")
                     .hasAnyRole("Asesor", "Administrador")
                 .requestMatchers("/carrito", "/factura", "/facturaCompleta").hasRole("Cliente")

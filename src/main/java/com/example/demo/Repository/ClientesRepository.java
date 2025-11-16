@@ -13,6 +13,8 @@ import com.example.demo.Model.ClientesModel;
 public interface ClientesRepository extends JpaRepository<ClientesModel, Long> {
     ClientesModel findByEmail(String email);
 
+    ClientesModel findByDocumento(String documento);
+
     Page<ClientesModel> findByEmailContaining(String email, Pageable pageable);
 
     @Query("SELECT c FROM ClientesModel c WHERE c.id = :id OR c.email LIKE %:email%")
