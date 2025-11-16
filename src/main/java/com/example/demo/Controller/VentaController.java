@@ -2,8 +2,11 @@ package com.example.demo.Controller;
 
 import com.example.demo.Model.*;
 import com.example.demo.Repository.CarritoRepository;
+import com.example.demo.Repository.ClientesRepository;
 import com.example.demo.Service.VentaService;
 import com.example.demo.Service.AuthUtils;
+
+import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,32 +31,66 @@ public class VentaController {
     private CarritoRepository carritoRepository;
     
     @Autowired
+    private ClientesRepository clientesRepository;
+    
+    @Autowired
     private AuthUtils authUtils;
 
     // ------------------- MOSTRAR FACTURA (PRE-VENTA) -------------------
     @GetMapping("/factura")
-    @PreAuthorize("hasRole('Cliente')")
-    public String verCarrito(@AuthenticationPrincipal Object user, Model model) {
+    public String verFactura(
+            @AuthenticationPrincipal Object user,
+            HttpSession session,
+            Model model) {
+
+        // 1. Obtener cliente por cualquier método de login
         ClientesModel cliente = authUtils.getCliente(user);
+
+        // 2. Si no hay login → redirigir al login
         if (cliente == null) {
+            // Verificar si hay carrito temporal
+            CarritoModel carritoTemp = (CarritoModel) session.getAttribute("carritoTemporal");
+            if (carritoTemp == null || carritoTemp.getCarritoProductos() == null || 
+                carritoTemp.getCarritoProductos().isEmpty()) {
+                model.addAttribute("error", "Tu carrito está vacío. Agrega productos antes de continuar.");
+                return "redirect:/catalogo";
+            }
             return "redirect:/login";
         }
 
+        // 3. Si es cliente logueado, migrar carrito temporal si existe
+        authUtils.migrarCarritoTemporalACliente(cliente, session);
+        
+        // RECARGAR cliente para obtener el carrito actualizado
+        cliente = clientesRepository.findById(cliente.getId()).orElse(cliente);
+
+        // 4. Obtener carrito
         CarritoModel carrito = cliente.getCarrito();
+        
+        // RECARGAR el carrito desde la BD para obtener los productos actualizados
+        if (carrito != null) {
+            carrito = carritoRepository.findById(carrito.getId()).orElse(carrito);
+        }
+        
         if (carrito == null || carrito.getCarritoProductos().isEmpty()) {
             model.addAttribute("error", "Tu carrito está vacío.");
             model.addAttribute("carrito", new CarritoModel());
             return "factura";
         }
 
-        double total = carrito.getCarritoProductos().stream()
-                             .mapToDouble(item -> item.getProducto().getPrecio() * item.getCantidad()) // Corregido de getCantancia a getCantidad
-                             .sum();
+        // 5. Calcular total
+        double total = carrito.getCarritoProductos()
+                .stream()
+                .mapToDouble(item -> item.getProducto().getPrecio() * item.getCantidad())
+                .sum();
+
         carrito.setCostoCarrito((float) total);
         carritoRepository.save(carrito);
 
+        // 6. Enviar datos a la vista
         model.addAttribute("carrito", carrito);
         model.addAttribute("clienteSaldo", cliente.getSaldo());
+
         return "factura";
     }
 
@@ -62,9 +99,6 @@ public class VentaController {
     @PreAuthorize("hasRole('Cliente')")
     public String procesarVenta(@AuthenticationPrincipal Object user, RedirectAttributes redirectAttributes) {
         ClientesModel cliente = authUtils.getCliente(user);
-        if (cliente == null) {
-            return "redirect:/login";
-        }
 
         try {
             VentaModel venta = ventaService.procesarNuevaVenta(cliente);
@@ -85,16 +119,8 @@ public class VentaController {
     @PreAuthorize("hasRole('Cliente')")
     public String simularPago(@AuthenticationPrincipal Object user, Model model) {
         ClientesModel cliente = authUtils.getCliente(user);
-        if (cliente == null) {
-            return "redirect:/login";
-        }
 
         CarritoModel carrito = cliente.getCarrito();
-        if (carrito == null || carrito.getCarritoProductos().isEmpty()) {
-            model.addAttribute("error", "Tu carrito está vacío.");
-            model.addAttribute("carrito", new CarritoModel());
-            return "factura";
-        }
 
         model.addAttribute("carrito", carrito);
         model.addAttribute("clienteSaldo", cliente.getSaldo());

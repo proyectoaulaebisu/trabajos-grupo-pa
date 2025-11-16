@@ -25,6 +25,9 @@ public class VentaModel {
     @Column(name = "fecha_entrega_real")
     private LocalDateTime fechaEntregaReal;
 
+    @Column(name = "numero_guia", unique = true)
+    private String numeroGuia;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "estado", nullable = false)
     private EstadoVentaEnum estado;
@@ -131,5 +134,13 @@ public class VentaModel {
 
     public void setDetalles(List<DetalleVentaModel> detalles) {
         this.detalles = detalles;
+    }
+
+    public String getNumeroGuia() {
+        return numeroGuia;
+    }
+
+    public void setNumeroGuia(String numeroGuia) {
+        this.numeroGuia = numeroGuia;
     }
 }

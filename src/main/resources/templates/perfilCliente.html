@@ -1,99 +1,311 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Mi Perfil || Ebisu</title>
+    <link rel="stylesheet" href="/css/Main.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .perfil-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+            font-family: 'Sour Gummy', sans-serif;
+        }
+
+        .perfil-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .perfil-info h1 {
+            color: #333;
+            margin: 0;
+            font-size: 2em;
+        }
+
+        .saldo-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 250px;
+        }
+
+        .saldo-info h3 {
+            margin: 0;
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .saldo-info p {
+            margin: 10px 0 0 0;
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .pedidos-section h2 {
+            color: #333;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .pedidos-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .pedidos-table thead {
+            background: #667eea;
+            color: white;
+        }
+
+        .pedidos-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+
+        .pedidos-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .pedidos-table tbody tr:hover {
+            background: #f9f9f9;
+        }
+
+        .numero-guia {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .estado-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .estado-pendiente {
+            background: #ffd89b;
+            color: #856404;
+        }
+
+        .estado-confirmado {
+            background: #b3d9ff;
+            color: #004085;
+        }
+
+        .estado-enviado {
+            background: #c3e6cb;
+            color: #155724;
+        }
+
+        .estado-entregado {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .estado-cancelado {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .fecha {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .total-pedido {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .sin-pedidos {
+            text-align: center;
+            padding: 40px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            color: #999;
+        }
+
+        .sin-pedidos i {
+            font-size: 3em;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .nav-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .nav-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .perfil-header {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .saldo-info {
+                width: 100%;
+            }
+
+            .pedidos-table {
+                font-size: 0.9em;
+            }
+
+            .pedidos-table th,
+            .pedidos-table td {
+                padding: 10px;
+            }
+        }
+    </style>
 </head>
-<body>
-    <form th:action="@{/editarPerfil}" method="post" th:object="${cliente}">
 
-    <div class="form-group">
-        <label class="form-label">NOMBRE COMPLETO*</label>
-        <p th:text="*{nombre}"></p>
-    </div>
-
-    <div class="form-group">
-        <label class="form-label">CORREO ELECTRÓNICO*</label>
-        <p th:text="*{email}"></p>
-    </div>
-
-    <input type="hidden" th:field="*{email}" name="email">
-
-
-    <h2>EDITAR DATOS</h2>
-    <div class="form-group">
-        <label class="form-label">DOCUMENTO DE IDENTIDAD*</label>
-        <input type="number" name="documento" id="documento" min="1" step="1" class="form-input" disabled> <i class="lockIcon fa-solid fa-lock"></i>
-    </div>
-
-    <div class="form-group">
-        <label class="form-label">TELÉFONO DE CONTACTO*</label>
-        <input type="text" name="telefono" id="telefono" class="form-input" disabled> <i class="lockIcon fa-solid fa-lock"></i>
-    </div>
-
-    <div class="form-group">
-        <label class="form-label">FECHA DE NACIMIENTO*</label>
-        <input type="date" name="fecha_nac" id="fechaNac" class="form-input" th:attr="max=${fechaMaxima}" disabled> <i class="lockIcon fa-solid fa-lock"></i>
-    </div>
-
-    <div class="form-group">
-        <label class="form-label">DIRECCIÓN DE ENTREGA*</label>
-        <input type="text" name="direccion" id="direccion" class="form-input" disabled> <i class="lockIcon fa-solid fa-lock"></i>
-    </div>
-
-    <button type="submit" class="submit-btn">COMPLETAR EDICION</button>
-</form>
-
-<div>
-    <label for="editar">HABILITAR EDICIÓN</label>
-    <input type="checkbox" id="editar">
-</div>
-
-
-    <form th:action="@{/recargarSaldo}" method="post" th:object="${cliente}">
-        <div class="form-group">
-            <label class="form-label">RECARGAR SALDO*</label>
-            <input type="number" name="monto" id="monto" min="1" step="1" class="form-input" required>  
+<body class="navbar-active">
+    <header class="catalog-header">
+        <div class="logo">
+            <img src="/img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
+            <span class="logo-text">EBISU</span>
         </div>
-        <input type="hidden" th:field="*{email}" name="email">
-        <button type="submit">RECARGAR</button>
-    </form>
+        <nav class="header_nav">
+            <ul class="nav-ul">
+                <li class="nav-item">
+                    <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/catalogo"><i class="fa-solid fa-store"></i> Catálogo</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('Cliente')">
+                    <a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a>
+                </li>
+                <li class="nav-item active" sec:authorize="hasRole('Cliente')">
+                    <a href="/perfil"><i class="fa-solid fa-user"></i> Mi Perfil</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('Administrador','Asesor')">
+                    <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
+                </li>
+                <li sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post" style="display:inline;">
+                        <button type="submit"
+                            style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;">
+                            <i class="fa-solid fa-right-to-bracket"></i> Logout
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </header>
 
-    <div ></div>
+    <div class="perfil-container">
+        <a href="/Menu_Inicio" class="nav-link"><i class="fa-solid fa-arrow-left"></i> Volver al inicio</a>
 
-<H1>aca una tabla con los pedidos de ese cliente </H1>
+        <!-- Header con información básica -->
+        <div class="perfil-header">
+            <div class="perfil-info">
+                <h1 th:text="'Hola, ' + ${nombre}">Hola, Usuario</h1>
+                <p th:text="${email}">email@ejemplo.com</p>
+            </div>
+            <div class="saldo-info">
+                <h3>Saldo Disponible</h3>
+                <p th:text="'$' + ${#numbers.formatDecimal(saldo, 0, 'COMMA', 0, 'POINT')}">$0</p>
+            </div>
+        </div>
 
+        <!-- Sección de Pedidos -->
+        <div class="pedidos-section">
+            <h2><i class="fa-solid fa-box"></i> Mis Pedidos</h2>
+
+            <!-- Tabla de Pedidos -->
+            <div th:if="${pedidos != null and pedidos.size() > 0}">
+                <table class="pedidos-table">
+                    <thead>
+                        <tr>
+                            <th>Número de Guía</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="pedido : ${pedidos}">
+                            <td>
+                                <span class="numero-guia" th:text="${pedido.numeroGuia}">EBISU-20251115000000-000001</span>
+                            </td>
+                            <td>
+                                <span class="fecha" th:text="${#temporals.format(pedido.fechaCreacion, 'dd/MM/yyyy HH:mm')}">01/01/2025 10:30</span>
+                            </td>
+                            <td>
+                                <span class="estado-badge" 
+                                    th:classappend="${'estado-' + pedido.estado.name().toLowerCase()}"
+                                    th:text="${pedido.estado.name()}">
+                                    PENDIENTE
+                                </span>
+                            </td>
+                            <td>
+                                <span class="total-pedido" th:text="'$' + ${#numbers.formatDecimal(pedido.total, 0, 'COMMA', 0, 'POINT')}">$0</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mensaje si no hay pedidos -->
+            <div th:if="${pedidos == null or pedidos.size() == 0}" class="sin-pedidos">
+                <i class="fa-solid fa-inbox"></i>
+                <h3>No tienes pedidos aún</h3>
+                <p>¡Explora nuestro catálogo y realiza tu primera compra!</p>
+                <a href="/catalogo" class="nav-link"><i class="fa-solid fa-arrow-right"></i> Ir al catálogo</a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer" style="margin-top: 60px;">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>EBISU</h3>
+                <p>Tu tienda de confianza</p>
+            </div>
+            <div class="footer-section">
+                <h4>Enlaces Útiles</h4>
+                <ul>
+                    <li><a href="/catalogo">Catálogo</a></li>
+                    <li><a href="/Menu_Inicio">Inicio</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contacto</h4>
+                <p>Email: contacto@ebisu.com</p>
+                <p>Teléfono: +57 123 456 7890</p>
+            </div>
+        </div>
+    </footer>
 </body>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const editarCheckbox = document.getElementById('editar');
-
-        editarCheckbox.addEventListener('change', function() {
-            if (this.checked) {
-                document.getElementById('documento').disabled = false;
-                document.getElementById('telefono').disabled = false;
-                document.getElementById('fechaNac').disabled = false;
-                document.getElementById('direccion').disabled = false;
-
-                document.querySelectorAll('.lockIcon').forEach(icon => {
-                icon.style.display = 'none';
-            });
-
-            } else {
-                document.getElementById('documento').disabled = true;
-                document.getElementById('telefono').disabled = true;
-                document.getElementById('fechaNac').disabled = true;
-                document.getElementById('direccion').disabled = true;
-
-                document.querySelectorAll('.lockIcon').forEach(icon => {
-                    icon.style.display = 'inline';
-                });
-            }
-        }); 
-    });
-
-</script>
+</html>
 </html>

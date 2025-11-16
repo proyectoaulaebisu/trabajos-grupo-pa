@@ -116,8 +116,12 @@
                 
                 <div class="filters-container">
                     <div class="filter-group">
+                        <label for="guia-filter"><i class="fa-solid fa-magnifying-glass"></i> Buscar por Número de Guía:</label>
+                        <input type="text" id="guia-filter" class="filter-input" placeholder="Ej: EBISU-20251115145230-000001" onkeyup="aplicarFiltros()">
+                    </div>
+                    <div class="filter-group">
                         <label for="status-filter"><i class="fa-solid fa-list"></i> Estado:</label>
-                        <select id="status-filter" class="filter-select">
+                        <select id="status-filter" class="filter-select" onchange="aplicarFiltros()">
                             <option value="">Todos los estados</option>
                             <option th:each="est : ${estadosDisponibles}"
                                     th:value="${est.name().toLowerCase()}"
@@ -147,6 +151,7 @@
                             <thead>
                                 <tr>
                                     <th class="th-id"><i class="fa-solid fa-hashtag"></i><span>ID Pedido</span></th>
+                                    <th class="th-guia"><i class="fa-solid fa-barcode"></i><span>Número de Guía</span></th>
                                     <th class="th-customer"><i class="fa-solid fa-user-circle"></i><span>Cliente</span></th>
                                     <th class="th-date"><i class="fa-solid fa-calendar-alt"></i><span>Fecha & Hora</span></th>
                                     <th class="th-status"><i class="fa-solid fa-flag"></i><span>Estado</span></th>
@@ -158,15 +163,20 @@
                             <!-- MENSAJE SI NO HAY VENTAS -->
                             <tbody th:if="${#lists.isEmpty(ventas)}">
                                 <tr>
-                                    <td colspan="7" style="text-align: center; padding: 20px; font-style: italic;">No se encontraron pedidos.</td>
+                                    <td colspan="8" style="text-align: center; padding: 20px; font-style: italic;">No se encontraron pedidos.</td>
                                 </tr>
                             </tbody>
                             <!-- BUCLE PARA MOSTRAR CADA VENTA -->
                             <tbody th:unless="${#lists.isEmpty(ventas)}">
-                                <tr class="order-row" th:each="venta : ${ventas}" th:attr="data-status=${venta.estado.name().toLowerCase()}">
+                                <tr class="order-row" th:each="venta : ${ventas}" th:attr="data-status=${venta.estado.name().toLowerCase()}, data-guia=${venta.numeroGuia}">
                                     <td class="td-id">
                                         <div class="order-id-cell">
                                             <div class="id-badge"><i class="fa-solid fa-receipt"></i><span th:text="'EB-' + ${venta.ventaId}"></span></div>
+                                        </div>
+                                    </td>
+                                    <td class="td-guia">
+                                        <div class="guia-cell">
+                                            <div class="guia-text" th:text="${venta.numeroGuia}"></div>
                                         </div>
                                     </td>
                                     <td class="td-customer">
@@ -286,9 +296,16 @@
         // El resto de tus funciones JS
         function aplicarFiltros() {
             const statusFilter = document.getElementById('status-filter').value;
+            const guiaFilter = document.getElementById('guia-filter').value.toUpperCase().trim();
+            
             document.querySelectorAll('.order-row').forEach(row => {
                 const rowStatus = row.getAttribute('data-status');
-                if (statusFilter === '' || rowStatus === statusFilter) {
+                const rowGuia = row.getAttribute('data-guia');
+                
+                const statusMatch = statusFilter === '' || rowStatus === statusFilter;
+                const guiaMatch = guiaFilter === '' || (rowGuia && rowGuia.toUpperCase().includes(guiaFilter));
+                
+                if (statusMatch && guiaMatch) {
                     row.style.display = '';
                 } else {
                     row.style.display = 'none';

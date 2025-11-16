@@ -2719,6 +2719,27 @@ footer {
     color: var(--primary-coral);
 }
 
+/* Número de Guía */
+.td-guia .guia-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.guia-text {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    color: var(--primary-coral);
+    background: var(--light-pink);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--border-radius-small);
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    text-align: center;
+    min-width: 200px;
+    border-left: 3px solid var(--primary-coral);
+}
+
 /* Cliente */
 .customer-info-cell {
     display: flex;
@@ -3037,6 +3058,89 @@ footer {
     color: var(--primary-coral);
 }
 
+/* ========== FILTROS DE PEDIDOS ========== */
+.orders-filters {
+    margin-bottom: var(--spacing-lg);
+    padding: var(--spacing-lg);
+    background: var(--neutral-white);
+    border-radius: var(--border-radius);
+    box-shadow: 0 2px 8px var(--shadow-light);
+}
+
+.filters-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--spacing-lg);
+    align-items: flex-end;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.filter-group label {
+    font-weight: 600;
+    color: var(--text-dark);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    font-size: 0.95rem;
+}
+
+.filter-group label i {
+    color: var(--primary-coral);
+    font-size: 1.1rem;
+}
+
+.filter-input {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 2px solid #e0e0e0;
+    border-radius: var(--border-radius-small);
+    font-family: 'Sour Gummy', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    transition: all 0.3s ease;
+    background: var(--neutral-white);
+}
+
+.filter-input:focus {
+    outline: none;
+    border-color: var(--primary-coral);
+    box-shadow: 0 0 0 3px rgba(255, 107, 138, 0.1);
+    background: var(--light-pink);
+}
+
+.filter-input::placeholder {
+    color: var(--text-light);
+}
+
+.filter-select {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 2px solid #e0e0e0;
+    border-radius: var(--border-radius-small);
+    font-family: 'Sour Gummy', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    background: var(--neutral-white);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FF6B8A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right var(--spacing-md) center;
+    background-size: 20px;
+    padding-right: 45px;
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: var(--primary-coral);
+    box-shadow: 0 0 0 3px rgba(255, 107, 138, 0.1);
+    background-color: var(--light-pink);
+}
+
 /* ========== RESPONSIVE ========== */
 @media (max-width: 1200px) {
     .elegant-orders-table {
@@ -3078,5 +3182,22 @@ footer {
         width: 32px;
         height: 32px;
         font-size: 0.8rem;
+    }
+    
+    .filters-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .filter-input,
+    .filter-select {
+        width: 100%;
+    }
+    
+    .guia-text {
+        min-width: auto;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 }

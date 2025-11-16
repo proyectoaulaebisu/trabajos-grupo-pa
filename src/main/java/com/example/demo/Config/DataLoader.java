@@ -1,4 +1,4 @@
-/*package com.example.demo.Config;
+package com.example.demo.Config;
 
 import com.github.javafaker.Faker;
 
@@ -134,6 +134,7 @@ public class DataLoader {
                         LocalDate.of(1970 + random.nextInt(30),
                                 1 + random.nextInt(12),
                                 1 + random.nextInt(28))));
+                cliente.setDocumento(faker.number().digits(10));
                 cliente.setTelefono(faker.phoneNumber().phoneNumber());
                 cliente.setEmail(faker.internet().emailAddress());
                 cliente.setDireccion(faker.address().fullAddress());
@@ -200,4 +201,3 @@ public class DataLoader {
                     return generado;
             }
 }
-*/
