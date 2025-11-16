@@ -103,6 +103,10 @@ public class VentaService {
         clientesRepository.save(cliente);
 
         ventaRepository.save(venta);
+        
+        // GENERAR NÚMERO DE GUÍA después de guardar la venta (para usar el ID generado)
+        venta.setNumeroGuia(generarNumeroGuia(venta.getVentaId()));
+        ventaRepository.save(venta);
 
         carritoProductoRepository.deleteAll(carrito.getCarritoProductos());
         carrito.getCarritoProductos().clear();
@@ -184,6 +188,22 @@ public class VentaService {
 
     public List<VentaModel> getTodasLasVentasOrdenadasDesc() {
         return ventaRepository.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "fechaCreacion"));
+    }
+
+    // ------------------- GENERADOR DE NÚMERO DE GUÍA -------------------
+    private String generarNumeroGuia(Long ventaId) {
+        // Formato: EBISU-YYYYMMDDHHMMSS-{ventaId}
+        // Ejemplo: EBISU-20251115145230-12345
+        LocalDateTime ahora = LocalDateTime.now();
+        String timestamp = String.format("%04d%02d%02d%02d%02d%02d",
+            ahora.getYear(),
+            ahora.getMonthValue(),
+            ahora.getDayOfMonth(),
+            ahora.getHour(),
+            ahora.getMinute(),
+            ahora.getSecond());
+        
+        return String.format("EBISU-%s-%06d", timestamp, ventaId);
     }
 
     public List<VentaModel> getVentasByCliente(ClientesModel cliente) {

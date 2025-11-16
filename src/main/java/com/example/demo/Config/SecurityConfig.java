@@ -1,13 +1,12 @@
 package com.example.demo.Config;
 
-import java.io.IOException;
-import java.util.stream.Collectors;
 import java.util.HashSet;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
@@ -25,10 +24,6 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 
 import com.example.demo.Model.ClientesModel;
 import com.example.demo.Repository.ClientesRepository;
-
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 @Configuration
 public class SecurityConfig {
@@ -49,29 +44,35 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationSuccessHandler successHandler() {
-        return new AuthenticationSuccessHandler() {
-            @Override
-            public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
-                    org.springframework.security.core.Authentication authentication)
-                    throws IOException, ServletException {
-                Set<String> roles = authentication.getAuthorities().stream()
-                        .map(GrantedAuthority::getAuthority)
-                        .collect(Collectors.toSet());
-                
-                if(request.getSession().getAttribute("oauthPendiente") != null){
-                    response.sendRedirect("/guardarClienteOAuth");
+        return (request, response, authentication) -> {
+
+            // Ver si Spring guardó la URL original
+            var savedRequest = (org.springframework.security.web.savedrequest.SavedRequest)
+                    request.getSession().getAttribute("SPRING_SECURITY_SAVED_REQUEST");
+
+            if (savedRequest != null) {
+                // Regresar a la URL que intentó abrir antes del login
+                String redirectUrl = savedRequest.getRedirectUrl();
+                // Si viene del carrito temporal, permitir acceso
+                if (redirectUrl.contains("/carrito") || redirectUrl.contains("/factura")) {
+                    response.sendRedirect(redirectUrl);
                     return;
-                } else {
-                    if (roles.contains("ROLE_Administrador")) {
-                        response.sendRedirect("/vistaAdmin");
-                    } else if (roles.contains("ROLE_Cliente")) {
-                        response.sendRedirect("/Menu_Inicio");
-                    } else if (roles.contains("ROLE_Asesor")) {
-                        response.sendRedirect("/vistaAdmin");
-                    } else {
-                        response.sendRedirect("/registroCl");
-                    }
                 }
+            }
+
+            // Si no había URL guardada → usar roles como antes
+            var roles = authentication.getAuthorities().stream()
+                    .map(r -> r.getAuthority())
+                    .collect(java.util.stream.Collectors.toSet());
+
+            if (roles.contains("ROLE_Administrador")) {
+                response.sendRedirect("/vistaAdmin");
+            } else if (roles.contains("ROLE_Asesor")) {
+                response.sendRedirect("/vistaAdmin");
+            } else if (roles.contains("ROLE_Cliente")) {
+                response.sendRedirect("/Menu_Inicio");
+            } else {
+                response.sendRedirect("/registroCl");
             }
         };
     }
@@ -114,16 +115,25 @@ public class SecurityConfig {
     }
 
     @Bean
+    public AuthenticationManager authenticationManager(
+            org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, SessionRegistry sessionRegistry) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/Menu_Inicio", "/index", "/registroCl", "/registrarCliente", "/login",
-                                "/css/**", "/img/**", "/js/**").permitAll()
+                .requestMatchers("/", "/Menu_Inicio", "/index", "/registroCl", "/registrarCliente", "/login", "/catalogo", "/carrito",
+                                "/agregarAlCarrito", "/actualizar/**", "/eliminarC", "/css/**", "/img/**", "/uploads/**", "/js/**").permitAll()
                 .requestMatchers("/vistaAdmin", "/formularioUsuarios", "/formularioRopa", "/formularioEdit", "/reponer")
                     .hasAnyRole("Asesor", "Administrador")
-                .requestMatchers("/carrito", "/factura", "/facturaCompleta").hasRole("Cliente")
+                .requestMatchers( "/factura", "/facturaCompleta").hasRole("Cliente")
                 .anyRequest().authenticated()
             )
+
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/agregarAlCarrito", "/actualizar/**", "/eliminarC"))
+
             .formLogin(form -> form
                 .loginPage("/login")
                 .loginProcessingUrl("/login")

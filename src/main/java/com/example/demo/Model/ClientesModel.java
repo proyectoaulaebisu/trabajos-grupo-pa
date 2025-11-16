@@ -9,7 +9,6 @@ import jakarta.persistence.*;
 public class ClientesModel {
 
     @Id
-    @Column(name = "id", nullable = false)
     private long id;
 
     @Column(name = "nombre", nullable = false)

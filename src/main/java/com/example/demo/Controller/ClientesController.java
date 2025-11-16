@@ -9,6 +9,8 @@ import com.example.demo.Model.ProductoModel;
 import com.example.demo.Model.TallaEnum;
 import com.example.demo.Repository.ClientesRepository;
 import com.example.demo.Repository.ProductoRepository;
+import com.example.demo.Service.VentaService;
+import com.example.demo.Service.AuthUtils;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -20,7 +22,11 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -43,8 +49,19 @@ public class ClientesController {
     @Autowired
     private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private AuthenticationManager authenticationManager;
+    
+    @Autowired
+    private VentaService ventaService;
+    
+    @Autowired
+    private AuthUtils authUtils;
+
     @PostMapping("/registrarCliente")
-    public String registrarCliente(@ModelAttribute("cliente") ClientesModel cliente, Model model) {
+    public String registrarCliente(@ModelAttribute("cliente") ClientesModel cliente, 
+                                  Model model,
+                                  HttpSession session) {
 
         try{
 
@@ -62,22 +79,41 @@ public class ClientesController {
         saldo = Math.round(saldo * 100.0) / 100.0;
         cliente.setSaldo(saldo);
 
+        // GUARDAR LA CONTRASEÑA EN CLARO ANTES DE ENCRIPTARLA
+        String contrasenaEnClaro = cliente.getContrasena();
+
         // encriptar contraseña y limpiar la pasada en claro
         cliente.setContrasena_enc(passwordEncoder.encode(cliente.getContrasena()));
+        cliente.setContrasena(null); // Limpiar la contraseña en claro
 
-        CarritoModel carrito = new CarritoModel();
-        carrito.setCostoCarrito(0.0f);
-        carritoRepository.save(carrito);
-
-        cliente.setCarrito(carrito); // si el modelo tiene relación
-
+        // Verificar si ya existe un cliente con esa identificación
         if (clienteRepository.existsById(cliente.getId())) {
             model.addAttribute("error", "Ya existe un cliente con esa identificación.");
             return "registroCl";
         }
 
+        // Crear carrito para el nuevo cliente
+        CarritoModel carrito = new CarritoModel();
+        carrito.setCostoCarrito(0.0f);
+        carritoRepository.save(carrito);
+
+        cliente.setCarrito(carrito);
         clienteRepository.save(cliente);
-        return "redirect:/login";
+        
+        // Auto-login después del registro
+        try {
+            UsernamePasswordAuthenticationToken token = 
+                new UsernamePasswordAuthenticationToken(cliente.getEmail(), contrasenaEnClaro);
+            Authentication auth = authenticationManager.authenticate(token);
+            SecurityContextHolder.getContext().setAuthentication(auth);
+            session.setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
+        } catch (Exception e) {
+            // Si el auto-login falla, redirigir a login normal
+            return "redirect:/login";
+        }
+
+        // Redirigir al carrito para que la migración ocurra automáticamente
+        return "redirect:/carrito";
         
     } catch (Exception e) {
         e.printStackTrace();
@@ -158,31 +194,24 @@ public class ClientesController {
     }
     
     @GetMapping("/perfil")
-    public String verPerfil(Model model, HttpSession session, Authentication authentication) {
-        OAuth2User oauth2User = (OAuth2User) authentication.getPrincipal();
-        String email = oauth2User.getAttribute("email");
-
-        ClientesModel cliente = clienteRepository.findByEmail(email);
+    public String verPerfil(@AuthenticationPrincipal Object user, Model model, HttpSession session) {
+        ClientesModel cliente = authUtils.getCliente(user);
         
-        if (cliente.getDocumento().equals("Incompleto")) {
-            session.setAttribute("oauthEmail", cliente.getEmail());
-            session.setAttribute("oauthName", cliente.getNombre());
-            
-            return "redirect:/CompletarRegistro";
-        } else{
-            model.addAttribute("cliente", cliente);
-            model.addAttribute("nombre", cliente.getNombre());
-            model.addAttribute("email", cliente.getEmail());
-
-            System.out.println("Todos los atributos de sesión:");
-            Enumeration<String> attributeNames = session.getAttributeNames();
-            while (attributeNames.hasMoreElements()) {
-                String attributeName = attributeNames.nextElement();
-                Object attributeValue = session.getAttribute(attributeName);
-                System.out.println(attributeName + ": " + attributeValue);
-            }
-        return "perfilCliente";
+        if (cliente == null) {
+            return "redirect:/login";
         }
+        
+        // Obtener datos del cliente
+        model.addAttribute("cliente", cliente);
+        model.addAttribute("nombre", cliente.getNombre());
+        model.addAttribute("email", cliente.getEmail());
+        model.addAttribute("saldo", cliente.getSaldo());
+        
+        // Obtener pedidos del cliente
+        List<com.example.demo.Model.VentaModel> pedidos = ventaService.getVentasByCliente(cliente);
+        model.addAttribute("pedidos", pedidos);
+        
+        return "perfilCliente";
     }
 
 

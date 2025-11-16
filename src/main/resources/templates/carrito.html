@@ -117,6 +117,7 @@
                                         </button>
                                     </div>
                                     <input type="hidden" name="talla" th:value="${item.talla}" />
+                                    <input type="hidden" name="tallaCalzado" th:value="${item.tallaCalzado}" th:if="${item.tallaCalzado != null}" />
                                 </form>
                             </div>
 
@@ -133,6 +134,7 @@
                                 <form th:action="@{/eliminarC}" method="post" class="remove-form">
                                     <input type="hidden" name="nombre" th:value="${item.producto.nombre}" />
                                     <input type="hidden" name="talla" th:value="${item.talla}" />
+                                    <input type="hidden" name="tallaCalzado" th:value="${item.tallaCalzado}" th:if="${item.tallaCalzado != null}" />
                                     <button type="submit" class="remove-btn" title="Eliminar artículo">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
@@ -194,9 +196,15 @@
 
                         <!-- Botones de Acción -->
                         <div class="cart-actions">
-                            <a href="/factura" class="btn-checkout">
+                            <!-- Si es cliente logueado, redirigir a factura -->
+                            <a sec:authorize="hasRole('Cliente')" href="/factura" class="btn-checkout">
                                 <i class="fa-solid fa-credit-card"></i>
                                 Proceder al Pago
+                            </a>
+                            <!-- Si es anónimo, redirigir a login -->
+                            <a sec:authorize="isAnonymous()" href="/login" class="btn-checkout">
+                                <i class="fa-solid fa-circle-user"></i>
+                                Inicia Sesión para Continuar
                             </a>
                             <a href="/catalogo" class="btn-continue">
                                 <i class="fa-solid fa-arrow-left"></i>
