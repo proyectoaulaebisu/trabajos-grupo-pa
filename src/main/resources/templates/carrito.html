@@ -14,9 +14,7 @@
 </head>
 
 <body class="navbar-active">
-    <!-- Navbar minimalista -->
-    
-    <nav class="navbar-scroll visible" id="scrollNavbar">
+<nav class="navbar-scroll visible" id="scrollNavbar">
         <a href="/Menu_Inicio" class="logo-small">EBISU</a>
         
         <ul class="nav-links">
@@ -35,9 +33,7 @@
         </div>
     </nav>
 
-
-    <!-- Modal de Error Elegante -->
-    <div id="errorModal" class="modal" th:if="${errorMessage}">
+<div id="errorModal" class="modal" th:if="${errorMessage}">
         <div class="modal-content">
             <span class="close">&times;</span>
             <div class="modal-header">
@@ -62,20 +58,14 @@
         </div>
     </div>
 
-    <!-- Container Principal del Carrito -->
     <main class="cart-container">
-    
-
         <div class="container">
-            <!-- Header del Carrito -->
             <div class="cart-header">
                 <h1>Mi Carrito de Compras</h1>
                 <p class="cart-subtitle">Revisa tus artículos seleccionados</p>
             </div>
 
-            <!-- Contenido del Carrito -->
             <div class="cart-layout" th:if="${carritoProductos != null and !carritoProductos.isEmpty()}">
-                <!-- Lista de Productos -->
                 <div class="cart-items">
                     <div class="cart-items-header">
                         <h2>Artículos (<span th:text="${carritoProductos.size()}">0</span>)</h2>
@@ -140,11 +130,9 @@
                     </div>
                 </div>
 
-                <!-- Resumen del Pedido -->
                 <div class="cart-summary">
                     <div class="summary-card">
                         <h3>Resumen del Pedido</h3>
-                        
                         <div class="summary-details">
                             <div class="summary-line">
                                 <span>Subtotal</span>
@@ -164,8 +152,6 @@
                                 <span th:text="'$' + ${#numbers.formatDecimal(carrito.costoCarrito, 1, 2)}">$0.00</span>
                             </div>
                         </div>
-
-                        <!-- Opciones de Envío -->
                         <div class="shipping-options">
                             <h4><i class="fa-solid fa-truck"></i> Opciones de Envío</h4>
                             <div class="shipping-option selected">
@@ -189,8 +175,6 @@
                                 </label>
                             </div>
                         </div>
-
-                        <!-- Botones de Acción -->
                         <div class="cart-actions">
                             <a href="/factura" class="btn-checkout">
                                 <i class="fa-solid fa-credit-card"></i>
@@ -205,7 +189,6 @@
                 </div>
             </div>
 
-            <!-- Carrito Vacío -->
             <div class="empty-cart" th:if="${carritoProductos == null or carritoProductos.isEmpty()}">
                 <div class="empty-cart-content">
                     <i class="fa-solid fa-shopping-bag"></i>
@@ -221,36 +204,29 @@
     </main>
 
     <script>
-        // Modal de Error
         const modal = document.getElementById("errorModal");
         const span = document.getElementsByClassName("close")[0];
 
-        // Mostrar modal si hay error
-        window.onload = function () {
-            if (modal) {
-                modal.style.display = "block";
-            }
-        }
+        window.onload = function() {
+            if (modal) modal.style.display = "block";
+        };
 
-        // Cerrar modal
         if (span) {
-            span.onclick = function () {
+            span.onclick = function() {
                 modal.style.display = "none";
-            }
+            };
         }
 
-        window.onclick = function (event) {
+        window.onclick = function(event) {
             if (event.target == modal) {
                 modal.style.display = "none";
             }
-        }
+        };
 
-        // Funciones para cantidad
         function increaseQuantity(button) {
             const input = button.parentElement.querySelector('.qty-input');
             const currentValue = parseInt(input.value);
             const maxValue = parseInt(input.getAttribute('max')) || 10;
-            
             if (currentValue < maxValue) {
                 input.value = currentValue + 1;
                 input.form.submit();
@@ -261,25 +237,18 @@
             const input = button.parentElement.querySelector('.qty-input');
             const currentValue = parseInt(input.value);
             const minValue = parseInt(input.getAttribute('min')) || 1;
-            
             if (currentValue > minValue) {
                 input.value = currentValue - 1;
                 input.form.submit();
             }
         }
 
-        // Manejo de opciones de envío
         document.querySelectorAll('input[name="shipping"]').forEach(radio => {
             radio.addEventListener('change', function() {
-                // Remover selección anterior
                 document.querySelectorAll('.shipping-option').forEach(option => {
                     option.classList.remove('selected');
                 });
-                
-                // Agregar selección a la opción actual
                 this.closest('.shipping-option').classList.add('selected');
-                
-                // Aquí puedes agregar lógica para actualizar el total si el envío tiene costo
                 updateShippingCost();
             });
         });
@@ -287,27 +256,19 @@
         function updateShippingCost() {
             const selectedShipping = document.querySelector('input[name="shipping"]:checked');
             const shippingCost = selectedShipping.value === 'express' ? 15.00 : 0.00;
-            
-            // Aquí puedes actualizar el total si necesario
             console.log('Costo de envío:', shippingCost);
         }
 
-        // Animaciones suaves al eliminar elementos
         document.querySelectorAll('.remove-btn').forEach(button => {
             button.addEventListener('click', function(e) {
                 e.preventDefault();
-                
                 const cartItem = this.closest('.cart-item');
                 cartItem.style.opacity = '0.5';
                 cartItem.style.transform = 'translateX(100px)';
-                
-                setTimeout(() => {
-                    this.closest('form').submit();
-                }, 300);
+                setTimeout(() => this.closest('form').submit(), 300);
             });
         });
     </script>
     <script src="/js/header.js"></script>
 </body>
-
 </html>
