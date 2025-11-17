@@ -20,9 +20,9 @@ services:
     depends_on:
       - mysql-db
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/ebisubd?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: rootpassword
+      SPRING_DATASOURCE_URL: "jdbc:sqlserver://ebisuserver.database.windows.net:1433;database=Ebisu's-DataBase;encrypt=true;trustServerCertificate=false;"
+      SPRING_DATASOURCE_USERNAME: Ebisu-Admin@ebisuserver
+      SPRING_DATASOURCE_PASSWORD: SuperUser1
 
 volumes:
   mysql-data:
