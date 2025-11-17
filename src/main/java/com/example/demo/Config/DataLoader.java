@@ -23,6 +23,7 @@ import java.util.Random;
 @Configuration
 public class DataLoader {
 
+    /*
     @Bean
     CommandLineRunner seedDB(
             ClientesRepository clienteRepo,
@@ -37,6 +38,7 @@ public class DataLoader {
             // 🔹 Generar CLIENTES
             for (int i = 1; i <= 10; i++) {
                 ClientesModel cliente = new ClientesModel();
+                cliente.setId((long) i);  // Asignar ID explícitamente
 
                 cliente.setNombre(faker.name().fullName());
                 cliente.setFecha_nac(Date.valueOf(
@@ -56,9 +58,11 @@ public class DataLoader {
 
                 // Crear carrito vacío para el cliente
                 CarritoModel carrito = new CarritoModel();
+                carrito.setId((long) i);  // Asignar ID al carrito
                 carrito.setCostoCarrito(0.0f);
                 carritoRepo.save(carrito);
 
+                cliente.setCarrito(carrito);
                 clienteRepo.save(cliente);
             }
 
@@ -101,4 +105,5 @@ public class DataLoader {
             System.out.println("✅ Datos generados correctamente: Clientes, Administradores y Asesores.");
         };
     }
+    */
 }
