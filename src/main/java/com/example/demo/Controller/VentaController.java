@@ -129,18 +129,8 @@ public class VentaController {
 
     // ------------------- GESTIÓN DE PEDIDOS (ADMIN) -------------------
     @GetMapping("/pedidos")
-    public String gestionPedidos(@AuthenticationPrincipal Object user, Model model) {
-        // Si es cliente, redirigir a su vista de pedidos
-        ClientesModel cliente = authUtils.getCliente(user);
-        if (cliente != null) {
-            return "redirect:/pedidosCliente";
-        }
-        
-        // Si no es admin/asesor, redirigir a login
-        if (user == null) {
-            return "redirect:/login";
-        }
-        
+    @PreAuthorize("hasAnyRole('Administrador','Asesor')")
+    public String gestionPedidos(Model model) {
         List<VentaModel> ventas = ventaService.getTodasLasVentasOrdenadasDesc();
         
         model.addAttribute("ventas", ventas);
@@ -200,10 +190,7 @@ public class VentaController {
         }
 
         List<VentaModel> misVentas = ventaService.getVentasByCliente(cliente);
-        double totalGasto = misVentas.stream().mapToDouble(VentaModel::getTotal).sum();
-        
         model.addAttribute("misPedidos", misVentas);
-        model.addAttribute("totalGasto", totalGasto);
         return "misPedidos";
     }
 
@@ -219,7 +206,7 @@ public class VentaController {
         Optional<VentaModel> optVenta = ventaService.getVentaById(ventaId);
         if (optVenta.isEmpty() || !optVenta.get().getCliente().getId().equals(cliente.getId())) {
             redirectAttributes.addFlashAttribute("errorMessage", "Pedido no encontrado o no te pertenece.");
-            return "redirect:/pedidosCliente";
+            return "redirect:/mis-pedidos";
         }
 
         model.addAttribute("venta", optVenta.get());
@@ -242,5 +229,19 @@ public class VentaController {
         }
 
         return "redirect:/pedidosCliente";
+    }
+
+    // ------------------- VER DETALLES DE PEDIDO (ADMIN) -------------------
+    @GetMapping("/pedidos/{ventaId}/detalles")
+    @PreAuthorize("hasAnyRole('Administrador', 'Asesor')")
+    public String verDetallesPedidoAdmin(@PathVariable Long ventaId, Model model, RedirectAttributes redirectAttributes) {
+        Optional<VentaModel> optVenta = ventaService.getVentaById(ventaId);
+        if (optVenta.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Pedido no encontrado.");
+            return "redirect:/pedidos";
+        }
+
+        model.addAttribute("venta", optVenta.get());
+        return "detallesPedido";
     }
 }

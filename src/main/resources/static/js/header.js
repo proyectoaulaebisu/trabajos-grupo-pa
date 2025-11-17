@@ -39,7 +39,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // Logged in user
     menuHTML = `
       <a href="/perfil">Mi Cuenta</a>
-      <a href="/misPedidos">Mis Pedidos</a>
       <button class="logout-action" type="button">Cerrar sesión</button>
     `;
   } else {

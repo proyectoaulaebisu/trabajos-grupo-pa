@@ -65,6 +65,23 @@
                 </li>
             </ul>
         </nav>
+    </header>
+
+    <!-- Navbar con menú de usuario desplegable -->
+    <nav class="navbar-scroll visible" id="scrollNavbar" style="display: none;" sec:authorize="isAuthenticated()">
+        <a href="/Menu_Inicio" class="logo-small">EBISU</a>
+        
+        <ul class="nav-links">
+            <li><a href="/Menu_Inicio">Inicio</a></li>
+            <li><a href="/catalogo">Catálogo</a></li>
+            <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Carrito</a></li>
+            <li sec:authorize="hasAnyRole('Administrador','Asesor')"><a href="/vistaAdmin">Administrar</a></li>
+        </ul>
+
+        <div class="nav-icons">
+            <i class="fa-solid fa-user"></i>
+        </div>
+    </nav>
 
     </header>
 
@@ -342,6 +359,7 @@
             const heroSection = document.querySelector('.hero-section');
             
             if (window.scrollY > heroSection.offsetHeight * 0.1) {
+                navbar.style.display = 'flex';
                 navbar.classList.add('visible');
             } else {
                 navbar.classList.remove('visible');

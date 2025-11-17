@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalles del Pedido - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin: 0;
+        }
+
+        .header-info {
+            text-align: right;
+        }
+
+        .header-info p {
+            margin: 5px 0;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-item label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .info-item value {
+            display: block;
+            font-size: 16px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .status-badge i {
+            margin-right: 5px;
+        }
+
+        .status-pendiente {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-confirmado {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .status-preparacion {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-enviado {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-entregado {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-cancelado {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        table thead {
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        table td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            color: #555;
+        }
+
+        table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .price {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .product-cell {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .product-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .total-row {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .total-row td:last-child {
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-start;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+
+        .client-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-info {
+                text-align: center;
+                margin-top: 15px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            table th, table td {
+                padding: 10px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1><i class="fa-solid fa-receipt"></i> Detalles del Pedido</h1>
+            </div>
+            <div class="header-info">
+                <p><strong>Pedido #</strong> <span th:text="${venta.ventaId}"></span></p>
+                <p><strong>Fecha:</strong> <span th:text="${#temporals.format(venta.fechaCreacion, 'dd/MM/yyyy HH:mm')}"></span></p>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Información del Cliente -->
+            <div class="section">
+                <h2 class="section-title"><i class="fa-solid fa-user"></i> Información del Cliente</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Nombre</label>
+                        <value th:text="${venta.cliente.nombre}"></value>
+                    </div>
+                    <div class="info-item">
+                        <label>Email</label>
+                        <value th:text="${venta.cliente.email}"></value>
+                    </div>
+                    <div class="info-item">
+                        <label>Teléfono</label>
+                        <value th:text="${venta.cliente.telefono}"></value>
+                    </div>
+                    <div class="info-item">
+                        <label>Dirección</label>
+                        <value th:text="${venta.cliente.direccion}"></value>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información del Pedido -->
+            <div class="section">
+                <h2 class="section-title"><i class="fa-solid fa-box"></i> Información del Pedido</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>ID Pedido</label>
+                        <value th:text="${venta.ventaId}"></value>
+                    </div>
+                    <div class="info-item">
+                        <label>Número de Guía</label>
+                        <value th:text="${venta.numeroGuia != null ? venta.numeroGuia : 'Sin asignar'}"></value>
+                    </div>
+                    <div class="info-item">
+                        <label>Fecha de Creación</label>
+                        <value th:text="${#temporals.format(venta.fechaCreacion, 'dd/MM/yyyy HH:mm')}"></value>
+                    </div>
+                    <div class="info-item">
+                        <label>Estado</label>
+                        <value>
+                            <span th:switch="${venta.estado.name()}" class="status-badge" th:classappend="${'status-' + venta.estado.name().toLowerCase()}">
+                                <i th:switch="${venta.estado.name()}">
+                                    <i th:case="'PENDIENTE'" class="fa-solid fa-clock"></i>
+                                    <i th:case="'CONFIRMADO'" class="fa-solid fa-check"></i>
+                                    <i th:case="'EN_PREPARACION'" class="fa-solid fa-box"></i>
+                                    <i th:case="'ENVIADO'" class="fa-solid fa-truck"></i>
+                                    <i th:case="'ENTREGADO'" class="fa-solid fa-check-circle"></i>
+                                    <i th:case="'CANCELADO'" class="fa-solid fa-times-circle"></i>
+                                    <i th:case="*" class="fa-solid fa-cog"></i>
+                                </i>
+                                <span th:text="${venta.estado.name()}"></span>
+                            </span>
+                        </value>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Productos del Pedido -->
+            <div class="section">
+                <h2 class="section-title"><i class="fa-solid fa-shopping-bag"></i> Productos</h2>
+                <div class="table-wrapper" th:if="${!venta.detalles.isEmpty()}">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Talla</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unitario</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="detalle : ${venta.detalles}">
+                                <td>
+                                    <div class="product-cell">
+                                        <img th:src="${detalle.producto.imagenUrl}" alt="Producto" class="product-image">
+                                        <div class="product-info">
+                                            <div class="product-name" th:text="${detalle.producto.nombre}"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td th:text="${detalle.talla}"></td>
+                                <td th:text="${detalle.cantidad}"></td>
+                                <td class="price">
+                                    $<span th:text="${#numbers.formatDecimal(detalle.producto.precio, 0, 'COMMA', 0, 'POINT')}"></span>
+                                </td>
+                                <td class="price">
+                                    $<span th:text="${#numbers.formatDecimal(detalle.subtotal, 0, 'COMMA', 0, 'POINT')}"></span>
+                                </td>
+                            </tr>
+                            <tr class="total-row">
+                                <td colspan="4" style="text-align: right;">TOTAL:</td>
+                                <td class="price">$<span th:text="${#numbers.formatDecimal(venta.total, 0, 'COMMA', 0, 'POINT')}"></span> COP</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-message" th:if="${venta.detalles.isEmpty()}">
+                    <p><i class="fa-solid fa-inbox"></i> No hay productos en este pedido</p>
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="button-group">
+                <a href="/pedidos" class="btn btn-secondary">
+                    <i class="fa-solid fa-arrow-left"></i> Volver a Pedidos
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

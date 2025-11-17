@@ -14,8 +14,10 @@ import com.example.demo.Service.AuthUtils;
 
 import jakarta.servlet.http.HttpSession;
 
+import java.net.Authenticator;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -23,15 +25,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-
-
 
 @Controller
 public class ClientesController {
@@ -65,6 +64,7 @@ public class ClientesController {
                                   HttpSession session) {
 
         try{
+
         LocalDate fechaNacimiento = cliente.getFecha_nac().toLocalDate();
         if (!fechaNacimiento.isBefore(LocalDate.now())) {
             model.addAttribute("error", "La fecha de nacimiento no puede ser hoy ni futura.");
@@ -86,19 +86,20 @@ public class ClientesController {
         cliente.setContrasena_enc(passwordEncoder.encode(cliente.getContrasena()));
         cliente.setContrasena(null); // Limpiar la contraseña en claro
 
-        CarritoModel carrito = new CarritoModel();
-        carrito.setCostoCarrito(0.0f);
-        carritoRepository.save(carrito);
-
-        cliente.setCarrito(carrito); // si el modelo tiene relación
-
-        if (clienteRepository.findByDocumento(cliente.getDocumento()) != null) {
         // Verificar si ya existe un cliente con esa identificación
         if (clienteRepository.existsById(cliente.getId())) {
             model.addAttribute("error", "Ya existe un cliente con esa identificación.");
             return "registroCl";
         }
-        }
+
+        // Crear carrito para el nuevo cliente
+        CarritoModel carrito = new CarritoModel();
+        carrito.setCostoCarrito(0.0f);
+        carritoRepository.save(carrito);
+
+        cliente.setCarrito(carrito);
+        clienteRepository.save(cliente);
+        
         // Auto-login después del registro
         try {
             UsernamePasswordAuthenticationToken token = 
@@ -193,36 +194,13 @@ public class ClientesController {
     }
     
     @GetMapping("/perfil")
-    public String verPerfil(Model model, HttpSession session, Authentication authentication) {
-        Object user = authentication.getPrincipal();
-        String email = null;
-
-        if(user instanceof UserDetails usuario){
-            email = usuario.getUsername();
-        } else if (user instanceof OAuth2User usuario) {
-            email = usuario.getAttribute("email");
-        }
-
-        ClientesModel cliente = clienteRepository.findByEmail(email);
-        
-        if (cliente.getDocumento().equals("Incompleto")) {
-            session.setAttribute("oauthEmail", cliente.getEmail());
-            session.setAttribute("oauthName", cliente.getNombre());
-            return "redirect:/CompletarRegistro";
-        } else{
-            model.addAttribute("cliente", cliente);
-            model.addAttribute("nombre", cliente.getNombre());
-            model.addAttribute("email", cliente.getEmail());
-        return "perfilCliente";
-        }
-    }
     public String verPerfil(@AuthenticationPrincipal Object user, Model model, HttpSession session) {
         ClientesModel cliente = authUtils.getCliente(user);
         
         if (cliente == null) {
             return "redirect:/login";
         }
-         
+        
         // Obtener datos del cliente
         model.addAttribute("cliente", cliente);
         model.addAttribute("nombre", cliente.getNombre());
@@ -235,7 +213,7 @@ public class ClientesController {
         
         return "perfilCliente";
     }
-    
+
 
     @PostMapping("/editarPerfil")
 public String editarPerfil(HttpSession session,
@@ -268,13 +246,19 @@ public String editarPerfil(HttpSession session,
         String email, Model model) {
 
         ClientesModel cliente = clienteRepository.findByEmail(email);
+
+        if (cliente != null) {
             double nuevoSaldo = cliente.getSaldo() + monto;
             cliente.setSaldo(nuevoSaldo);
 
             clienteRepository.save(cliente);
 
-            return "redirect:/perfil";
-        
+            return "redirect:/Menu_Inicio";
+        } else {
+            model.addAttribute("error", "No se encontró el cliente.");
+            return "perfilCliente";
+        }
+
     }
 }
 
