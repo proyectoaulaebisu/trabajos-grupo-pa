@@ -22,12 +22,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -49,9 +44,6 @@ public class ClientesController {
     @Autowired
     private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private AuthenticationManager authenticationManager;
-    
     @Autowired
     private VentaService ventaService;
     
@@ -79,9 +71,6 @@ public class ClientesController {
         saldo = Math.round(saldo * 100.0) / 100.0;
         cliente.setSaldo(saldo);
 
-        // GUARDAR LA CONTRASEÑA EN CLARO ANTES DE ENCRIPTARLA
-        String contrasenaEnClaro = cliente.getContrasena();
-
         // encriptar contraseña y limpiar la pasada en claro
         cliente.setContrasena_enc(passwordEncoder.encode(cliente.getContrasena()));
         cliente.setContrasena(null); // Limpiar la contraseña en claro
@@ -100,20 +89,8 @@ public class ClientesController {
         cliente.setCarrito(carrito);
         clienteRepository.save(cliente);
         
-        // Auto-login después del registro
-        try {
-            UsernamePasswordAuthenticationToken token = 
-                new UsernamePasswordAuthenticationToken(cliente.getEmail(), contrasenaEnClaro);
-            Authentication auth = authenticationManager.authenticate(token);
-            SecurityContextHolder.getContext().setAuthentication(auth);
-            session.setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
-        } catch (Exception e) {
-            // Si el auto-login falla, redirigir a login normal
-            return "redirect:/login";
-        }
-
-        // Redirigir al carrito para que la migración ocurra automáticamente
-        return "redirect:/carrito";
+        // Redirigir a login después del registro (sin auto-login)
+        return "redirect:/login?registered";
         
     } catch (Exception e) {
         e.printStackTrace();
