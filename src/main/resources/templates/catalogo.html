@@ -83,7 +83,6 @@
             <li><a href="/Menu_Inicio">Inicio</a></li>
             <li><a href="/catalogo" class="active">Catálogo</a></li>
             <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Carrito</a></li>
-            <li sec:authorize="hasRole('Cliente')"><a href="/perfil">Mi Perfil</a></li>
             <li sec:authorize="hasAnyRole('Administrador','Asesor')"><a href="/vistaAdmin">Administrar</a></li>
             <li sec:authorize="isAnonymous()"><a href="/login">Acceder</a></li>
         </ul>

@@ -69,12 +69,9 @@
             <li sec:authorize="isAnonymous()"><a href="/login" class="active">Acceder</a></li>
         </ul>
 
-        <div class="nav-icons">
-            <i class="fa-solid fa-user"></i>
-            <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
-                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
-            </form>
-        </div>
+        <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
+            <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
+        </form>
     </nav>
 
 

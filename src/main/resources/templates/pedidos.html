@@ -220,7 +220,7 @@
                                     </td>
                                     <td class="td-actions">
                                         <div class="actions-cell">
-                                            <button class="action-btn btn-view" th:onclick="'verDetalle(' + ${venta.ventaId} + ')'" title="Ver Detalle"><i class="fa-solid fa-eye"></i></button>
+                                            <a class="action-btn btn-view" th:href="'/pedidos/' + ${venta.ventaId} + '/detalles'" title="Ver Detalle"><i class="fa-solid fa-eye"></i></a>
                                             <select class="action-select" th:onchange="'cambiarEstado(' + ${venta.ventaId} + ', this.value)'" title="Cambiar Estado">
                                                 <option value="">Cambiar...</option>
                                                 <option th:each="est : ${estadosDisponibles}"
@@ -327,6 +327,5 @@
         }
 
     </script>
-    <script src="/js/header.js"></script>
 </body>
 </html>

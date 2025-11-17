@@ -2970,13 +2970,14 @@ footer {
     height: 36px;
     border: none;
     border-radius: 50%;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 0.9rem;
     cursor: pointer;
     transition: all 0.3s ease;
     position: relative;
+    text-decoration: none;
 }
 
 .action-btn:hover {

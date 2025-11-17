@@ -165,6 +165,27 @@
             text-decoration: underline;
         }
 
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
         @media (max-width: 768px) {
             .perfil-header {
                 flex-direction: column;
@@ -250,6 +271,7 @@
                             <th>Fecha</th>
                             <th>Estado</th>
                             <th>Total</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -269,6 +291,9 @@
                             </td>
                             <td>
                                 <span class="total-pedido" th:text="'$' + ${#numbers.formatDecimal(pedido.total, 0, 'COMMA', 0, 'POINT')}">$0</span>
+                            </td>
+                            <td>
+                                <a th:href="'/pedidosCliente/' + ${pedido.ventaId}" class="action-btn btn-view" title="Ver Detalle"><i class="fa-solid fa-eye"></i></a>
                             </td>
                         </tr>
                     </tbody>

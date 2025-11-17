@@ -156,7 +156,7 @@ public class SecurityConfig {
             .sessionManagement(sess -> sess
                 .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                 .sessionFixation(fix -> fix.migrateSession())
-                .invalidSessionUrl("/login?invalid")
+                .invalidSessionUrl("/Menu_Inicio")
                 .maximumSessions(1)
                 .maxSessionsPreventsLogin(false)
                 .expiredUrl("/login?expired")

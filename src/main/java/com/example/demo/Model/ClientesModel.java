@@ -9,6 +9,7 @@ import jakarta.persistence.*;
 public class ClientesModel {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
     @Column(name = "nombre", nullable = false)
