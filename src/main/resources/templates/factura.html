@@ -84,18 +84,18 @@
             <div class="opciones-envio">
                 <h3>Método de Envío</h3>
                 <div class="opciones-grupo">
-                    <div class="opcion-envio selected">
+                    <div class="opcion-envio selected" id="standardOption">
                         <label>
-                            <input type="radio" name="envio" checked>
+                            <input type="radio" name="envio" value="standard" checked onchange="updateFacturaShipping()">
                             <span>Envío Estándar (5-7 días laborales)</span>
                             <span class="envio-gratis">Gratis</span>
                         </label>
                     </div>
-                    <div class="opcion-envio">
+                    <div class="opcion-envio" id="expressOption">
                         <label>
-                            <input type="radio" name="envio">
+                            <input type="radio" name="envio" value="express" onchange="updateFacturaShipping()">
                             <span>Envío Express (2-3 días laborales)</span>
-                            <span class="envio-precio">$15.00</span>
+                            <span class="envio-precio">$7,000</span>
                         </label>
                     </div>
                 </div>
@@ -104,11 +104,11 @@
             <div class="factura-totales">
                 <div class="total-linea">
                     <span>Subtotal</span>
-                    <span>$<span th:text="${carrito.costoCarrito}">0</span></span>
+                    <span>$<span class="subtotal-amount" th:text="${#numbers.formatDecimal(carrito.costoCarrito, 1, 0)}">0</span></span>
                 </div>
                 <div class="total-linea">
                     <span>Envío</span>
-                    <span class="envio-gratis">Gratis</span>
+                    <span class="envio-amount">Gratis</span>
                 </div>
                 <div class="total-linea">
                     <span>Impuestos</span>
@@ -116,17 +116,17 @@
                 </div>
                 <div class="total-final">
                     <span>Total a Pagar</span>
-                    <span>$<span th:text="${carrito.costoCarrito}">0</span></span>
+                    <span>$<span class="total-amount" th:text="${#numbers.formatDecimal(carrito.costoCarrito, 1, 0)}">0</span></span>
                 </div>
                     
                     <div class="resumen-detalles">
                         <div class="resumen-item">
                             <span>Subtotal</span>
-                            <span>$<span th:text="${carrito.costoCarrito}">0</span></span>
+                            <span class="subtotal-resumen">$<span th:text="${#numbers.formatDecimal(carrito.costoCarrito, 1, 0)}">0</span></span>
                         </div>
                         <div class="resumen-item">
                             <span>Envío</span>
-                            <span class="envio-gratis">Gratis</span>
+                            <span class="envio-resumen">Gratis</span>
                         </div>
                         <div class="resumen-item">
                             <span>Impuestos</span>
@@ -134,16 +134,14 @@
                         </div>
                         <div class="resumen-total">
                             <span>Total</span>
-                            <span class="precio-total">$<span th:text="${carrito.costoCarrito}">0</span></span>
+                            <span class="total-resumen">$<span th:text="${#numbers.formatDecimal(carrito.costoCarrito, 1, 0)}">0</span></span>
                         </div>
             </div>
 
             <div class="factura-acciones">
-                <form th:action="@{/simular-pago}" method="post">
-                    <button type="submit" class="btn-pagar">
-                        <i class="fas fa-credit-card"></i> Proceder al Pago
-                    </button>
-                </form>
+                <a href="javascript:void(0)" class="btn-pagar" onclick="irASimularPago()">
+                    <i class="fas fa-credit-card"></i> Proceder al Pago
+                </a>
                 <button type="button" class="btn-seguir-comprando" onclick="window.history.back()">
                     <i class="fas fa-arrow-left"></i> Seguir Comprando
                 </button>
@@ -157,6 +155,65 @@
     </div>
 
     <script>
+        // Guardar tipo de envío y navegar a simular pago con parámetro
+        function irASimularPago() {
+            const selectedShipping = document.querySelector('input[name="envio"]:checked').value;
+            sessionStorage.setItem('shippingType', selectedShipping);
+            window.location.href = '/simular-pago?shippingType=' + selectedShipping;
+        }
+
+        // Guardar tipo de envío seleccionado en sessionStorage
+        function saveShippingType() {
+            const selectedShipping = document.querySelector('input[name="envio"]:checked').value;
+            sessionStorage.setItem('shippingType', selectedShipping);
+        }
+
+        // Inicializar envío desde sessionStorage
+        function inicializarEnvio() {
+            const shippingType = sessionStorage.getItem('shippingType') || 'standard';
+            document.querySelector(`input[name="envio"][value="${shippingType}"]`).checked = true;
+            const option = document.getElementById(shippingType === 'express' ? 'expressOption' : 'standardOption');
+            if (option) {
+                option.classList.add('selected');
+            }
+            updateFacturaShipping();
+        }
+
+        // Actualizar totales cuando cambia el envío
+        function updateFacturaShipping() {
+            const selectedShipping = document.querySelector('input[name="envio"]:checked').value;
+            const shippingCost = selectedShipping === 'express' ? 7000 : 0;
+            
+            // Obtener subtotal - convertir formato colombiano (70.263) a número (70263)
+            const subtotalText = document.querySelector('.subtotal-amount').textContent;
+            const subtotal = parseFloat(subtotalText.replace(/\./g, ''));
+            
+            // Calcular total
+            const total = subtotal + shippingCost;
+            
+            // Actualizar línea de envío en primera sección
+            const envioAmount = document.querySelector('.envio-amount');
+            if (shippingCost === 0) {
+                envioAmount.textContent = 'Gratis';
+            } else {
+                envioAmount.textContent = '$' + shippingCost.toLocaleString('es-CO', {minimumFractionDigits: 0});
+            }
+            
+            // Actualizar total en primera sección
+            document.querySelector('.total-amount').textContent = total.toLocaleString('es-CO', {minimumFractionDigits: 0});
+            
+            // Actualizar envío en segunda sección (resumen)
+            const envioResumen = document.querySelector('.envio-resumen');
+            if (shippingCost === 0) {
+                envioResumen.textContent = 'Gratis';
+            } else {
+                envioResumen.textContent = '$' + shippingCost.toLocaleString('es-CO', {minimumFractionDigits: 0});
+            }
+            
+            // Actualizar total en segunda sección (resumen)
+            document.querySelector('.total-resumen').textContent = '$' + total.toLocaleString('es-CO', {minimumFractionDigits: 0});
+        }
+
         // Control del navbar al hacer scroll
         window.addEventListener('scroll', function() {
             var navbar = document.getElementById('scrollNavbar');
@@ -166,6 +223,9 @@
                 navbar.classList.remove('visible');
             }
         });
+
+        // Inicializar cuando carga la página
+        document.addEventListener('DOMContentLoaded', inicializarEnvio);
     </script>
     <script src="/js/header.js"></script>
 </body>

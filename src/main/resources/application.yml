@@ -4,7 +4,7 @@ services:
     container_name: mysql-db
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: ebisubd
+      MYSQL_DATABASE: Ebisu's-DataBase
     ports:
       - "3306:3306"
     volumes:
@@ -19,8 +19,8 @@ services:
       - mysql-db
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/Ebisu's-DataBase?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: rootpassword
+      SPRING_DATASOURCE_USERNAME: Ebisu-Admin@ebisuserver
+      SPRING_DATASOURCE_PASSWORD: SuperUser1
 
 volumes:
   mysql-data:

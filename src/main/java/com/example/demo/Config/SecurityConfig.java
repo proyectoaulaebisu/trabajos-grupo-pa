@@ -45,33 +45,28 @@ public class SecurityConfig {
     @Bean
     public AuthenticationSuccessHandler successHandler() {
         return (request, response, authentication) -> {
-
-            // Ver si Spring guardó la URL original
-            var savedRequest = (org.springframework.security.web.savedrequest.SavedRequest)
-                    request.getSession().getAttribute("SPRING_SECURITY_SAVED_REQUEST");
-
-            if (savedRequest != null) {
-                // Regresar a la URL que intentó abrir antes del login
-                String redirectUrl = savedRequest.getRedirectUrl();
-                // Si viene del carrito temporal, permitir acceso
-                if (redirectUrl.contains("/carrito") || redirectUrl.contains("/factura")) {
-                    response.sendRedirect(redirectUrl);
-                    return;
-                }
-            }
-
-            // Si no había URL guardada → usar roles como antes
+            // Limpiar el savedRequest para evitar redireccionamientos a páginas de login/registro
+            request.getSession().removeAttribute("SPRING_SECURITY_SAVED_REQUEST");
+            
+            // Redirigir según el rol del usuario (convertir a mayúsculas para comparison)
             var roles = authentication.getAuthorities().stream()
-                    .map(r -> r.getAuthority())
+                    .map(r -> r.getAuthority().toUpperCase())
                     .collect(java.util.stream.Collectors.toSet());
 
-            if (roles.contains("ROLE_Administrador")) {
+            System.out.println("=== LOGIN SUCCESS ===");
+            System.out.println("Roles: " + roles);
+            
+            if (roles.stream().anyMatch(r -> r.contains("ADMINISTRADOR"))) {
+                System.out.println("Redirigiendo a /vistaAdmin");
                 response.sendRedirect("/vistaAdmin");
-            } else if (roles.contains("ROLE_Asesor")) {
+            } else if (roles.stream().anyMatch(r -> r.contains("ASESOR"))) {
+                System.out.println("Redirigiendo a /vistaAdmin");
                 response.sendRedirect("/vistaAdmin");
-            } else if (roles.contains("ROLE_Cliente")) {
+            } else if (roles.stream().anyMatch(r -> r.contains("CLIENTE"))) {
+                System.out.println("Redirigiendo a /Menu_Inicio");
                 response.sendRedirect("/Menu_Inicio");
             } else {
+                System.out.println("Sin rol, redirigiendo a /registroCl");
                 response.sendRedirect("/registroCl");
             }
         };
