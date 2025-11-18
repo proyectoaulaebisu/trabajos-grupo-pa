@@ -16,48 +16,6 @@
 
 <body>
     <!-- Header consistente con las otras vistas -->
-<header>
-        <div class="logo">
-            <img src="img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
-        </div>
-        <nav class="header_nav">
-
-            <ul class="nav-ul">
-                <li class="nav-item">
-                    <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
-                </li>
-                <li class="nav-item">
-                    <a href="/catalogo"><i class="fa-solid fa-store"></i> Catálogo</a>
-                </li>
-
-                <!-- Solo mostrar carrito a clientes -->
-                <li class="nav-item" sec:authorize="hasRole('Cliente')">
-                    <a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a>
-                </li>
-
-                <!-- Mostrar botón de administración a admins o asesores -->
-                <li class="nav-item" sec:authorize="hasAnyRole('Administrador','Asesor')">
-                    <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
-                </li>
-
-                <!-- Mostrar Login solo si NO hay sesión -->
-                <li class="nav-item" sec:authorize="isAnonymous()">
-                    <a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a>
-                </li>
-
-                <!-- Mostrar Logout solo si hay sesión -->
-                <li sec:authorize="isAuthenticated()">
-                    <form th:action="@{/logout}" method="post" style="display:inline;">
-                        <button type="submit"
-                            style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;">
-                            <i class="fa-solid fa-right-to-bracket"></i> Logout
-                        </button>
-                    </form>
-                </li>
-            </ul>
-        </nav>
-
-    </header>
      <nav class="navbar-scroll visible" id="scrollNavbar">
         <a href="/Menu_Inicio" class="logo-small">EBISU</a>
         
@@ -136,13 +94,13 @@
                     <p>Resumen general de la plataforma Ebisu</p>
                 </div>
                 <div class="dashboard-actions">
+                    <button class="action-btn secondary" onclick="location.reload()">
+                        <i class="fa-solid fa-refresh"></i>
+                        Actualizar
+                    </button>
                     <button class="action-btn primary">
                         <i class="fa-solid fa-download"></i>
                         Exportar Reporte
-                    </button>
-                    <button class="action-btn secondary">
-                        <i class="fa-solid fa-refresh"></i>
-                        Actualizar
                     </button>
                 </div>
             </div>
@@ -154,11 +112,11 @@
                         <i class="fa-solid fa-money-bill-trend-up"></i>
                     </div>
                     <div class="metric-content">
-                        <div class="metric-value">$2,450,000</div>
+                        <div class="metric-value" th:text="'$' + ${totalIngresos != null ? #numbers.formatDecimal(totalIngresos, 0, 'COMMA', 0, 'POINT') : '0'}">$0</div>
                         <div class="metric-label">Ingresos Totales</div>
                         <div class="metric-change positive">
                             <i class="fa-solid fa-arrow-up"></i>
-                            +15.3% vs mes anterior
+                            <span th:text="${ventasHoy != null ? ventasHoy + ' pedidos hoy' : 'Sin datos'}">0 pedidos hoy</span>
                         </div>
                     </div>
                 </div>
@@ -168,11 +126,11 @@
                         <i class="fa-solid fa-shopping-cart"></i>
                     </div>
                     <div class="metric-content">
-                        <div class="metric-value">1,247</div>
-                        <div class="metric-label">Pedidos del Mes</div>
+                        <div class="metric-value" th:text="${totalPedidos != null ? totalPedidos : '0'}">0</div>
+                        <div class="metric-label">Total de Pedidos</div>
                         <div class="metric-change positive">
                             <i class="fa-solid fa-arrow-up"></i>
-                            +8.7% vs mes anterior
+                            <span th:text="${pedidosPendientes != null ? 'Pendientes: ' + pedidosPendientes : 'Sin pendientes'}">0 pendientes</span>
                         </div>
                     </div>
                 </div>
@@ -182,25 +140,25 @@
                         <i class="fa-solid fa-users"></i>
                     </div>
                     <div class="metric-content">
-                        <div class="metric-value">7,842</div>
-                        <div class="metric-label">Usuarios Activos</div>
+                        <div class="metric-value" th:text="${totalClientes != null ? totalClientes : '0'}">0</div>
+                        <div class="metric-label">Total de Clientes</div>
                         <div class="metric-change positive">
                             <i class="fa-solid fa-arrow-up"></i>
-                            +12.1% vs mes anterior
+                            <span th:text="${clientesActivos != null ? 'Activos: ' + clientesActivos : 'Sin datos'}">0 activos</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="metric-card conversion">
                     <div class="metric-icon">
-                        <i class="fa-solid fa-percentage"></i>
+                        <i class="fa-solid fa-boxes-stacked"></i>
                     </div>
                     <div class="metric-content">
-                        <div class="metric-value">3.8%</div>
-                        <div class="metric-label">Tasa de Conversión</div>
-                        <div class="metric-change negative">
-                            <i class="fa-solid fa-arrow-down"></i>
-                            -2.1% vs mes anterior
+                        <div class="metric-value" th:text="${totalProductos != null ? totalProductos : '0'}">0</div>
+                        <div class="metric-label">Total de Productos</div>
+                        <div class="metric-change positive">
+                            <i class="fa-solid fa-arrow-up"></i>
+                            <span th:text="${productosActivos != null ? 'Activos: ' + productosActivos : 'Sin datos'}">0 activos</span>
                         </div>
                     </div>
                 </div>

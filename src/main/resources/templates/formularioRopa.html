@@ -15,49 +15,6 @@
 </head>
 
 <body>
-    <!-- Header consistente -->
-<header>
-        <div class="logo">
-            <img src="img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
-        </div>
-        <nav class="header_nav">
-
-            <ul class="nav-ul">
-                <li class="nav-item">
-                    <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
-                </li>
-                <li class="nav-item">
-                    <a href="/catalogo"><i class="fa-solid fa-store"></i> Catálogo</a>
-                </li>
-
-                <!-- Solo mostrar carrito a clientes -->
-                <li class="nav-item" sec:authorize="hasRole('Cliente')">
-                    <a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a>
-                </li>
-
-                <!-- Mostrar botón de administración a admins o asesores -->
-                <li class="nav-item" sec:authorize="hasAnyRole('Administrador','Asesor')">
-                    <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
-                </li>
-
-                <!-- Mostrar Login solo si NO hay sesión -->
-                <li class="nav-item" sec:authorize="isAnonymous()">
-                    <a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a>
-                </li>
-
-                <!-- Mostrar Logout solo si hay sesión -->
-                <li sec:authorize="isAuthenticated()">
-                    <form th:action="@{/logout}" method="post" style="display:inline;">
-                        <button type="submit"
-                            style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;">
-                            <i class="fa-solid fa-right-to-bracket"></i> Logout
-                        </button>
-                    </form>
-                </li>
-            </ul>
-        </nav>
-
-    </header>
     <nav class="navbar-scroll visible" id="scrollNavbar">
         <a href="/Menu_Inicio" class="logo-small">EBISU</a>
         
@@ -256,7 +213,7 @@
                 </div>
 
                 <div class="table-container">
-                    <table class="products-table">
+                    <table class="products-table" id="productsTable">
                         <thead>
                             <tr>
                                 <th><i class="fa-solid fa-image"></i> Imagen</th>
@@ -267,7 +224,7 @@
                                 <th><i class="fa-solid fa-cogs"></i> Acciones</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="productsTableBody">
                             <tr th:each="producto : ${productos}" class="product-row">
                                 <td class="image-cell">
                                     <img class="product-thumbnail"
@@ -321,11 +278,71 @@
                         </tbody>
                     </table>
                 </div>
+
+                <!-- Paginación -->
+                <div class="pagination" id="paginationContainer">
+                    <button class="page-link" id="prevBtn" onclick="previousPage()">
+                        <i class="fa-solid fa-chevron-left"></i>
+                        Anterior
+                    </button>
+
+                    <span class="page-info">
+                        <i class="fa-solid fa-file-alt"></i>
+                        Página <span id="currentPage">1</span> de <span id="totalPages">1</span>
+                    </span>
+
+                    <button class="page-link" id="nextBtn" onclick="nextPage()">
+                        Siguiente
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
             </section>
         </main>
     </div>
 
     <script>
+        // Variables de paginación
+        const ITEMS_PER_PAGE = 10;
+        let currentPageNum = 1;
+        let tableRows = [];
+        let totalPageNum = 1;
+
+        function displayPage(pageNum) {
+            const startIdx = (pageNum - 1) * ITEMS_PER_PAGE;
+            const endIdx = startIdx + ITEMS_PER_PAGE;
+
+            tableRows.forEach((row, idx) => {
+                row.style.display = (idx >= startIdx && idx < endIdx) ? '' : 'none';
+            });
+
+            currentPageNum = pageNum;
+            document.getElementById('currentPage').textContent = pageNum;
+            document.getElementById('totalPages').textContent = totalPageNum;
+            document.getElementById('prevBtn').disabled = pageNum <= 1;
+            document.getElementById('nextBtn').disabled = pageNum >= totalPageNum;
+        }
+
+        function nextPage() {
+            if (currentPageNum < totalPageNum) {
+                displayPage(currentPageNum + 1);
+            }
+        }
+
+        function previousPage() {
+            if (currentPageNum > 1) {
+                displayPage(currentPageNum - 1);
+            }
+        }
+
+        // Inicializar paginación
+        window.addEventListener('load', function() {
+            tableRows = document.querySelectorAll('#productsTableBody tr');
+            totalPageNum = Math.ceil(tableRows.length / ITEMS_PER_PAGE);
+            if (totalPageNum > 0) {
+                displayPage(1);
+            }
+        });
+
         function scrollToForm() {
             document.getElementById('form-section').scrollIntoView({ 
                 behavior: 'smooth' 

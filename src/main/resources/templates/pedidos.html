@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión de Pedidos || Ebisu</title>
+
+    
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
+    <link rel="stylesheet" href="/css/Admin.css" />
+    <link rel="stylesheet" href="/css/Main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
+    
+    <style>
+        /* Ocultar todas las filas por defecto hasta que se pagine */
+        #ordersTableBody tr {
+            display: none !important;
+        }
+        
+        #ordersTableBody tr.visible {
+            display: table-row !important;
+        }
+    </style>
+</head>
+
+<body>
+    
+    <!-- Navbar scroll -->
+    <nav class="navbar-scroll visible" id="scrollNavbar">
+        <a href="/Menu_Inicio" class="logo-small">EBISU</a>
+        
+        <ul class="nav-links">
+            <li><a href="/Menu_Inicio">Inicio</a></li>
+            <li><a href="/catalogo">Catálogo</a></li>
+            <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Carrito</a></li>
+            <li sec:authorize="hasAnyRole('Administrador','Asesor')"><a href="/vistaAdmin">Administrar</a></li>
+            <li sec:authorize="isAnonymous()"><a href="/login">Acceder</a></li>
+        </ul>
+
+        <div class="nav-icons">
+            <i class="fa-solid fa-user"></i>
+            <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
+                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
+            </form>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="admin-profile">
+                    <div class="profile-avatar"><i class="fa-solid fa-receipt"></i></div>
+                    <div class="profile-info">
+                        <h3>Gestión de Pedidos</h3>
+                        <p sec:authentication="name">Administrator</p>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <ul class="sidebar-list">
+                    <li class="sidebar-item"><a href="/vistaAdmin"><i class="fa-solid fa-chart-pie"></i><span>Dashboard</span></a></li>
+                    <li class="sidebar-item"><a href="/formularioUsuarios"><i class="fa-solid fa-users"></i><span>Gestión de Usuarios</span></a></li>
+                    <li class="sidebar-item"><a href="/formularioRopa"><i class="fa-solid fa-shirt"></i><span>Gestión de Productos</span></a></li>
+                    <li class="sidebar-item"><a href="/reponer"><i class="fa-solid fa-box"></i><span>Inventario</span></a></li>
+                    <li class="sidebar-item active"><a href="/pedidos"><i class="fa-solid fa-receipt"></i><span>Gestión de Pedidos</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="dashboard-main">
+            <div class="dashboard-header">
+                <div class="page-title">
+                    <h1><i class="fa-solid fa-receipt"></i> Gestión de Pedidos</h1>
+                    <p>Administrar y hacer seguimiento de todos los pedidos</p>
+                </div>
+                <div class="dashboard-actions">
+                    <button class="action-btn secondary" onclick="location.reload()"><i class="fa-solid fa-refresh"></i> Actualizar</button>
+                    <button class="action-btn primary"><i class="fa-solid fa-download"></i> Exportar</button>
+                </div>
+            </div>
+
+            
+            <div class="metrics-grid">
+                <div class="metric-card orders-today">
+                    <div class="metric-icon"><i class="fa-solid fa-calendar-day"></i></div>
+                    <div class="metric-content">
+                        <div class="metric-value" th:text="${ventasHoy != null ? ventasHoy : '0'}">0</div>
+                        <div class="metric-label">Pedidos Hoy</div>
+                    </div>
+                </div>
+                <div class="metric-card pending-orders">
+                    <div class="metric-icon"><i class="fa-solid fa-clock"></i></div>
+                    <div class="metric-content">
+                        <div class="metric-value" th:text="${pedidosPendientes != null ? pedidosPendientes : '0'}">0</div>
+                        <div class="metric-label">Pendientes / Confirmados</div>
+                    </div>
+                </div>
+                <div class="metric-card completed-orders">
+                    <div class="metric-icon"><i class="fa-solid fa-check-circle"></i></div>
+                    <div class="metric-content">
+                        <div class="metric-value" th:text="${pedidosEntregados != null ? pedidosEntregados : '0'}">0</div>
+                        <div class="metric-label">Pedidos Entregados</div>
+                    </div>
+                </div>
+                <div class="metric-card total-revenue">
+                    <div class="metric-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+                    <div class="metric-content">
+                        <div class="metric-value" th:text="'$' + ${totalIngresos != null ? #numbers.formatDecimal(totalIngresos, 0, 'COMMA', 0, 'POINT') : '0'}">$0</div>
+                        <div class="metric-label">Ingresos por Ventas</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de pedidos -->
+            <section class="tabla-pedidos">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-table"></i> Todos los Pedidos</h2>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="orders-table" id="ordersTable">
+                        <thead>
+                            <tr>
+                                <th><i class="fa-solid fa-hashtag"></i> ID Pedido</th>
+                                <th><i class="fa-solid fa-user"></i> Cliente</th>
+                                <th><i class="fa-solid fa-calendar"></i> Fecha</th>
+                                <th><i class="fa-solid fa-flag"></i> Estado</th>
+                                <th><i class="fa-solid fa-truck"></i> Guía</th>
+                                <th><i class="fa-solid fa-coins"></i> Total</th>
+                                <th><i class="fa-solid fa-tools"></i> Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                            <tr th:if="${#lists.isEmpty(ventas)}" class="empty-row">
+                                <td colspan="7" style="text-align: center; padding: 30px;">
+                                    <i class="fa-solid fa-inbox"></i> No hay pedidos registrados
+                                </td>
+                            </tr>
+                            <tr th:each="venta : ${ventas}" class="order-row" th:attr="data-status=${venta.estado.name().toLowerCase()}">
+                                <td class="order-id"><span th:text="'EB-' + ${venta.ventaId}"></span></td>
+                                <td class="client-name" th:text="${venta.cliente.nombre}"></td>
+                                <td class="order-date" th:text="${#temporals.format(venta.fechaCreacion, 'dd/MM/yyyy HH:mm')}"></td>
+                                <td class="order-status">
+                                    <span th:switch="${venta.estado.name()}" class="status-badge" th:classappend="${'status-' + venta.estado.name().toLowerCase()}">
+                                        <i th:switch="${venta.estado.name()}">
+                                            <i th:case="'PENDIENTE'" class="fa-solid fa-clock"></i>
+                                            <i th:case="'CONFIRMADO'" class="fa-solid fa-check"></i>
+                                            <i th:case="'EN_PREPARACION'" class="fa-solid fa-box"></i>
+                                            <i th:case="'ENVIADO'" class="fa-solid fa-truck"></i>
+                                            <i th:case="'ENTREGADO'" class="fa-solid fa-check-circle"></i>
+                                            <i th:case="'CANCELADO'" class="fa-solid fa-times-circle"></i>
+                                            <i th:case="*" class="fa-solid fa-cog"></i>
+                                        </i>
+                                        <span th:text="${venta.estado.name()}"></span>
+                                    </span>
+                                </td>
+                                <td class="guide-number" th:text="${venta.numeroGuia != null ? venta.numeroGuia : 'Pendiente'}"></td>
+                                <td class="order-total">
+                                    <strong th:text="'$' + ${#numbers.formatDecimal(venta.total, 0, 'COMMA', 0, 'POINT')}"></strong>
+                                </td>
+                                <td class="actions">
+                                    <div class="action-buttons">
+                                        <a th:href="@{'/pedidos/' + ${venta.ventaId} + '/detalles'}" class="btn-view" title="Ver Detalles">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
+                                        <button class="btn-edit" title="Editar Estado" onclick="editarEstado()">
+                                            <i class="fa-solid fa-edit"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginación -->
+                <div class="pagination" id="paginationContainer">
+                    <button class="page-link" id="prevBtnOrders" onclick="previousPageOrders()">
+                        <i class="fa-solid fa-chevron-left"></i>
+                        Anterior
+                    </button>
+
+                    <span class="page-info">
+                        <i class="fa-solid fa-file-alt"></i>
+                        Página <span id="currentPageOrders">1</span> de <span id="totalPagesOrders">1</span>
+                    </span>
+
+                    <button class="page-link" id="nextBtnOrders" onclick="nextPageOrders()">
+                        Siguiente
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Sobre Nosotros</h3>
+                <p>Panel administrativo de Ebisu para gestión de pedidos y ventas.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Enlaces</h3>
+                <ul>
+                    <li><a href="/vistaAdmin">Dashboard</a></li>
+                    <li><a href="/formularioUsuarios">Usuarios</a></li>
+                    <li><a href="/formularioRopa">Productos</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contacto</h3>
+                <p>Panel Administrativo Ebisu 2025</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Ebisu. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Variables de paginación para pedidos
+        const ITEMS_PER_PAGE_ORDERS = 10;
+        let currentPageOrders = 1;
+        let tableRowsOrders = [];
+        let totalPagesOrders = 1;
+
+        function initPaginationOrders() {
+            const ordersTableBody = document.getElementById('ordersTableBody');
+            
+            if (!ordersTableBody) {
+                console.error('ordersTableBody no encontrado');
+                return;
+            }
+            
+            // No paginar si hay fila de "sin pedidos"
+            const emptyRow = ordersTableBody.querySelector('.empty-row');
+            if (emptyRow) {
+                document.getElementById('paginationContainer').style.display = 'none';
+                return;
+            }
+            
+            tableRowsOrders = Array.from(ordersTableBody.querySelectorAll('tr')).filter(row => !row.classList.contains('empty-row'));
+            totalPagesOrders = Math.ceil(tableRowsOrders.length / ITEMS_PER_PAGE_ORDERS);
+            
+            console.log('Total de pedidos:', tableRowsOrders.length, 'Total páginas:', totalPagesOrders);
+            
+            if (totalPagesOrders > 1) {
+                document.getElementById('paginationContainer').style.display = 'flex';
+                displayPageOrders(1);
+            } else {
+                document.getElementById('paginationContainer').style.display = 'none';
+            }
+        }
+
+        function displayPageOrders(pageNum) {
+            if (tableRowsOrders.length === 0) return;
+            
+            const startIdx = (pageNum - 1) * ITEMS_PER_PAGE_ORDERS;
+            const endIdx = startIdx + ITEMS_PER_PAGE_ORDERS;
+
+            tableRowsOrders.forEach((row, idx) => {
+                if (idx >= startIdx && idx < endIdx) {
+                    row.classList.add('visible');
+                } else {
+                    row.classList.remove('visible');
+                }
+            });
+
+            currentPageOrders = pageNum;
+            document.getElementById('currentPageOrders').textContent = pageNum;
+            document.getElementById('totalPagesOrders').textContent = totalPagesOrders;
+            
+            const prevBtn = document.getElementById('prevBtnOrders');
+            const nextBtn = document.getElementById('nextBtnOrders');
+            
+            if (prevBtn) prevBtn.disabled = pageNum <= 1;
+            if (nextBtn) nextBtn.disabled = pageNum >= totalPagesOrders;
+        }
+
+        function nextPageOrders() {
+            if (currentPageOrders < totalPagesOrders) {
+                displayPageOrders(currentPageOrders + 1);
+            }
+        }
+
+        function previousPageOrders() {
+            if (currentPageOrders > 1) {
+                displayPageOrders(currentPageOrders - 1);
+            }
+        }
+
+        function editarEstado() {
+            alert('Función de edición de estado en desarrollo');
+        }
+
+        window.addEventListener('DOMContentLoaded', function() {
+            initPaginationOrders();
+        });
+
+        window.addEventListener('load', function() {
+            const navbar = document.getElementById('scrollNavbar');
+            if (navbar) {
+                navbar.classList.add('visible');
+            }
+        });
+    </script>
+    <script src="/js/header.js"></script>
+</body>
+
+</html>
