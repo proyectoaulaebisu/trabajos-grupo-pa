@@ -54,13 +54,13 @@ public class DataLoader implements CommandLineRunner {
             List<ProductoModel> productosGuardados = generarProductos(50);
 
             // 2. Generar Clientes y sus Carritos (vacíos inicialmente)
-            List<ClientesModel> clientesGuardados = generarClientesYCarritos(100);
+            List<ClientesModel> clientesGuardados = generarClientesYCarritos(200);
 
             // 3. Poblar algunos carritos con productos
             generarCarritosConProductos(clientesGuardados, productosGuardados);
             
             // 4. Generar el historial de Ventas y sus Detalles
-            generarVentasYDetalles(150, clientesGuardados, productosGuardados);
+            generarVentasYDetalles(800, clientesGuardados, productosGuardados);
 
             // 5. Generar Usuarios del sistema
             generarUsuarios(10);
