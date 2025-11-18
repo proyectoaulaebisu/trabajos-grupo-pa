@@ -1,28 +1,15 @@
 version: "3.8"
 
 services:
-  mysql-db:
-    image: mysql:8.1
-    container_name: mysql-db
-    environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: ebisubd
-    ports:
-      - "3306:3306"
-    volumes:
-      - mysql-data:/var/lib/mysql
-
   springboot-app:
     build: .
-    container_name: springboot-app
+    container_name: ebisu-app
     ports:
-      - "8081:8081"
-    depends_on:
-      - mysql-db
+      - "8080:8080"
     environment:
-      SPRING_DATASOURCE_URL: "jdbc:sqlserver://ebisuserver.database.windows.net:1433;database=Ebisu's-DataBase;encrypt=true;trustServerCertificate=false;"
-      SPRING_DATASOURCE_USERNAME: Ebisu-Admin@ebisuserver
-      SPRING_DATASOURCE_PASSWORD: SuperUser1
-
-volumes:
-  mysql-data:
+      SPRING_DATASOURCE_URL: "jdbc:sqlserver://ebisuserver.database.windows.net:1433;database=Ebisu's-DataBase;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=60;connect Timeout=60;responseTimeout=60;"
+      SPRING_DATASOURCE_USERNAME: "Ebisu-Admin@ebisuserver"
+      SPRING_DATASOURCE_PASSWORD: "SuperUser1"
+      SPRING_DATASOURCE_DRIVERCLASSNAME: "com.microsoft.sqlserver.jdbc.SQLServerDriver"
+      SPRING_JPA_HIBERNATE_DDL_AUTO: "validate"
+    restart: unless-stopped
