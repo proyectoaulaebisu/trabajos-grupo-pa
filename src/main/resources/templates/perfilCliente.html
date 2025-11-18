@@ -2,335 +2,243 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mi Perfil || Ebisu</title>
+
     <link rel="stylesheet" href="/css/Main.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        .perfil-container {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 20px;
-            font-family: 'Sour Gummy', sans-serif;
-        }
-
-        .perfil-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 40px;
-            padding-bottom: 20px;
-            border-bottom: 2px solid #ddd;
-        }
-
-        .perfil-info h1 {
-            color: #333;
-            margin: 0;
-            font-size: 2em;
-        }
-
-        .saldo-info {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px 30px;
-            border-radius: 10px;
-            text-align: center;
-            min-width: 250px;
-        }
-
-        .saldo-info h3 {
-            margin: 0;
-            font-size: 0.9em;
-            opacity: 0.9;
-        }
-
-        .saldo-info p {
-            margin: 10px 0 0 0;
-            font-size: 2em;
-            font-weight: bold;
-        }
-
-        .pedidos-section h2 {
-            color: #333;
-            margin-top: 40px;
-            margin-bottom: 20px;
-            font-size: 1.8em;
-        }
-
-        .pedidos-table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-
-        .pedidos-table thead {
-            background: #667eea;
-            color: white;
-        }
-
-        .pedidos-table th {
-            padding: 15px;
-            text-align: left;
-            font-weight: bold;
-            font-size: 0.95em;
-        }
-
-        .pedidos-table td {
-            padding: 15px;
-            border-bottom: 1px solid #eee;
-        }
-
-        .pedidos-table tbody tr:hover {
-            background: #f9f9f9;
-        }
-
-        .numero-guia {
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-            color: #667eea;
-        }
-
-        .estado-badge {
-            display: inline-block;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 0.85em;
-            font-weight: bold;
-            text-transform: uppercase;
-        }
-
-        .estado-pendiente {
-            background: #ffd89b;
-            color: #856404;
-        }
-
-        .estado-confirmado {
-            background: #b3d9ff;
-            color: #004085;
-        }
-
-        .estado-enviado {
-            background: #c3e6cb;
-            color: #155724;
-        }
-
-        .estado-entregado {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .estado-cancelado {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .fecha {
-            font-size: 0.9em;
-            color: #666;
-        }
-
-        .total-pedido {
-            font-weight: bold;
-            color: #333;
-            font-size: 1.1em;
-        }
-
-        .sin-pedidos {
-            text-align: center;
-            padding: 40px;
-            background: #f9f9f9;
-            border-radius: 8px;
-            color: #999;
-        }
-
-        .sin-pedidos i {
-            font-size: 3em;
-            color: #ddd;
-            margin-bottom: 20px;
-        }
-
-        .nav-link {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #667eea;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .nav-link:hover {
-            text-decoration: underline;
-        }
-
-        .action-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            cursor: pointer;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            font-size: 0.9rem;
-        }
-
-        .action-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
-
-        @media (max-width: 768px) {
-            .perfil-header {
-                flex-direction: column;
-                gap: 20px;
-            }
-
-            .saldo-info {
-                width: 100%;
-            }
-
-            .pedidos-table {
-                font-size: 0.9em;
-            }
-
-            .pedidos-table th,
-            .pedidos-table td {
-                padding: 10px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="/css/PerfilCliente.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
 </head>
 
-<body class="navbar-active">
-    <header class="catalog-header">
-        <div class="logo">
-            <img src="/img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
-            <span class="logo-text">EBISU</span>
+<body>
+
+
+    <nav class="navbar-scroll visible" id="scrollNavbar">
+        <a href="/Menu_Inicio" class="logo-small">EBISU</a>
+        <ul class="nav-links">
+            <li><a href="/Menu_Inicio">Inicio</a></li>
+            <li><a href="/catalogo">Catálogo</a></li>
+            <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Carrito</a></li>
+            <li sec:authorize="hasAnyRole('Administrador','Asesor')"><a href="/vistaAdmin">Administrar</a></li>
+            <li sec:authorize="isAnonymous()"><a href="/login">Acceder</a></li>
+        </ul>
+        <div class="nav-icons">
+            <i class="fa-solid fa-user"></i>
+            <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
+                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
+            </form>
         </div>
-        <nav class="header_nav">
-            <ul class="nav-ul">
-                <li class="nav-item">
-                    <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
-                </li>
-                <li class="nav-item">
-                    <a href="/catalogo"><i class="fa-solid fa-store"></i> Catálogo</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasRole('Cliente')">
-                    <a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a>
-                </li>
-                <li class="nav-item active" sec:authorize="hasRole('Cliente')">
-                    <a href="/perfil"><i class="fa-solid fa-user"></i> Mi Perfil</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasAnyRole('Administrador','Asesor')">
-                    <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
-                </li>
-                <li sec:authorize="isAuthenticated()">
-                    <form th:action="@{/logout}" method="post" style="display:inline;">
-                        <button type="submit"
-                            style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;">
-                            <i class="fa-solid fa-right-to-bracket"></i> Logout
-                        </button>
-                    </form>
-                </li>
-            </ul>
-        </nav>
-    </header>
-
-    <div class="perfil-container">
-        <a href="/Menu_Inicio" class="nav-link"><i class="fa-solid fa-arrow-left"></i> Volver al inicio</a>
-
-        <!-- Header con información básica -->
-        <div class="perfil-header">
-            <div class="perfil-info">
-                <h1 th:text="'Hola, ' + ${nombre}">Hola, Usuario</h1>
-                <p th:text="${email}">email@ejemplo.com</p>
-            </div>
-            <div class="saldo-info">
-                <h3>Saldo Disponible</h3>
-                <p th:text="'$' + ${#numbers.formatDecimal(saldo, 0, 'COMMA', 0, 'POINT')}">$0</p>
-            </div>
+    </nav>
+    <div class="profile-container">
+        <div class="profile-header">
+            <h1>Mi Perfil</h1>
+            <p>Gestiona tu información personal</p>
         </div>
 
-        <!-- Sección de Pedidos -->
-        <div class="pedidos-section">
-            <h2><i class="fa-solid fa-box"></i> Mis Pedidos</h2>
+        <div class="profile-layout">
+            <!-- SIDEBAR IZQUIERDO - Datos del Perfil -->
+            <aside class="profile-sidebar">
+                <div class="profile-card">
+                    <!-- Avatar y nombre -->
+                    <div class="profile-top">
+                        <div class="profile-avatar">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <h2 th:text="${nombre}">Nombre Cliente</h2>
+                        <p th:text="${email}">correo@ejemplo.com</p>
+                    </div>
 
-            <!-- Tabla de Pedidos -->
-            <div th:if="${pedidos != null and pedidos.size() > 0}">
-                <table class="pedidos-table">
-                    <thead>
-                        <tr>
-                            <th>Número de Guía</th>
-                            <th>Fecha</th>
-                            <th>Estado</th>
-                            <th>Total</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="pedido : ${pedidos}">
-                            <td>
-                                <span class="numero-guia" th:text="${pedido.numeroGuia}">EBISU-20251115000000-000001</span>
-                            </td>
-                            <td>
-                                <span class="fecha" th:text="${#temporals.format(pedido.fechaCreacion, 'dd/MM/yyyy HH:mm')}">01/01/2025 10:30</span>
-                            </td>
-                            <td>
-                                <span class="estado-badge" 
-                                    th:classappend="${'estado-' + pedido.estado.name().toLowerCase()}"
-                                    th:text="${pedido.estado.name()}">
-                                    PENDIENTE
-                                </span>
-                            </td>
-                            <td>
-                                <span class="total-pedido" th:text="'$' + ${#numbers.formatDecimal(pedido.total, 0, 'COMMA', 0, 'POINT')}">$0</span>
-                            </td>
-                            <td>
-                                <a th:href="'/pedidosCliente/' + ${pedido.ventaId}" class="action-btn btn-view" title="Ver Detalle"><i class="fa-solid fa-eye"></i></a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+                    <!-- Información Personal -->
+                    <div class="profile-content">
+                        <div class="info-section">
+                            <h3><i class="fa-solid fa-user-circle"></i> Información Personal</h3>
+                            <div class="info-grid">
+                                <div class="info-item full">
+                                    <label>Nombre</label>
+                                    <p th:text="${nombre}">-</p>
+                                </div>
+                                <div class="info-item full">
+                                    <label>Correo Electrónico</label>
+                                    <p th:text="${email}">-</p>
+                                </div>
+                            </div>
+                        </div>
 
-            <!-- Mensaje si no hay pedidos -->
-            <div th:if="${pedidos == null or pedidos.size() == 0}" class="sin-pedidos">
-                <i class="fa-solid fa-inbox"></i>
-                <h3>No tienes pedidos aún</h3>
-                <p>¡Explora nuestro catálogo y realiza tu primera compra!</p>
-                <a href="/catalogo" class="nav-link"><i class="fa-solid fa-arrow-right"></i> Ir al catálogo</a>
-            </div>
+                        <!-- Información de Cuenta -->
+                        <div class="info-section">
+                            <h3><i class="fa-solid fa-wallet"></i> Información de Cuenta</h3>
+                            <div class="info-grid">
+                                <div class="info-item full">
+                                    <label>Saldo Disponible</label>
+                                    <p th:text="'$' + ${#numbers.formatDecimal(saldo, 1, 'COMMA', 2, 'POINT')}">$0.00</p>
+                                </div>
+                                <div class="info-item full">
+                                    <label>Estado</label>
+                                    <p>Activo</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Acciones -->
+                        <div class="profile-actions">
+                            <button class="btn btn-secondary" onclick="alert('Editar perfil - Próximamente')">
+                                <i class="fa-solid fa-pen"></i> Editar Perfil
+                            </button>
+                            <form th:action="@{/logout}" method="post" style="flex: 1;">
+                                <button type="submit" class="btn btn-danger" style="width: 100%;">
+                                    <i class="fa-solid fa-sign-out-alt"></i> Cerrar Sesión
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- CONTENIDO DERECHO - Pedidos -->
+            <main class="profile-main">
+                <div class="profile-card">
+                    <div class="profile-content">
+                        <div class="info-section">
+                            <h3><i class="fa-solid fa-receipt"></i> Mis Pedidos</h3>
+                            
+                            <!-- Tabla de Pedidos si existen -->
+                            <div th:if="${pedidos != null and pedidos.size() > 0}" class="pedidos-table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Número de Guía</th>
+                                            <th>Fecha</th>
+                                            <th>Estado</th>
+                                            <th>Total</th>
+                                            <th>Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="pedido : ${pedidos}">
+                                            <td><span class="numero-guia" th:text="${pedido.numeroGuia}">EBISU-000001</span></td>
+                                            <td th:text="${#temporals.format(pedido.fechaCreacion, 'dd/MM/yyyy HH:mm')}">01/01/2025</td>
+                                            <td>
+                                                <span class="estado-badge" 
+                                                    th:classappend="${'estado-' + pedido.estado.name().toLowerCase()}"
+                                                    th:text="${pedido.estado.name()}">
+                                                    PENDIENTE
+                                                </span>
+                                            </td>
+                                            <td><span class="total-pedido" th:text="'$' + ${#numbers.formatDecimal(pedido.total, 0, 'COMMA', 0, 'POINT')}">$0</span></td>
+                                            <td>
+                                                <a th:href="'/detalleMiPedido/' + ${pedido.ventaId}" class="action-btn" title="Ver Detalle">
+                                                    <i class="fa-solid fa-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Mensaje si no hay pedidos -->
+                            <div th:if="${pedidos == null or pedidos.size() == 0}" class="sin-pedidos">
+                                <i class="fa-solid fa-inbox"></i>
+                                <h3>No tienes pedidos aún</h3>
+                                <p>¡Explora nuestro catálogo y realiza tu primera compra!</p>
+                                <a href="/catalogo" class="link-catalogo">
+                                    <i class="fa-solid fa-arrow-right"></i> Ir al catálogo
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
         </div>
     </div>
 
-    <footer class="footer" style="margin-top: 60px;">
+    <footer class="footer">
         <div class="footer-container">
-            <div class="footer-section">
-                <h3>EBISU</h3>
-                <p>Tu tienda de confianza</p>
+            <div class="footer-content">
+                <!-- Logo y descripción -->
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <img src="/img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="footer-logo-img" />
+                        <h3>EBISU</h3>
+                    </div>
+                    <p class="footer-description">
+                        Descubre la elegancia femenina con nuestra exclusiva colección de moda. 
+                        Cada prenda cuenta una historia de estilo y sofisticación.
+                    </p>
+                    <div class="footer-social">
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-pinterest"></i></a>
+                    </div>
+                </div>
+
+                <!-- Enlaces rápidos -->
+                <div class="footer-section">
+                    <h4>Navegación</h4>
+                    <ul class="footer-links">
+                        <li><a href="/Menu_Inicio">Inicio</a></li>
+                        <li><a href="/catalogo">Catálogo</a></li>
+                        <li sec:authorize="hasRole('Cliente')"><a href="/carrito">Mi Carrito</a></li>
+                        <li sec:authorize="hasRole('Cliente')"><a href="/misPedidos">Mis Pedidos</a></li>
+                        <li sec:authorize="isAnonymous()"><a href="/login">Iniciar Sesión</a></li>
+                    </ul>
+                </div>
+
+                <!-- Categorías -->
+                <div class="footer-section">
+                    <h4>Categorías</h4>
+                    <ul class="footer-links">
+                        <li><a href="/catalogo">Blusas</a></li>
+                        <li><a href="/catalogo">Faldas</a></li>
+                        <li><a href="/catalogo">Pantalones</a></li>
+                        <li><a href="/catalogo">Vestidos</a></li>
+                        <li><a href="/catalogo">Accesorios</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contacto -->
+                <div class="footer-section">
+                    <h4>Contacto</h4>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Calle de la Moda 123<br>Madrid, España</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <span>+34 900 123 456</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>info@ebisu.com</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="footer-section">
-                <h4>Enlaces Útiles</h4>
-                <ul>
-                    <li><a href="/catalogo">Catálogo</a></li>
-                    <li><a href="/Menu_Inicio">Inicio</a></li>
-                </ul>
-            </div>
-            <div class="footer-section">
-                <h4>Contacto</h4>
-                <p>Email: contacto@ebisu.com</p>
-                <p>Teléfono: +57 123 456 7890</p>
+
+            <!-- Línea divisoria -->
+            <div class="footer-divider"></div>
+
+            <!-- Footer bottom -->
+            <div class="footer-bottom">
+                <div class="footer-bottom-left">
+                    <p>&copy; 2024 EBISU. Todos los derechos reservados.</p>
+                </div>
+                <div class="footer-bottom-right">
+                    <a href="#">Política de Privacidad</a>
+                    <a href="#">Términos y Condiciones</a>
+                    <a href="#">Cookies</a>
+                </div>
             </div>
         </div>
     </footer>
+
+    <script src="/js/header.js"></script>
 </body>
 
-</html>
 </html>

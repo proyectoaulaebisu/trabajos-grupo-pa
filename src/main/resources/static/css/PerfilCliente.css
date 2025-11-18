@@ -1,0 +1,452 @@
+/* Paleta de colores Ebisu */
+:root {
+    --primary-coral: #FF6B8A;
+    --accent-coral: #FF8FA3;
+    --light-pink: #FFF0F3;
+    --dark-coral: #E55A7A;
+    --neutral-white: #FFFFFF;
+    --neutral-gray: #F8F9FA;
+    --neutral-light: #FAFBFC;
+    --text-dark: #2C3E50;
+    --text-light: #6C757D;
+}
+
+/* Mostrar navbar en perfil cliente */
+.navbar-scroll {
+    position: fixed !important;
+    top: 0 !important;
+    display: flex !important;
+}
+
+body {
+    font-family: 'Sour Gummy', sans-serif;
+    background: var(--neutral-white);
+    color: var(--text-dark);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+/* Estilo elegante Gucci - Minimalista */
+.profile-container {
+    max-width: 1400px;
+    margin: 100px auto 40px;
+    padding: 0 20px;
+}
+
+/* Layout de dos columnas */
+.profile-layout {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 30px;
+    align-items: start;
+}
+
+.profile-sidebar {
+    position: sticky;
+    top: 100px;
+}
+
+.profile-main {
+    grid-column: 2;
+}
+
+.profile-header {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.profile-header h1 {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--primary-coral);
+    margin-bottom: 1rem;
+    position: relative;
+}
+.profile-header h1 ::after {
+    content: '';
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: var(--gradient-coral);
+    border-radius: 2px;
+}
+
+
+.profile-header p {
+    color: var(--text-light);
+    font-size: 0.95em;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 8px;
+}
+
+.profile-card {
+    background: var(--neutral-white);
+    border: 1px solid rgba(255, 107, 138, 0.1);
+    overflow: hidden;
+}
+
+.profile-top {
+    background: linear-gradient(135deg, var(--primary-coral), var(--accent-coral));
+    padding: 40px 20px;
+    text-align: center;
+    color: white;
+    position: relative;
+}
+
+.profile-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5em;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.profile-top h2 {
+    margin: 0;
+    font-size: 1.6em;
+    font-weight: 300;
+    letter-spacing: 1px;
+}
+
+.profile-top p {
+    margin: 8px 0 0 0;
+    opacity: 0.95;
+    font-size: 0.85em;
+    letter-spacing: 0.5px;
+}
+
+.profile-content {
+    padding: 30px;
+}
+
+.info-section {
+    margin-bottom: 25px;
+}
+
+.info-section:last-child {
+    margin-bottom: 0;
+}
+
+.info-section h3 {
+    color: var(--text-dark);
+    font-size: 0.95em;
+    margin: 0 0 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255, 107, 138, 0.2);
+    padding-bottom: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.info-section h3 i {
+    font-size: 1.1em;
+    color: var(--primary-coral);
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+}
+
+.info-item {
+    background: var(--light-pink);
+    padding: 15px;
+    border: none;
+    border-left: 3px solid var(--primary-coral);
+}
+
+.info-item label {
+    display: block;
+    color: var(--text-light);
+    font-size: 0.75em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.info-item p {
+    margin: 0;
+    color: var(--text-dark);
+    font-weight: 500;
+    font-size: 0.9em;
+}
+
+.info-item.full {
+    grid-column: 1 / -1;
+}
+
+/* Tabla de pedidos - Estilo elegante */
+.pedidos-table-wrapper {
+    margin-top: 25px;
+    overflow-x: auto;
+}
+
+.pedidos-table-wrapper table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--neutral-white);
+}
+
+.pedidos-table-wrapper thead {
+    background: rgba(255, 107, 138, 0.08);
+    border-top: 2px solid var(--primary-coral);
+    border-bottom: 2px solid var(--primary-coral);
+}
+
+.pedidos-table-wrapper th {
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-dark);
+    font-size: 0.9em;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.pedidos-table-wrapper td {
+    padding: 15px;
+    border-bottom: 1px solid rgba(255, 107, 138, 0.1);
+    color: var(--text-dark);
+    font-size: 0.9em;
+}
+
+.pedidos-table-wrapper tbody tr:hover {
+    background: var(--light-pink);
+}
+
+.numero-guia {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    color: var(--primary-coral);
+    letter-spacing: 0.5px;
+}
+
+.estado-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.75em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.estado-pendiente {
+    background: rgba(255, 152, 0, 0.15);
+    color: #E65100;
+}
+
+.estado-confirmado {
+    background: rgba(76, 175, 80, 0.15);
+    color: #2E7D32;
+}
+
+.estado-enviado {
+    background: rgba(33, 150, 243, 0.15);
+    color: #1565C0;
+}
+
+.estado-entregado {
+    background: rgba(76, 175, 80, 0.15);
+    color: #2E7D32;
+}
+
+.estado-cancelado {
+    background: rgba(244, 67, 54, 0.15);
+    color: #C62828;
+}
+
+.total-pedido {
+    font-weight: 700;
+    color: var(--primary-coral);
+    font-size: 1em;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: var(--light-pink);
+    color: var(--primary-coral);
+    border: 1px solid rgba(255, 107, 138, 0.3);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: 0.85rem;
+}
+
+.action-btn:hover {
+    background: var(--primary-coral);
+    color: white;
+    transform: scale(1.1);
+}
+
+.sin-pedidos {
+    text-align: center;
+    padding: 50px 40px;
+    background: var(--light-pink);
+    color: var(--text-light);
+}
+
+.sin-pedidos i {
+    font-size: 3.5em;
+    color: rgba(255, 107, 138, 0.2);
+    margin-bottom: 15px;
+    display: block;
+}
+
+.sin-pedidos h3 {
+    margin: 15px 0 8px 0;
+    color: var(--text-dark);
+    font-size: 1.2em;
+}
+
+.sin-pedidos p {
+    margin: 0 0 15px 0;
+    font-size: 0.9em;
+}
+
+.sin-pedidos a {
+    color: var(--primary-coral);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.sin-pedidos a:hover {
+    opacity: 0.8;
+}
+
+.profile-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 107, 138, 0.15);
+}
+
+.btn {
+    flex: 1;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 2px;
+    font-size: 0.85em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-coral), var(--accent-coral));
+    color: white;
+    border: none;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 107, 138, 0.25);
+}
+
+.btn-secondary {
+    background: var(--neutral-white);
+    color: var(--text-dark);
+    border: 1.5px solid var(--primary-coral);
+}
+
+.btn-secondary:hover {
+    background: var(--light-pink);
+    border-color: var(--dark-coral);
+}
+
+.btn-danger {
+    background: var(--neutral-white);
+    color: #d32f2f;
+    border: 1.5px solid #d32f2f;
+}
+
+.btn-danger:hover {
+    background: #d32f2f;
+    color: white;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .profile-container {
+        margin: 70px auto 30px;
+    }
+
+    .profile-header h1 {
+        font-size: 2em;
+    }
+
+    .profile-layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .profile-sidebar {
+        position: static;
+        top: auto;
+    }
+
+    .profile-main {
+        grid-column: auto;
+    }
+
+    .profile-top {
+        padding: 30px 20px;
+    }
+
+    .profile-content {
+        padding: 20px;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .info-item {
+        padding: 12px;
+    }
+
+    .profile-actions {
+        gap: 8px;
+        padding-top: 15px;
+    }
+
+    .btn {
+        padding: 10px 12px;
+        font-size: 0.8em;
+    }
+
+    .pedidos-table-wrapper th,
+    .pedidos-table-wrapper td {
+        padding: 8px;
+        font-size: 0.8em;
+    }
+}

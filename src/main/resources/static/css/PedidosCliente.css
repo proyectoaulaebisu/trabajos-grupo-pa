@@ -1,0 +1,432 @@
+/* Mostrar navbar en pedidos cliente */
+.navbar-scroll {
+    position: fixed !important;
+    top: 0 !important;
+    display: flex !important;
+}
+
+/* Paleta de colores Ebisu */
+:root {
+    --primary-coral: #FF6B8A;
+    --accent-coral: #FF8FA3;
+    --light-pink: #FFF0F3;
+    --dark-coral: #E55A7A;
+    --neutral-white: #FFFFFF;
+    --text-dark: #2C3E50;
+    --text-light: #6C757D;
+}
+
+body {
+    font-family: 'Sour Gummy', sans-serif;
+    background: var(--neutral-white);
+    color: var(--text-dark);
+    line-height: 1.6;
+    padding-top: 70px;
+}
+
+/* Reset de estilos previos que conflictúen */
+header {
+    display: none !important;
+}
+
+.admin-container > .dashboard-main::before {
+    content: '';
+}
+
+/* Estilo elegante para pedidos */
+.admin-container {
+    max-width: 1400px;
+    margin: 100px auto 40px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 30px;
+    align-items: start;
+}
+
+.sidebar {
+    position: sticky;
+    top: 100px;
+    background: var(--neutral-white);
+    border: 1px solid rgba(255, 107, 138, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(255, 107, 138, 0.05);
+}
+
+.sidebar-header {
+    background: linear-gradient(135deg, var(--primary-coral), var(--accent-coral));
+    padding: 40px 20px;
+    text-align: center;
+    color: white;
+}
+
+.admin-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.profile-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5em;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    margin-bottom: 15px;
+    color: white;
+}
+
+.profile-info {
+    text-align: center;
+}
+
+.profile-info h3 {
+    margin: 0;
+    font-size: 1.3em;
+    font-weight: 300;
+    letter-spacing: 1px;
+}
+
+.profile-info p {
+    margin: 8px 0 0 0;
+    opacity: 0.95;
+    font-size: 0.85em;
+    letter-spacing: 0.5px;
+}
+
+.sidebar-nav {
+    padding: 0;
+}
+
+.sidebar-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sidebar-item {
+    margin: 0;
+    border-bottom: 1px solid rgba(255, 107, 138, 0.1);
+}
+
+.sidebar-item:last-child {
+    border-bottom: none;
+}
+
+.sidebar-item a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 20px;
+    color: var(--text-dark);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95em;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+}
+
+.sidebar-item a:hover {
+    background: var(--light-pink);
+    border-left-color: var(--primary-coral);
+    color: var(--primary-coral);
+}
+
+.sidebar-item.active a {
+    background: var(--light-pink);
+    color: var(--primary-coral);
+    border-left-color: var(--primary-coral);
+    font-weight: 600;
+}
+
+.sidebar-item i {
+    font-size: 1.1em;
+    color: var(--primary-coral);
+    width: 20px;
+    text-align: center;
+}
+
+.sidebar-item.active i {
+    color: var(--primary-coral);
+}
+
+/* Dashboard main */
+.dashboard-main {
+    background: var(--neutral-white);
+    border: 1px solid rgba(255, 107, 138, 0.1);
+    border-radius: 4px;
+    padding: 40px;
+    box-shadow: 0 2px 8px rgba(255, 107, 138, 0.05);
+}
+
+.dashboard-header {
+    margin-bottom: 40px;
+    border-bottom: 1px solid rgba(255, 107, 138, 0.2);
+    padding-bottom: 30px;
+}
+
+.page-title h1 {
+    margin: 0 0 8px 0;
+    font-size: 2.5em;
+    font-weight: 300;
+    letter-spacing: 2px;
+    color: var(--text-dark);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    text-transform: uppercase;
+}
+
+.page-title h1 i {
+    color: var(--primary-coral);
+    font-size: 2em;
+}
+
+.page-title p {
+    margin: 8px 0 0 0;
+    color: var(--text-light);
+    font-size: 0.95em;
+    letter-spacing: 0.5px;
+}
+
+/* Tabla de pedidos */
+.elegant-table-container {
+    margin-top: 30px;
+    overflow: hidden;
+    border-radius: 4px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.elegant-orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--neutral-white);
+    font-size: 0.95em;
+}
+
+.elegant-orders-table thead {
+    background: rgba(255, 107, 138, 0.08);
+    border-top: 2px solid var(--primary-coral);
+    border-bottom: 2px solid var(--primary-coral);
+}
+
+.elegant-orders-table th {
+    padding: 16px 15px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-dark);
+    font-size: 0.85em;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.elegant-orders-table th i {
+    margin-right: 8px;
+    color: var(--primary-coral);
+    font-size: 0.9em;
+}
+
+.elegant-orders-table td {
+    padding: 16px 15px;
+    border-bottom: 1px solid rgba(255, 107, 138, 0.1);
+    color: var(--text-dark);
+    font-size: 0.9em;
+}
+
+.elegant-orders-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.elegant-orders-table tbody tr:hover {
+    background: var(--light-pink);
+}
+
+.elegant-orders-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Estilos para celdas */
+.id-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--light-pink);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    color: var(--primary-coral);
+    font-family: 'Courier New', monospace;
+    font-size: 0.85em;
+    letter-spacing: 0.5px;
+}
+
+.id-badge i {
+    font-size: 0.9em;
+}
+
+.status-cell {
+    display: flex;
+    align-items: center;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-badge i {
+    font-size: 0.9em;
+}
+
+.status-pendiente {
+    background: rgba(255, 152, 0, 0.15);
+    color: #E65100;
+}
+
+.status-procesando,
+.status-confirmado {
+    background: rgba(76, 175, 80, 0.15);
+    color: #2E7D32;
+}
+
+.status-enviado {
+    background: rgba(33, 150, 243, 0.15);
+    color: #1565C0;
+}
+
+.status-entregado {
+    background: rgba(76, 175, 80, 0.15);
+    color: #2E7D32;
+}
+
+.status-cancelado {
+    background: rgba(244, 67, 54, 0.15);
+    color: #C62828;
+}
+
+.total-amount {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: var(--primary-coral);
+    font-size: 0.95em;
+}
+
+.total-amount i {
+    font-size: 0.85em;
+}
+
+.actions-cell {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 107, 138, 0.3);
+    background: var(--light-pink);
+    color: var(--primary-coral);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: 0.85rem;
+}
+
+.action-btn:hover {
+    background: var(--primary-coral);
+    color: white;
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(255, 107, 138, 0.3);
+}
+
+.btn-cancel {
+    border-color: #d32f2f;
+    color: #d32f2f;
+    background: rgba(211, 47, 47, 0.1);
+}
+
+.btn-cancel:hover {
+    background: #d32f2f;
+    color: white;
+    border-color: #d32f2f;
+}
+
+/* Alert styles */
+.alert {
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .admin-container {
+        grid-template-columns: 300px 1fr;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        margin: 70px auto 30px;
+    }
+
+    .sidebar {
+        position: static;
+        top: auto;
+    }
+
+    .dashboard-main {
+        padding: 20px;
+    }
+
+    .page-title h1 {
+        font-size: 1.6em;
+    }
+
+    .elegant-orders-table th,
+    .elegant-orders-table td {
+        padding: 10px;
+        font-size: 0.85em;
+    }
+
+    .sidebar-item a {
+        padding: 12px 15px;
+        font-size: 0.9em;
+    }
+}

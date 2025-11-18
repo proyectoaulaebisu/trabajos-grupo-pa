@@ -9,6 +9,8 @@
     <title>Catálogo || Ebisu</title>
     <link rel="stylesheet" href="/css/Main.css">
     <link rel="stylesheet" href="/css/Catalogo.css">
+    <link rel="stylesheet" href="/css/improved-components.css">
+    <link rel="stylesheet" href="/css/visual-polish.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,54 +28,6 @@
             <p th:text="${errorMessage}">Mensaje de error</p>
         </div>
     </div>
-
-    <!-- Header original (oculto) -->
-    <header class="catalog-header">
-        <div class="logo">
-            <img src="img/ImgIndex/LogoEbisu.png" alt="Logo Ebisu" class="logo-img" />
-            <span class="logo-text">EBISU</span>
-        </div>
-        <nav class="header_nav">
-            <ul class="nav-ul">
-                <li class="nav-item">
-                    <a href="/Menu_Inicio"><i class="fa-solid fa-house"></i> Inicio</a>
-                </li>
-                <li class="nav-item active">
-                    <a href="/catalogo"><i class="fa-solid fa-store"></i> Catálogo</a>
-                </li>
-
-                <!-- Solo mostrar carrito a clientes -->
-                <li class="nav-item" sec:authorize="hasRole('Cliente')">
-                    <a href="/carrito"><i class="fa-solid fa-cart-shopping"></i> Carrito</a>
-                </li>
-
-                <!-- Solo mostrar perfil a clientes autenticados -->
-                <li class="nav-item" sec:authorize="hasRole('Cliente')">
-                    <a href="/perfil"><i class="fa-solid fa-user"></i> Mi Perfil</a>
-                </li>
-
-                <!-- Mostrar botón de administración a admins o asesores -->
-                <li class="nav-item" sec:authorize="hasAnyRole('Administrador','Asesor')">
-                    <a href="/vistaAdmin"><i class="fa-solid fa-tools"></i> Administrar</a>
-                </li>
-
-                <!-- Mostrar Login solo si NO hay sesión -->
-                <li class="nav-item" sec:authorize="isAnonymous()">
-                    <a href="/login"><i class="fa-solid fa-circle-user"></i> Login</a>
-                </li>
-
-                <!-- Mostrar Logout solo si hay sesión -->
-                <li sec:authorize="isAuthenticated()">
-                    <form th:action="@{/logout}" method="post" style="display:inline;">
-                        <button type="submit"
-                            style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;">
-                            <i class="fa-solid fa-right-to-bracket"></i> Logout
-                        </button>
-                    </form>
-                </li>
-            </ul>
-        </nav>
-    </header>
 
     <!-- Navbar minimalista -->
     <nav class="navbar-scroll visible" id="scrollNavbar">
@@ -109,6 +63,11 @@
             <!-- Filtros y Categorías -->
             <aside class="catalog-sidebar">
                 <div class="filter-section">
+                    <h3>Buscar Productos</h3>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Busca por nombre...">
+                </div>
+
+                <div class="filter-section">
                     <h3>Filtrar por Categoría</h3>
                     <div class="category-filters">
                         <button class="filter-btn active" data-category="all">
@@ -131,17 +90,11 @@
                             <i class="ph-fill ph-dress"></i>
                             Vestidos
                         </button>
+                        <button class="filter-btn" data-category="calzado">
+                            <i class="fas fa-shoe-prints"></i>
+                            Calzado
+                        </button>
                     </div>
-                </div>
-
-                <div class="filter-section">
-                    <h3>Ordenar por</h3>
-                    <select class="sort-select">
-                        <option value="name">Nombre A-Z</option>
-                        <option value="price-low">Precio: Menor a Mayor</option>
-                        <option value="price-high">Precio: Mayor a Menor</option>
-                        <option value="newest">Más Recientes</option>
-                    </select>
                 </div>
 
                 <div class="filter-section">
@@ -327,14 +280,30 @@
     </footer>
 
     <script>
+        // Variables para paginación y filtros
+        let currentPage = 1;
+        const itemsPerPage = 12;
+        let allProducts = [];
+        let filteredProducts = [];
+        let searchTerm = '';
+        let currentCategory = 'all';
+        let maxPrice = 200000;
+
         // Modal script
         var modal = document.getElementById("errorModal");
         var span = document.getElementsByClassName("close")[0];
 
         window.onload = function () {
+            // Cargar todos los productos
+            allProducts = Array.from(document.querySelectorAll('.product-card'));
+            filteredProducts = [...allProducts];
+            
             if (modal) {
                 modal.style.display = "block";
             }
+            
+            // Inicializar paginación
+            updateDisplay();
         }
 
         if (span) {
@@ -349,34 +318,114 @@
             }
         }
 
-        // Filtros de categoría
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                // Remover active de todos los botones
-                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-                // Agregar active al botón clickeado
-                this.classList.add('active');
+        // Función maestra para filtrar
+        function updateDisplay() {
+            // Filtrar por categoría, precio y búsqueda
+            filteredProducts = allProducts.filter(product => {
+                const category = product.dataset.category || '';
+                const price = parseInt(product.dataset.price) || 0;
+                const productName = (product.querySelector('.product-name')?.textContent || '').toLowerCase();
                 
-                const category = this.dataset.category;
-                filterProducts(category);
+                const categoryMatch = currentCategory === 'all' || category === currentCategory;
+                const priceMatch = price <= maxPrice;
+                const searchMatch = productName.includes(searchTerm.toLowerCase());
+                
+                return categoryMatch && priceMatch && searchMatch;
             });
-        });
-
-        function filterProducts(category) {
-            const products = document.querySelectorAll('.product-card');
             
-            products.forEach(product => {
-                if (category === 'all' || product.dataset.category === category) {
-                    product.style.display = 'block';
+            // Reiniciar a página 1 y mostrar
+            currentPage = 1;
+            displayProducts();
+            
+            // Actualizar contador
+            document.querySelector('.results-count span').textContent = filteredProducts.length;
+        }
+
+        // Mostrar productos de la página actual
+        function displayProducts() {
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            
+            // Ocultar todos
+            allProducts.forEach(product => {
+                product.style.display = 'none';
+            });
+            
+            // Mostrar solo los de la página actual
+            filteredProducts.slice(startIndex, endIndex).forEach(product => {
+                product.style.display = 'block';
+            });
+            
+            updatePaginationButtons();
+        }
+
+        function updatePaginationButtons() {
+            const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+            const pageButtons = document.querySelectorAll('.page-numbers .page-btn');
+            const prevBtn = document.querySelector('.pagination .prev');
+            const nextBtn = document.querySelector('.pagination .next');
+            
+            pageButtons.forEach((btn, index) => {
+                const pageNum = index + 1;
+                if (pageNum <= totalPages) {
+                    btn.style.display = 'block';
+                    btn.textContent = pageNum;
+                    btn.classList.toggle('active', pageNum === currentPage);
                 } else {
-                    product.style.display = 'none';
+                    btn.style.display = 'none';
                 }
             });
             
-            // Actualizar contador
-            const visibleProducts = document.querySelectorAll('.product-card[style="display: block"], .product-card:not([style*="display: none"])').length;
-            document.querySelector('.results-count span').textContent = visibleProducts;
+            prevBtn.disabled = currentPage === 1;
+            nextBtn.disabled = currentPage === totalPages || totalPages === 0;
         }
+
+        // EVENT LISTENERS
+        
+        // Búsqueda en tiempo real
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            searchTerm = e.target.value;
+            updateDisplay();
+        });
+
+        // Botones de página
+        document.querySelectorAll('.page-numbers .page-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                currentPage = parseInt(this.textContent);
+                displayProducts();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // Botón anterior
+        document.querySelector('.pagination .prev').addEventListener('click', function() {
+            if (currentPage > 1) {
+                currentPage--;
+                displayProducts();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+
+        // Botón siguiente
+        document.querySelector('.pagination .next').addEventListener('click', function() {
+            const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                displayProducts();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+
+        // Filtros de categoría
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                currentCategory = this.dataset.category;
+                updateDisplay();
+            });
+        });
 
         // Controles de cantidad
         document.querySelectorAll('.qty-btn').forEach(btn => {
@@ -393,30 +442,15 @@
             });
         });
 
-        // Control de rango de precio
+        // Rango de precio
         const priceRange = document.getElementById('priceRange');
         const maxPriceDisplay = document.getElementById('maxPrice');
 
         priceRange.addEventListener('input', function() {
-            const value = this.value;
-            maxPriceDisplay.textContent = '$' + parseInt(value).toLocaleString();
-            
-            // Filtrar productos por precio
-            filterByPrice(value);
+            maxPrice = parseInt(this.value);
+            maxPriceDisplay.textContent = '$' + maxPrice.toLocaleString();
+            updateDisplay();
         });
-
-        function filterByPrice(maxPrice) {
-            const products = document.querySelectorAll('.product-card');
-            
-            products.forEach(product => {
-                const price = parseInt(product.dataset.price);
-                if (price <= maxPrice) {
-                    product.style.display = 'block';
-                } else {
-                    product.style.display = 'none';
-                }
-            });
-        }
 
         // Toggle de vista
         document.querySelectorAll('.view-btn').forEach(btn => {

@@ -181,21 +181,8 @@ public class VentaController {
     }
     
     // ------------------- VISTA DE PEDIDOS DEL CLIENTE -------------------
-    @GetMapping("pedidosCliente")
-    @PreAuthorize("hasRole('Cliente')")
-    public String verMisPedidos(@AuthenticationPrincipal Object user, Model model) {
-        ClientesModel cliente = authUtils.getCliente(user);
-        if (cliente == null) {
-            return "redirect:/login";
-        }
-
-        List<VentaModel> misVentas = ventaService.getVentasByCliente(cliente);
-        model.addAttribute("misPedidos", misVentas);
-        return "misPedidos";
-    }
-
     // ------------------- DETALLE DE UN PEDIDO ESPECÍFICO DEL CLIENTE -------------------
-    @GetMapping("/pedidosCliente/{ventaId}")
+    @GetMapping("/detalleMiPedido/{ventaId}")
     @PreAuthorize("hasRole('Cliente')")
     public String verDetalleMiPedido(@AuthenticationPrincipal Object user, @PathVariable Long ventaId, Model model, RedirectAttributes redirectAttributes) {
         ClientesModel cliente = authUtils.getCliente(user);
@@ -206,14 +193,14 @@ public class VentaController {
         Optional<VentaModel> optVenta = ventaService.getVentaById(ventaId);
         if (optVenta.isEmpty() || !optVenta.get().getCliente().getId().equals(cliente.getId())) {
             redirectAttributes.addFlashAttribute("errorMessage", "Pedido no encontrado o no te pertenece.");
-            return "redirect:/mis-pedidos";
+            return "redirect:/perfil";
         }
 
         model.addAttribute("venta", optVenta.get());
         return "detalleMiPedido";
     }
 
-        @PostMapping("/pedidosCliente/{ventaId}/cancelar")
+        @PostMapping("/detalleMiPedido/{ventaId}/cancelar")
     @PreAuthorize("hasRole('Cliente')")
     public String cancelarMiPedido(@AuthenticationPrincipal Object user, @PathVariable Long ventaId, RedirectAttributes redirectAttributes) {
         ClientesModel cliente = authUtils.getCliente(user);

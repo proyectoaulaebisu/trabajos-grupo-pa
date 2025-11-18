@@ -236,7 +236,7 @@ a {
     line-height: 1.6;
     max-width: 800px;
     margin: 0 auto;
-    font-style: italic;
+    font-family: 'Sour Gummy', sans-serif;
 }
 
 .collections-grid {
@@ -437,7 +437,6 @@ a {
 /* ---------- CATEGORÍAS Y PRODUCTOS ---------- */
 .container {
     display: grid;
-    grid-template-columns: 250px 1fr;
     gap: 2rem;
     padding: 2rem;
     max-width: 1400px;

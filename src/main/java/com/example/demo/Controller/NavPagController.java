@@ -58,7 +58,7 @@ public class NavPagController {
 
     @RequestMapping("/misPedidos")
     public String misPedidos() {
-        return "redirect:/pedidosCliente";
+        return "redirect:/perfil";
     }
 
 }
