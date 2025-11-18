@@ -127,7 +127,7 @@
                 <h1 style="font-size: 1.8rem; color: #333; margin-bottom: 8px;">Simulación de Pago</h1>
                 <p class="payment-description">Por favor verifica los detalles antes de confirmar</p>
                 <div class="payment-amount">
-                    $<span th:text="${#numbers.formatDecimal(carrito.costoCarrito, 0, 'COMMA', 2, 'POINT')}">0.00</span>
+                    $<span class="pago-total-amount" th:text="${#numbers.formatDecimal(totalConEnvio, 0, 'COMMA', 2, 'POINT')}">0.00</span>
                 </div>
                 <div class="payment-security">
                     <i class="fas fa-lock"></i>
@@ -169,29 +169,70 @@
                     <div style="display: grid; gap: 8px;">
                         <div style="display: flex; justify-content: space-between;">
                             <span style="color: #666;">Subtotal</span>
-                            <span style="color: #333;">$<span th:text="${#numbers.formatDecimal(carrito.costoCarrito, 0, 'COMMA', 2, 'POINT')}">0.00</span></span>
+                            <span style="color: #333;">$<span class="pago-subtotal" th:text="${#numbers.formatDecimal(carrito.costoCarrito, 0, 'COMMA', 2, 'POINT')}">0.00</span></span>
                         </div>
                         <div style="display: flex; justify-content: space-between;">
                             <span style="color: #666;">Envío</span>
-                            <span style="color: #4CAF50;">Gratis</span>
+                            <span style="color: #4CAF50;" class="pago-envio" th:text="${costoEnvio == 0 ? 'Gratis' : '$' + #numbers.formatDecimal(costoEnvio, 0, 'COMMA', 0, 'POINT')}">Gratis</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid #eee; margin-top: 8px; font-weight: 600;">
                             <span>Total</span>
-                            <span>$<span th:text="${#numbers.formatDecimal(carrito.costoCarrito, 0, 'COMMA', 2, 'POINT')}">0.00</span></span>
+                            <span>$<span class="pago-total-detail" th:text="${#numbers.formatDecimal(totalConEnvio, 0, 'COMMA', 2, 'POINT')}">0.00</span></span>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <form th:action="@{/procesar-venta}" method="post" style="display: flex; gap: 16px; margin-top: 24px;">
-                <button type="submit" class="btn-pagar" style="flex: 1; font-size: 1.1rem; padding: 16px;">
+            <div style="display: flex; gap: 16px; margin-top: 24px;">
+                <button type="button" class="btn-pagar" style="flex: 1; font-size: 1.1rem; padding: 16px;" onclick="mostrarModalTarjeta()">
                     <i class="fas fa-lock" style="margin-right: 8px;"></i>
                     Confirmar Pago
                 </button>
-                <a href="/factura" class="btn-seguir-comprando" style="padding: 16px; border-radius: 8px;">
+                <a href="/factura" class="btn-seguir-comprando" style="padding: 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
                     <i class="fas fa-arrow-left" style="margin-right: 8px;"></i>
                     Volver
                 </a>
+            </div>
+
+            <!-- Modal de Tarjeta de Crédito -->
+            <div id="tarjetaModal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);">
+                <div class="modal-content" style="background-color: #fefefe; margin: 10% auto; padding: 30px; border-radius: 8px; width: 90%; max-width: 500px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                    <span class="close" onclick="cerrarModalTarjeta()" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
+                    <h2 style="margin-top: 0; color: #333;">Información de Tarjeta</h2>
+                    
+                    <form id="formularioTarjeta" onsubmit="procesarPagoTarjeta(event)">
+                        <div class="form-group" style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; color: #333; font-weight: 500;">Número de Tarjeta</label>
+                            <input type="text" id="numeroTarjeta" placeholder="1234 5678 9012 3456" maxlength="19" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;" required>
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; color: #333; font-weight: 500;">Nombre en la Tarjeta</label>
+                            <input type="text" id="nombreTarjeta" placeholder="Juan Pérez" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;" required>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                            <div class="form-group">
+                                <label style="display: block; margin-bottom: 5px; color: #333; font-weight: 500;">Fecha (MM/YY)</label>
+                                <input type="text" id="fechaTarjeta" placeholder="MM/YY" maxlength="5" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label style="display: block; margin-bottom: 5px; color: #333; font-weight: 500;">CVV</label>
+                                <input type="text" id="cvvTarjeta" placeholder="123" maxlength="3" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;" required>
+                            </div>
+                        </div>
+
+                        <div id="mensajeError" style="color: #d32f2f; margin: 15px 0; display: none; padding: 10px; background-color: #ffebee; border-radius: 4px;"></div>
+                        
+                        <button type="submit" class="btn-pagar" style="width: 100%; margin-top: 20px; padding: 12px;">
+                            <i class="fas fa-lock"></i> Confirmar Pago
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <form id="procesarVentaForm" th:action="@{/procesar-venta}" method="post" style="display: none;">
+                <input type="hidden" id="shippingTypeInput" name="shippingType" value="standard">
             </form>
 
             <div class="secure-badge">
@@ -202,7 +243,85 @@
     </div>
 
     <script>
+        const clienteSaldo = [[${clienteSaldo}]];
+
+        function actualizarTotales() {
+            // Los totales ya vienen calculados del servidor, solo necesitamos asegurar que el envío esté configurado
+            const shippingType = sessionStorage.getItem('shippingType') || 'standard';
+            document.getElementById('shippingTypeInput').value = shippingType;
+        }
+
+        function mostrarModalTarjeta() {
+            document.getElementById('tarjetaModal').style.display = 'block';
+        }
+
+        function cerrarModalTarjeta() {
+            document.getElementById('tarjetaModal').style.display = 'none';
+            document.getElementById('mensajeError').style.display = 'none';
+            document.getElementById('formularioTarjeta').reset();
+        }
+
+        function procesarPagoTarjeta(event) {
+            event.preventDefault();
+            
+            // El total ya viene calculado del servidor, solo necesitamos comparar con el saldo
+            // Obtener total formateado del HTML
+            const totalText = document.querySelector('.pago-total-detail').textContent;
+            // Convertir formato colombiano a número
+            const total = parseFloat(totalText.replace(/\$/g, '').replace(/\./g, '').replace(/,/g, '.'));
+            
+            // Validar saldo
+            if (clienteSaldo < total) {
+                document.getElementById('mensajeError').textContent = 'No tiene saldo suficiente';
+                document.getElementById('mensajeError').style.display = 'block';
+                return false;
+            }
+            
+            // Validar número de tarjeta (solo formato básico)
+            const numeroTarjeta = document.getElementById('numeroTarjeta').value.replace(/\s/g, '');
+            if (numeroTarjeta.length < 13 || numeroTarjeta.length > 16 || isNaN(numeroTarjeta)) {
+                document.getElementById('mensajeError').textContent = 'Número de tarjeta inválido';
+                document.getElementById('mensajeError').style.display = 'block';
+                return false;
+            }
+            
+            // Validar fecha
+            const fechaTarjeta = document.getElementById('fechaTarjeta').value;
+            if (!/^\d{2}\/\d{2}$/.test(fechaTarjeta)) {
+                document.getElementById('mensajeError').textContent = 'Fecha inválida (formato: MM/YY)';
+                document.getElementById('mensajeError').style.display = 'block';
+                return false;
+            }
+            
+            // Validar CVV
+            const cvv = document.getElementById('cvvTarjeta').value;
+            if (!/^\d{3}$/.test(cvv)) {
+                document.getElementById('mensajeError').textContent = 'CVV inválido';
+                document.getElementById('mensajeError').style.display = 'block';
+                return false;
+            }
+            
+            // Si todo está bien, enviar formulario
+            cerrarModalTarjeta();
+            document.getElementById('procesarVentaForm').submit();
+        }
+
+        // Cerrar modal al hacer click fuera
+        window.onclick = function(event) {
+            const modal = document.getElementById('tarjetaModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
+            // Obtener el tipo de envío de sessionStorage y asignarlo al formulario
+            const shippingType = sessionStorage.getItem('shippingType') || 'standard';
+            document.getElementById('shippingTypeInput').value = shippingType;
+
+            // Actualizar totales según el envío seleccionado
+            actualizarTotales();
+
             const boxes = document.querySelectorAll('.payment-method-box');
             boxes.forEach(box => {
                 box.addEventListener('click', function() {
@@ -210,6 +329,16 @@
                     this.classList.add('selected');
                 });
             });
+
+            // Formatear número de tarjeta con espacios
+            const numeroTarjeta = document.getElementById('numeroTarjeta');
+            if (numeroTarjeta) {
+                numeroTarjeta.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\s/g, '');
+                    let formattedValue = value.replace(/(\d{4})/g, '$1 ').trim();
+                    e.target.value = formattedValue;
+                });
+            }
         });
     </script>
     <script src="/js/header.js"></script>

@@ -1,4 +1,4 @@
-/*package com.example.demo.Config;
+package com.example.demo.Config;
 
 import com.example.demo.Model.*;
 import com.example.demo.Repository.*;
@@ -51,16 +51,16 @@ public class DataLoader implements CommandLineRunner {
             System.out.println("Base de datos vacía. Poblando con datos de prueba...");
 
             // 1. Generar Productos y sus Tallas
-            List<ProductoModel> productosGuardados = generarProductos(10);
+            List<ProductoModel> productosGuardados = generarProductos(50);
 
             // 2. Generar Clientes y sus Carritos (vacíos inicialmente)
-            List<ClientesModel> clientesGuardados = generarClientesYCarritos(10);
+            List<ClientesModel> clientesGuardados = generarClientesYCarritos(100);
 
             // 3. Poblar algunos carritos con productos
             generarCarritosConProductos(clientesGuardados, productosGuardados);
             
             // 4. Generar el historial de Ventas y sus Detalles
-            generarVentasYDetalles(10, clientesGuardados, productosGuardados);
+            generarVentasYDetalles(150, clientesGuardados, productosGuardados);
 
             // 5. Generar Usuarios del sistema
             generarUsuarios(10);
@@ -269,4 +269,3 @@ public class DataLoader implements CommandLineRunner {
         System.out.println(cantidad + " usuarios del sistema generados.");
     }
 }
-*/

@@ -14,7 +14,9 @@
 </head>
 
 <body class="navbar-active">
-<nav class="navbar-scroll visible" id="scrollNavbar">
+    <!-- Navbar minimalista -->
+    
+    <nav class="navbar-scroll visible" id="scrollNavbar">
         <a href="/Menu_Inicio" class="logo-small">EBISU</a>
         
         <ul class="nav-links">
@@ -26,14 +28,18 @@
         </ul>
 
         <div class="nav-icons">
+            <i class="fa-solid fa-magnifying-glass"></i>
             <i class="fa-solid fa-user"></i>
+            <i class="fa-solid fa-bag-shopping" sec:authorize="hasRole('Cliente')"></i>
             <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
                 <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
             </form>
         </div>
     </nav>
 
-<div id="errorModal" class="modal" th:if="${errorMessage}">
+
+    <!-- Modal de Error Elegante -->
+    <div id="errorModal" class="modal" th:if="${errorMessage}">
         <div class="modal-content">
             <span class="close">&times;</span>
             <div class="modal-header">
@@ -58,14 +64,20 @@
         </div>
     </div>
 
+    <!-- Container Principal del Carrito -->
     <main class="cart-container">
+    
+
         <div class="container">
+            <!-- Header del Carrito -->
             <div class="cart-header">
                 <h1>Mi Carrito de Compras</h1>
                 <p class="cart-subtitle">Revisa tus artículos seleccionados</p>
             </div>
 
+            <!-- Contenido del Carrito -->
             <div class="cart-layout" th:if="${carritoProductos != null and !carritoProductos.isEmpty()}">
+                <!-- Lista de Productos -->
                 <div class="cart-items">
                     <div class="cart-items-header">
                         <h2>Artículos (<span th:text="${carritoProductos.size()}">0</span>)</h2>
@@ -105,7 +117,6 @@
                                         </button>
                                     </div>
                                     <input type="hidden" name="talla" th:value="${item.talla}" />
-                                    <input type="hidden" name="tallaCalzado" th:value="${item.tallaCalzado}" th:if="${item.tallaCalzado != null}" />
                                 </form>
                             </div>
 
@@ -122,7 +133,6 @@
                                 <form th:action="@{/eliminarC}" method="post" class="remove-form">
                                     <input type="hidden" name="nombre" th:value="${item.producto.nombre}" />
                                     <input type="hidden" name="talla" th:value="${item.talla}" />
-                                    <input type="hidden" name="tallaCalzado" th:value="${item.tallaCalzado}" th:if="${item.tallaCalzado != null}" />
                                     <button type="submit" class="remove-btn" title="Eliminar artículo">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
@@ -132,9 +142,11 @@
                     </div>
                 </div>
 
+                <!-- Resumen del Pedido -->
                 <div class="cart-summary">
                     <div class="summary-card">
                         <h3>Resumen del Pedido</h3>
+                        
                         <div class="summary-details">
                             <div class="summary-line">
                                 <span>Subtotal</span>
@@ -154,10 +166,12 @@
                                 <span th:text="'$' + ${#numbers.formatDecimal(carrito.costoCarrito, 1, 2)}">$0.00</span>
                             </div>
                         </div>
+
+                        <!-- Opciones de Envío -->
                         <div class="shipping-options">
                             <h4><i class="fa-solid fa-truck"></i> Opciones de Envío</h4>
                             <div class="shipping-option selected">
-                                <input type="radio" id="standard" name="shipping" value="standard" checked>
+                                <input type="radio" id="standard" name="shipping" value="standard" checked onchange="updateShippingCost()">
                                 <label for="standard">
                                     <div class="option-content">
                                         <span class="option-title">Envío Estándar</span>
@@ -167,26 +181,22 @@
                                 </label>
                             </div>
                             <div class="shipping-option">
-                                <input type="radio" id="express" name="shipping" value="express">
+                                <input type="radio" id="express" name="shipping" value="express" onchange="updateShippingCost()">
                                 <label for="express">
                                     <div class="option-content">
                                         <span class="option-title">Envío Express</span>
                                         <span class="option-time">2-3 días laborales</span>
                                     </div>
-                                    <span class="option-price">$15.00</span>
+                                    <span class="option-price">$7,000</span>
                                 </label>
                             </div>
                         </div>
+
+                        <!-- Botones de Acción -->
                         <div class="cart-actions">
-                            <!-- Si es cliente logueado, redirigir a factura -->
-                            <a sec:authorize="hasRole('Cliente')" href="/factura" class="btn-checkout">
+                            <a href="/factura" class="btn-checkout" onclick="saveShippingType()">
                                 <i class="fa-solid fa-credit-card"></i>
                                 Proceder al Pago
-                            </a>
-                            <!-- Si es anónimo, redirigir a login -->
-                            <a sec:authorize="isAnonymous()" href="/login" class="btn-checkout">
-                                <i class="fa-solid fa-circle-user"></i>
-                                Inicia Sesión para Continuar
                             </a>
                             <a href="/catalogo" class="btn-continue">
                                 <i class="fa-solid fa-arrow-left"></i>
@@ -197,6 +207,7 @@
                 </div>
             </div>
 
+            <!-- Carrito Vacío -->
             <div class="empty-cart" th:if="${carritoProductos == null or carritoProductos.isEmpty()}">
                 <div class="empty-cart-content">
                     <i class="fa-solid fa-shopping-bag"></i>
@@ -212,29 +223,36 @@
     </main>
 
     <script>
+        // Modal de Error
         const modal = document.getElementById("errorModal");
         const span = document.getElementsByClassName("close")[0];
 
-        window.onload = function() {
-            if (modal) modal.style.display = "block";
-        };
-
-        if (span) {
-            span.onclick = function() {
-                modal.style.display = "none";
-            };
+        // Mostrar modal si hay error
+        window.onload = function () {
+            if (modal) {
+                modal.style.display = "block";
+            }
         }
 
-        window.onclick = function(event) {
+        // Cerrar modal
+        if (span) {
+            span.onclick = function () {
+                modal.style.display = "none";
+            }
+        }
+
+        window.onclick = function (event) {
             if (event.target == modal) {
                 modal.style.display = "none";
             }
-        };
+        }
 
+        // Funciones para cantidad
         function increaseQuantity(button) {
             const input = button.parentElement.querySelector('.qty-input');
             const currentValue = parseInt(input.value);
             const maxValue = parseInt(input.getAttribute('max')) || 10;
+            
             if (currentValue < maxValue) {
                 input.value = currentValue + 1;
                 input.form.submit();
@@ -245,38 +263,74 @@
             const input = button.parentElement.querySelector('.qty-input');
             const currentValue = parseInt(input.value);
             const minValue = parseInt(input.getAttribute('min')) || 1;
+            
             if (currentValue > minValue) {
                 input.value = currentValue - 1;
                 input.form.submit();
             }
         }
 
+        // Manejo de opciones de envío
         document.querySelectorAll('input[name="shipping"]').forEach(radio => {
             radio.addEventListener('change', function() {
+                // Remover selección anterior
                 document.querySelectorAll('.shipping-option').forEach(option => {
                     option.classList.remove('selected');
                 });
+                
+                // Agregar selección a la opción actual
                 this.closest('.shipping-option').classList.add('selected');
+                
+                // Aquí puedes agregar lógica para actualizar el total si el envío tiene costo
                 updateShippingCost();
             });
         });
 
         function updateShippingCost() {
             const selectedShipping = document.querySelector('input[name="shipping"]:checked');
-            const shippingCost = selectedShipping.value === 'express' ? 15.00 : 0.00;
-            console.log('Costo de envío:', shippingCost);
+            const shippingCost = selectedShipping.value === 'express' ? 7000 : 0;
+            
+            // Obtener el subtotal (costo del carrito)
+            const subtotalText = document.querySelector('.summary-details .summary-line:first-child span:last-child').textContent;
+            // Remover $ y convertir formato colombiano (70.263,00) a número (70263.00)
+            const subtotal = parseFloat(subtotalText.replace(/\$/g, '').replace(/\./g, '').replace(/,/g, '.'));
+            
+            // Calcular el total
+            const total = subtotal + shippingCost;
+            
+            // Actualizar la línea de envío
+            const shippingLine = document.querySelector('.summary-details .summary-line:nth-child(2) span:last-child');
+            if (shippingCost === 0) {
+                shippingLine.textContent = 'Gratis';
+            } else {
+                shippingLine.textContent = '$' + shippingCost.toLocaleString('es-CO', {minimumFractionDigits: 0});
+            }
+            
+            // Actualizar el total
+            const totalLine = document.querySelector('.summary-total span:last-child');
+            totalLine.textContent = '$' + total.toLocaleString('es-CO', {minimumFractionDigits: 0});
         }
 
+        function saveShippingType() {
+            const selectedShipping = document.querySelector('input[name="shipping"]:checked').value;
+            sessionStorage.setItem('shippingType', selectedShipping);
+        }
+
+        // Animaciones suaves al eliminar elementos
         document.querySelectorAll('.remove-btn').forEach(button => {
             button.addEventListener('click', function(e) {
                 e.preventDefault();
+                
                 const cartItem = this.closest('.cart-item');
                 cartItem.style.opacity = '0.5';
                 cartItem.style.transform = 'translateX(100px)';
-                setTimeout(() => this.closest('form').submit(), 300);
+                
+                setTimeout(() => {
+                    this.closest('form').submit();
+                }, 300);
             });
         });
     </script>
-    <script src="/js/header.js"></script>
 </body>
+
 </html>

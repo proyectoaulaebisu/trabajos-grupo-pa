@@ -2,11 +2,8 @@ package com.example.demo.Controller;
 
 import com.example.demo.Model.*;
 import com.example.demo.Repository.CarritoRepository;
-import com.example.demo.Repository.ClientesRepository;
 import com.example.demo.Service.VentaService;
 import com.example.demo.Service.AuthUtils;
-
-import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -31,54 +28,31 @@ public class VentaController {
     private CarritoRepository carritoRepository;
     
     @Autowired
-    private ClientesRepository clientesRepository;
-    
-    @Autowired
     private AuthUtils authUtils;
 
     // ------------------- MOSTRAR FACTURA (PRE-VENTA) -------------------
     @GetMapping("/factura")
     public String verFactura(
             @AuthenticationPrincipal Object user,
-            HttpSession session,
             Model model) {
 
         // 1. Obtener cliente por cualquier método de login
         ClientesModel cliente = authUtils.getCliente(user);
 
-        // 2. Si no hay login → redirigir al login
+        // 2. Si no hay login → mandarlo al login PERO RECORDANDO
         if (cliente == null) {
-            // Verificar si hay carrito temporal
-            CarritoModel carritoTemp = (CarritoModel) session.getAttribute("carritoTemporal");
-            if (carritoTemp == null || carritoTemp.getCarritoProductos() == null || 
-                carritoTemp.getCarritoProductos().isEmpty()) {
-                model.addAttribute("error", "Tu carrito está vacío. Agrega productos antes de continuar.");
-                return "redirect:/catalogo";
-            }
-            return "redirect:/login";
+            return "redirect:/login?redirect=factura";
         }
 
-        // 3. Si es cliente logueado, migrar carrito temporal si existe
-        authUtils.migrarCarritoTemporalACliente(cliente, session);
-        
-        // RECARGAR cliente para obtener el carrito actualizado
-        cliente = clientesRepository.findById(cliente.getId()).orElse(cliente);
-
-        // 4. Obtener carrito
+        // 3. Obtener carrito
         CarritoModel carrito = cliente.getCarrito();
-        
-        // RECARGAR el carrito desde la BD para obtener los productos actualizados
-        if (carrito != null) {
-            carrito = carritoRepository.findById(carrito.getId()).orElse(carrito);
-        }
-        
         if (carrito == null || carrito.getCarritoProductos().isEmpty()) {
             model.addAttribute("error", "Tu carrito está vacío.");
             model.addAttribute("carrito", new CarritoModel());
             return "factura";
         }
 
-        // 5. Calcular total
+        // 4. Calcular total
         double total = carrito.getCarritoProductos()
                 .stream()
                 .mapToDouble(item -> item.getProducto().getPrecio() * item.getCantidad())
@@ -87,7 +61,7 @@ public class VentaController {
         carrito.setCostoCarrito((float) total);
         carritoRepository.save(carrito);
 
-        // 6. Enviar datos a la vista
+        // 5. Enviar datos a la vista
         model.addAttribute("carrito", carrito);
         model.addAttribute("clienteSaldo", cliente.getSaldo());
 
@@ -97,11 +71,15 @@ public class VentaController {
     // ------------------- PROCESAR VENTA -------------------
     @PostMapping("/procesar-venta")
     @PreAuthorize("hasRole('Cliente')")
-    public String procesarVenta(@AuthenticationPrincipal Object user, RedirectAttributes redirectAttributes) {
+    public String procesarVenta(@AuthenticationPrincipal Object user, 
+                                @RequestParam(value = "shippingType", defaultValue = "standard") String shippingType,
+                                RedirectAttributes redirectAttributes) {
         ClientesModel cliente = authUtils.getCliente(user);
 
         try {
-            VentaModel venta = ventaService.procesarNuevaVenta(cliente);
+            // Calcular costo de envío basado en tipo seleccionado (en miles)
+            double costoEnvio = "express".equalsIgnoreCase(shippingType) ? 7000.0 : 0.0;
+            VentaModel venta = ventaService.procesarNuevaVenta(cliente, costoEnvio);
             redirectAttributes.addFlashAttribute("successMessage", 
                 "¡Compra realizada con éxito! Su pedido #" + venta.getVentaId() + " está " + venta.getEstado().name() + ".");
             return "redirect:/catalogo";
@@ -115,15 +93,24 @@ public class VentaController {
     }
 
     // ------------------- SIMULAR PAGO (VISTA INTERMEDIA) -------------------
-    @PostMapping("/simular-pago")
+    @GetMapping("/simular-pago")
     @PreAuthorize("hasRole('Cliente')")
-    public String simularPago(@AuthenticationPrincipal Object user, Model model) {
+    public String simularPago(@AuthenticationPrincipal Object user, 
+                              @RequestParam(value = "shippingType", defaultValue = "standard") String shippingType,
+                              Model model) {
         ClientesModel cliente = authUtils.getCliente(user);
 
         CarritoModel carrito = cliente.getCarrito();
+        
+        // Calcular el total con el envío
+        double costoEnvio = "express".equalsIgnoreCase(shippingType) ? 7000.0 : 0.0;
+        double totalConEnvio = carrito.getCostoCarrito() + costoEnvio;
 
         model.addAttribute("carrito", carrito);
         model.addAttribute("clienteSaldo", cliente.getSaldo());
+        model.addAttribute("costoEnvio", costoEnvio);
+        model.addAttribute("totalConEnvio", totalConEnvio);
+        model.addAttribute("shippingType", shippingType);
         return "pagoSimulado";
     }
 
@@ -179,6 +166,23 @@ public class VentaController {
             return "error: Ocurrió un error inesperado al cambiar el estado del pedido.";
         }
     }
+
+    // ------------------- VER DETALLES DE PEDIDO (ADMIN/ASESOR) -------------------
+    @GetMapping("/pedidos/{ventaId}/detalles")
+    @PreAuthorize("hasAnyRole('Administrador','Asesor')")
+    public String verDetallesPedido(@PathVariable Long ventaId, Model model) {
+        Optional<VentaModel> ventaOpt = ventaService.obtenerVentaPorId(ventaId);
+        
+        if (ventaOpt.isEmpty()) {
+            return "redirect:/pedidos?error=Pedido no encontrado";
+        }
+        
+        VentaModel venta = ventaOpt.get();
+        model.addAttribute("venta", venta);
+        model.addAttribute("detalles", venta.getDetalles());
+        
+        return "detallesPedido";
+    }
     
     // ------------------- VISTA DE PEDIDOS DEL CLIENTE -------------------
     @GetMapping("pedidosCliente")
@@ -190,7 +194,7 @@ public class VentaController {
         }
 
         List<VentaModel> misVentas = ventaService.getVentasByCliente(cliente);
-        model.addAttribute("misPedidos", misVentas);
+        model.addAttribute("misVentas", misVentas);
         return "misPedidos";
     }
 
@@ -229,19 +233,5 @@ public class VentaController {
         }
 
         return "redirect:/pedidosCliente";
-    }
-
-    // ------------------- VER DETALLES DE PEDIDO (ADMIN) -------------------
-    @GetMapping("/pedidos/{ventaId}/detalles")
-    @PreAuthorize("hasAnyRole('Administrador', 'Asesor')")
-    public String verDetallesPedidoAdmin(@PathVariable Long ventaId, Model model, RedirectAttributes redirectAttributes) {
-        Optional<VentaModel> optVenta = ventaService.getVentaById(ventaId);
-        if (optVenta.isEmpty()) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Pedido no encontrado.");
-            return "redirect:/pedidos";
-        }
-
-        model.addAttribute("venta", optVenta.get());
-        return "detallesPedido";
     }
 }
