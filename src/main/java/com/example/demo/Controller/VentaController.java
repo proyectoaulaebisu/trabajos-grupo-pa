@@ -36,15 +36,12 @@ public class VentaController {
             @AuthenticationPrincipal Object user,
             Model model) {
 
-        // 1. Obtener cliente por cualquier método de login
         ClientesModel cliente = authUtils.getCliente(user);
 
-        // 2. Si no hay login → mandarlo al login PERO RECORDANDO
         if (cliente == null) {
             return "redirect:/login?redirect=factura";
         }
 
-        // 3. Obtener carrito
         CarritoModel carrito = cliente.getCarrito();
         if (carrito == null || carrito.getCarritoProductos().isEmpty()) {
             model.addAttribute("error", "Tu carrito está vacío.");
@@ -52,7 +49,6 @@ public class VentaController {
             return "factura";
         }
 
-        // 4. Calcular total
         double total = carrito.getCarritoProductos()
                 .stream()
                 .mapToDouble(item -> item.getProducto().getPrecio() * item.getCantidad())
@@ -61,7 +57,6 @@ public class VentaController {
         carrito.setCostoCarrito((float) total);
         carritoRepository.save(carrito);
 
-        // 5. Enviar datos a la vista
         model.addAttribute("carrito", carrito);
         model.addAttribute("clienteSaldo", cliente.getSaldo());
 

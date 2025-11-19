@@ -64,24 +64,20 @@ public class ClientesController {
             return "registroCl";
         }
 
-        // antes de guardar:
         cliente.setRol("Cliente");
 
         double saldo = Math.random() * 250000 + 50000;
         saldo = Math.round(saldo * 100.0) / 100.0;
         cliente.setSaldo(saldo);
 
-        // encriptar contraseña y limpiar la pasada en claro
         cliente.setContrasena_enc(passwordEncoder.encode(cliente.getContrasena()));
-        cliente.setContrasena(null); // Limpiar la contraseña en claro
+        cliente.setContrasena(null);
 
-        // Verificar si ya existe un cliente con esa identificación
         if (clienteRepository.existsById(cliente.getId())) {
             model.addAttribute("error", "Ya existe un cliente con esa identificación.");
             return "registroCl";
         }
 
-        // Crear carrito para el nuevo cliente
         CarritoModel carrito = new CarritoModel();
         carrito.setCostoCarrito(0.0f);
         carritoRepository.save(carrito);
@@ -89,7 +85,6 @@ public class ClientesController {
         cliente.setCarrito(carrito);
         clienteRepository.save(cliente);
         
-        // Redirigir a login después del registro (sin auto-login)
         return "redirect:/login?registered";
         
     } catch (Exception e) {
@@ -111,7 +106,6 @@ public class ClientesController {
 
     @GetMapping("/Menu_Inicio")
     public String menuInicio(Model model, HttpSession session) {
-        // Carga los productos a la vista
         List<ProductoModel> productos = productoRepository.findAll();
         List<ProductoDto> productosCatalogo = new ArrayList<>();
 
@@ -138,7 +132,6 @@ public class ClientesController {
 
     @GetMapping("/catalogo")
     public String catalogo(Model model) {
-        // Cargar productos para el catálogo
         List<ProductoModel> productos = productoRepository.findAll();
         List<ProductoDto> productosCatalogo = new ArrayList<>();
 
@@ -178,13 +171,11 @@ public class ClientesController {
             return "redirect:/login";
         }
         
-        // Obtener datos del cliente
         model.addAttribute("cliente", cliente);
         model.addAttribute("nombre", cliente.getNombre());
         model.addAttribute("email", cliente.getEmail());
         model.addAttribute("saldo", cliente.getSaldo());
         
-        // Obtener pedidos del cliente
         List<com.example.demo.Model.VentaModel> pedidos = ventaService.getVentasByCliente(cliente);
         model.addAttribute("pedidos", pedidos);
         

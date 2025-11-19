@@ -1,4 +1,4 @@
-package com.example.demo.Config;
+/*package com.example.demo.Config;
 
 import com.example.demo.Model.*;
 import com.example.demo.Repository.*;
@@ -19,7 +19,6 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class DataLoader implements CommandLineRunner {
 
-    // Inyectamos todos los repositorios que necesitaremos
     private final ClientesRepository clienteRepository;
     private final ProductoRepository productoRepository;
     private final VentaRepository ventaRepository;
@@ -32,7 +31,6 @@ public class DataLoader implements CommandLineRunner {
     private final Faker faker = new Faker(new Locale("es-CO"));
     private final Random random = new Random();
 
-    // Usamos inyección por constructor
     public DataLoader(ClientesRepository clienteRepository, ProductoRepository productoRepository, VentaRepository ventaRepository, UsuarioRepository usuarioRepository, CarritoRepository carritoRepository, CarritoProductoRepository carritoProductoRepository, ProductoTallaRepository productoTallaRepository, PasswordEncoder passwordEncoder) {
         this.clienteRepository = clienteRepository;
         this.productoRepository = productoRepository;
@@ -50,19 +48,10 @@ public class DataLoader implements CommandLineRunner {
         if (clienteRepository.count() == 0) {
             System.out.println("Base de datos vacía. Poblando con datos de prueba...");
 
-            // 1. Generar Productos y sus Tallas
             List<ProductoModel> productosGuardados = generarProductos(0);
-
-            // 2. Generar Clientes y sus Carritos (vacíos inicialmente)
             List<ClientesModel> clientesGuardados = generarClientesYCarritos(1);
-
-            // 3. Poblar algunos carritos con productos
             generarCarritosConProductos(clientesGuardados, productosGuardados);
-            
-            // 4. Generar el historial de Ventas y sus Detalles
             generarVentasYDetalles(0, clientesGuardados, productosGuardados);
-
-            // 5. Generar Usuarios del sistema
             generarUsuarios(10);
             
             System.out.println("¡Población de datos finalizada!");
@@ -120,29 +109,25 @@ public class DataLoader implements CommandLineRunner {
                 fechaRegistro = fechaRegistro.plusDays(1);
             }
 
-            // 1. Crear el cliente primero
             ClientesModel cliente = new ClientesModel();
             cliente.setNombre(faker.name().fullName());
             cliente.setEmail(faker.internet().emailAddress());
             cliente.setDireccion(faker.address().fullAddress());
             cliente.setTelefono(faker.phoneNumber().cellPhone());
             cliente.setDocumento(faker.idNumber().ssnValid());
-            cliente.setContrasena_enc(passwordEncoder.encode("cliente123")); // Contraseña encriptada
+            cliente.setContrasena_enc(passwordEncoder.encode("cliente123"));
             cliente.setRol("Cliente");
             cliente.setSaldo(faker.number().randomDouble(2, 0, 300000));
             
-            // Convertir de java.util.Date a java.sql.Date
             java.util.Date fechaNacUtil = faker.date().birthday(18, 75);
             cliente.setFecha_nac(new java.sql.Date(fechaNacUtil.getTime()));
 
-            // 2. Crear y asignar el carrito al cliente (sin guardar aún)
             CarritoModel carrito = new CarritoModel();
             carrito.setCostoCarrito(0.0f);
             cliente.setCarrito(carrito);
             
             clientes.add(cliente);
         }
-        // Guardar todos los clientes CON sus carritos en cascade
         List<ClientesModel> clientesGuardados = clienteRepository.saveAll(clientes);
         System.out.println(cantidad + " clientes y carritos generados.");
         return clientesGuardados;
@@ -152,7 +137,6 @@ public class DataLoader implements CommandLineRunner {
         List<CarritoProductoModel> itemsCarrito = new ArrayList<>();
         List<CarritoModel> carritosAActualizar = new ArrayList<>();
 
-        // Poblar el 70% de los carritos
         int cantidadAPoblar = (int) (clientes.size() * 0.7);
 
         for (int i = 0; i < cantidadAPoblar; i++) {
@@ -160,7 +144,7 @@ public class DataLoader implements CommandLineRunner {
             CarritoModel carrito = cliente.getCarrito();
             float costoTotal = 0.0f;
 
-            int numItems = random.nextInt(4) + 1; // Entre 1 y 4 items
+            int numItems = random.nextInt(4) + 1;
             for (int j = 0; j < numItems; j++) {
                 ProductoModel producto = productos.get(random.nextInt(productos.size()));
                 ProductoTallaModel tallaInfo = new ArrayList<>(producto.getTallasCantidades()).get(0);
@@ -168,7 +152,7 @@ public class DataLoader implements CommandLineRunner {
                 CarritoProductoModel item = new CarritoProductoModel();
                 item.setCarrito(carrito);
                 item.setProducto(producto);
-                item.setCantidad(random.nextInt(2) + 1); // 1 o 2 unidades
+                item.setCantidad(random.nextInt(2) + 1);
 
                 if (producto.getCategoria() == CategoriaEnum.Calzado) {
                     item.setTalla(TallaEnum.Na);
@@ -233,12 +217,12 @@ public class DataLoader implements CommandLineRunner {
                 }
 
                 totalVenta += detalle.getSubtotal();
-                detalle.setVenta(venta); // Importante: establecer la relación
+                detalle.setVenta(venta);
                 detalles.add(detalle);
             }
             
             venta.setTotal(totalVenta);
-            venta.setDetalles(detalles); // Asignar la lista de detalles a la venta
+            venta.setDetalles(detalles);
             ventas.add(venta);
         }
 
@@ -255,10 +239,9 @@ public class DataLoader implements CommandLineRunner {
             usuario.setEmail(faker.internet().emailAddress());
             usuario.setTelefono(faker.phoneNumber().cellPhone());
             
-            // Encriptar contraseña según el tipo de usuario
             String rol = i % 2 == 0 ? "Administrador" : "Asesor";
             String contraseña = rol.equals("Administrador") ? "admin123" : "asesor123";
-            usuario.setContrasena_enc(passwordEncoder.encode(contraseña)); // Contraseña encriptada
+            usuario.setContrasena_enc(passwordEncoder.encode(contraseña));
             usuario.setUsrTipo(rol);
 
             java.util.Date fechaNacUtil = faker.date().birthday(20, 60);

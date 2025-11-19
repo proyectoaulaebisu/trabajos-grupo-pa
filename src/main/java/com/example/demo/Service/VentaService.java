@@ -31,8 +31,6 @@ public class VentaService {
     @Autowired
     private CarritoProductoRepository carritoProductoRepository;
 
-
-    // ------------------- PROCESAR VENTA -------------------
     @Transactional
     public VentaModel procesarNuevaVenta(ClientesModel cliente, double costoEnvio) {
         CarritoModel carrito = cliente.getCarrito();
@@ -43,26 +41,23 @@ public class VentaService {
         VentaModel venta = new VentaModel();
         venta.setCliente(cliente);
         
-        // Generar número de guía único
         String numeroGuia = "EBISU-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) 
                           + "-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
         venta.setNumeroGuia(numeroGuia);
         
         double totalVenta = 0;
 
-        // Primero, verificar stock para todos los productos antes de modificar cualquier cosa
         for (CarritoProductoModel item : carrito.getCarritoProductos()) {
             ProductoModel producto = item.getProducto();
             int cantidadVendida = item.getCantidad();
             
-            // --- INICIO DE LA CORRECCIÓN ---
             boolean stockSuficiente;
             String tallaMostrada;
 
-            if (item.getTalla() != TallaEnum.Na) { // Es un producto de ropa
+            if (item.getTalla() != TallaEnum.Na) {
                 stockSuficiente = productoService.verificarStockDisponible(producto, item.getTalla(), cantidadVendida);
                 tallaMostrada = item.getTalla().name();
-            } else { // Es un producto de calzado
+            } else {
                 stockSuficiente = productoService.verificarStockDisponible(producto, item.getTallaCalzado(), cantidadVendida);
                 tallaMostrada = String.valueOf(item.getTallaCalzado());
             }
@@ -71,22 +66,17 @@ public class VentaService {
                 throw new IllegalStateException("Stock insuficiente para el producto " 
                         + producto.getNombre() + " en talla " + tallaMostrada);
             }
-            // --- FIN DE LA CORRECCIÓN ---
         }
 
-        // Si el stock es suficiente, procedemos con la creación de detalles y actualización de stock/saldo
         for (CarritoProductoModel item : carrito.getCarritoProductos()) {
             ProductoModel producto = item.getProducto();
             int cantidadVendida = item.getCantidad();
 
-            // --- INICIO DE LA CORRECCIÓN ---
-            // Restar la cantidad del stock (usando el método correcto)
-            if (item.getTalla() != TallaEnum.Na) { // Es un producto de ropa
+            if (item.getTalla() != TallaEnum.Na) {
                 productoService.restarCantidadTalla(producto, item.getTalla(), cantidadVendida);
-            } else { // Es un producto de calzado
+            } else {
                 productoService.restarCantidadTalla(producto, item.getTallaCalzado(), cantidadVendida);
             }
-            // --- FIN DE LA CORRECCIÓN ---
 
             double subtotal = producto.getPrecio() * cantidadVendida;
             totalVenta += subtotal;
@@ -128,40 +118,32 @@ public class VentaService {
 
     @Transactional
     public VentaModel cancelarVentaCliente(Long ventaId, ClientesModel cliente) {
-        // 1. Encontrar el pedido y validar que existe
         VentaModel venta = ventaRepository.findById(ventaId)
                                          .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado con ID: " + ventaId));
 
-        // 2. Seguridad: Validar que el pedido pertenece al cliente que lo solicita
         if (!venta.getCliente().getId().equals(cliente.getId())) {
             throw new IllegalStateException("Acceso denegado. Este pedido no le pertenece.");
         }
 
-        // 3. Regla de negocio: Solo se pueden cancelar pedidos en estado PENDIENTE o CONFIRMADO
         if (venta.getEstado() != EstadoVentaEnum.PENDIENTE && venta.getEstado() != EstadoVentaEnum.CONFIRMADO) {
             throw new IllegalStateException("No se puede cancelar el pedido porque ya ha sido procesado o enviado.");
         }
 
-        // 4. Devolver el saldo al cliente
         double totalVenta = venta.getTotal();
         cliente.setSaldo(cliente.getSaldo() + totalVenta);
         clientesRepository.save(cliente);
 
-        // 5. Devolver los productos al stock
         for (DetalleVentaModel detalle : venta.getDetalles()) {
-            if (detalle.getTalla() != TallaEnum.Na) { // Es ropa
+            if (detalle.getTalla() != TallaEnum.Na) {
                 productoService.agregarCantidadTalla(detalle.getProducto(), detalle.getTalla(), detalle.getCantidad());
-            } else { // Es calzado
+            } else {
                 productoService.agregarCantidadTalla(detalle.getProducto(), detalle.getTallaCalzado(), detalle.getCantidad());
             }
         }
 
-        // 6. Actualizar el estado del pedido a CANCELADO
         venta.setEstado(EstadoVentaEnum.CANCELADO);
         return ventaRepository.save(venta);
     }
-
-    // ------------------- GESTIÓN DE ESTADOS Y FECHAS (ADMIN) -------------------
 
     public Optional<VentaModel> getVentaById(Long ventaId) {
         return ventaRepository.findById(ventaId);

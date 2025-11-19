@@ -45,10 +45,8 @@ public class SecurityConfig {
     @Bean
     public AuthenticationSuccessHandler successHandler() {
         return (request, response, authentication) -> {
-            // Limpiar el savedRequest para evitar redireccionamientos a páginas de login/registro
             request.getSession().removeAttribute("SPRING_SECURITY_SAVED_REQUEST");
             
-            // Redirigir según el rol del usuario (convertir a mayúsculas para comparison)
             var roles = authentication.getAuthorities().stream()
                     .map(r -> r.getAuthority().toUpperCase())
                     .collect(java.util.stream.Collectors.toSet());

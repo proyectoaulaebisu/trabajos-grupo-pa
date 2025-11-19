@@ -54,7 +54,6 @@ public class CarritoController {
             HttpSession session,
             Model model) {
 
-        // 1. Detectar si hay cliente logueado
         ClientesModel cliente = authUtils.getCliente(user);
 
         CarritoModel carrito;
@@ -62,10 +61,8 @@ public class CarritoController {
 
         if (cliente != null) {
             
-            // 1.1 MIGRAR CARRITO TEMPORAL SI EXISTE (nuevo cliente que acaba de registrarse)
             authUtils.migrarCarritoTemporalACliente(cliente, session);
             
-            // RECARGAR cliente para obtener el carrito actualizado
             cliente = clientesRepository.findById(cliente.getId()).orElse(cliente);
             
             carrito = cliente.getCarrito();
@@ -78,7 +75,6 @@ public class CarritoController {
                 cliente.setCarrito(carrito);
                 clientesRepository.save(cliente);
             } else {
-                // RECARGAR el carrito desde la BD para obtener los productos actualizados
                 carrito = carritoRepository.findById(carrito.getId()).orElse(carrito);
             }
 
@@ -96,7 +92,6 @@ public class CarritoController {
             productosEnCarrito = carrito.getCarritoProductos();
         }
 
-        // Calcular total
         float total = 0;
         if (productosEnCarrito != null) {
             for (CarritoProductoModel item : productosEnCarrito) {
@@ -105,7 +100,6 @@ public class CarritoController {
         }
         carrito.setCostoCarrito(total);
 
-        // Agregar datos al modelo
         model.addAttribute("carrito", carrito);
         model.addAttribute("carritoProductos", productosEnCarrito != null ? productosEnCarrito : new ArrayList<>());
         model.addAttribute("categoriaCalzado", CategoriaEnum.Calzado);
@@ -126,13 +120,11 @@ public class CarritoController {
 
         int Stock;
         ClientesModel cliente = authUtils.getCliente(user);
-        boolean esCliente = cliente != null; // Flag para saber si es cliente logueado
+        boolean esCliente = cliente != null;
 
         CarritoModel carrito;
 
-        // Obtener o crear el carrito según si está logueado o no
         if (esCliente && cliente != null) {
-            // CLIENTE LOGUEADO → usar carrito de BD
             carrito = cliente.getCarrito();
             if (carrito == null) {
                 carrito = new CarritoModel();
@@ -142,7 +134,6 @@ public class CarritoController {
                 clientesRepository.save(cliente);
             }
         } else {
-            // USUARIO ANÓNIMO → usar carrito temporal en sesión
             carrito = (CarritoModel) session.getAttribute("carritoTemporal");
             if (carrito == null) {
                 carrito = new CarritoModel();
@@ -151,7 +142,6 @@ public class CarritoController {
             }
         }
 
-        // Validar que el producto existe
         List<ProductoModel> productos = productoRepository.findByNombre(nombre);
         if (productos.isEmpty()) {
             redirectAttributes.addFlashAttribute("errorMessage", "Producto no encontrado");
@@ -160,7 +150,6 @@ public class CarritoController {
         
         ProductoModel producto = productos.get(0);
 
-        // Validar stock según categoría
         if(categoria.equals("Calzado")) {
             int stockDisponible = productoService.obtenerCantidadTalla(producto, tallaCalzado);
             if (!productoService.verificarStockDisponible(producto, tallaCalzado, cantidad)) {
@@ -179,9 +168,7 @@ public class CarritoController {
                 return "redirect:/Menu_Inicio";
             }
             Stock = stockDisponible;
-        }
         
-        // Agregar producto al carrito
         if(categoria.equals("Calzado")) {
             boolean existe = false;
             for (CarritoProductoModel item : carrito.getCarritoProductos()) {
@@ -239,8 +226,6 @@ public class CarritoController {
                 }
             }
         }
-        
-        // Actualizar sesión si es temporal
         if (!esCliente) {
             session.setAttribute("carritoTemporal", carrito);
         }
@@ -262,11 +247,9 @@ public class CarritoController {
         CarritoModel carrito;
         
         if (esCliente && cliente != null) {
-            // CLIENTE LOGUEADO → usar carrito de BD
             carrito = cliente.getCarrito();
             if (carrito == null) return "redirect:/carrito";
         } else {
-            // USUARIO ANÓNIMO → usar carrito temporal
             carrito = (CarritoModel) session.getAttribute("carritoTemporal");
             if (carrito == null) return "redirect:/carrito";
         }
@@ -274,7 +257,6 @@ public class CarritoController {
         for (CarritoProductoModel item : carrito.getCarritoProductos()) {
             boolean coincide = false;
             
-            // Verificar si es calzado o ropa
             if (tallaCalzado != null) {
                 coincide = item.getProducto().getCodigo().equals(productoId) && item.getTallaCalzado() == tallaCalzado;
             } else {
@@ -305,7 +287,6 @@ public class CarritoController {
                 
                 item.setCantidad(cantidad);
                 
-                // Solo guardar si es cliente logueado
                 if (esCliente) {
                     carritoProductoRepository.save(item);
                 }
@@ -313,7 +294,6 @@ public class CarritoController {
             }
         }
 
-        // Actualizar sesión si es temporal
         if (!esCliente) {
             session.setAttribute("carritoTemporal", carrito);
         }
@@ -333,11 +313,9 @@ public class CarritoController {
         CarritoModel carrito;
         
         if (esCliente && cliente != null) {
-            // CLIENTE LOGUEADO → usar carrito de BD
             carrito = cliente.getCarrito();
             if (carrito == null) return "redirect:/carrito";
         } else {
-            // USUARIO ANÓNIMO → usar carrito temporal
             carrito = (CarritoModel) session.getAttribute("carritoTemporal");
             if (carrito == null) return "redirect:/carrito";
         }
@@ -346,7 +324,6 @@ public class CarritoController {
         for (CarritoProductoModel item : carrito.getCarritoProductos()) {
             boolean coincide = false;
             
-            // Verificar si es calzado o ropa
             if (tallaCalzado != null) {
                 coincide = item.getProducto().getNombre().equals(nombre) && item.getTallaCalzado() == tallaCalzado;
             } else {
@@ -362,12 +339,10 @@ public class CarritoController {
         if (itemEliminar != null) {
             carrito.getCarritoProductos().remove(itemEliminar);
             
-            // Solo eliminar de BD si es cliente logueado
             if (esCliente) {
                 carritoProductoRepository.delete(itemEliminar);
                 carritoRepository.save(carrito);
             } else {
-                // Actualizar sesión si es temporal
                 session.setAttribute("carritoTemporal", carrito);
             }
         }

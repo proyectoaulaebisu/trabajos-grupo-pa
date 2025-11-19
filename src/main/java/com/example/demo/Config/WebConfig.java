@@ -18,19 +18,15 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(@NonNull ResourceHandlerRegistry registry) {
-        // Resolver la ruta absoluta de la carpeta uploads
         Path uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
 
-        // Mapeo para servir archivos desde /uploads/** hacia la carpeta uploads
         registry.addResourceHandler("/uploads/**")
                 .addResourceLocations("file:" + uploadPath + "/");
 
-        // Mapeo adicional para compatibilidad con URLs antiguas
         registry.addResourceHandler("/img/ImgProductos/**")
                 .addResourceLocations("file:" + uploadPath + "/")
                 .addResourceLocations("classpath:/static/img/ImgProductos/");
 
-        // También mantener los recursos estáticos normales (img, css, js)
         registry.addResourceHandler("/img/**")
                 .addResourceLocations("classpath:/static/img/");
         registry.addResourceHandler("/css/**")

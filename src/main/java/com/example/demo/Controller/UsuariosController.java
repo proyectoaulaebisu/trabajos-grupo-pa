@@ -23,7 +23,6 @@ public class UsuariosController {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
-    // ------------------- FORMULARIO Y LISTADO -------------------
     @GetMapping("/formularioUsuarios")
     @PreAuthorize("hasRole('Administrador')")
     public String mostrarFormularioYListado(
@@ -65,7 +64,6 @@ public class UsuariosController {
         return "formularioUsuarios";
     }
 
-    // ------------------- AGREGAR USUARIO -------------------
     @PostMapping("/agregarUsuario")
     @PreAuthorize("hasRole('Administrador')")
     public String agregarUsuario(@ModelAttribute UsuarioModel usuario) {
@@ -81,7 +79,6 @@ public class UsuariosController {
         return "redirect:/formularioUsuarios";
     }
 
-    // ------------------- FORMULARIO EDICIÓN -------------------
     @GetMapping("/formularioEdit2/{id}")
     @PreAuthorize("hasRole('Administrador')")
     public String mostrarFormularioEdicion(@PathVariable Long id, Model model) {
@@ -89,10 +86,9 @@ public class UsuariosController {
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         model.addAttribute("usuario", usuario);
         model.addAttribute("tiposUsuario", TipoUsuario.values());
-        return "formularioUsuarios"; // Devolver la vista directamente
+        return "formularioUsuarios";
     }
 
-    // ------------------- EDITAR USUARIO -------------------
     @PostMapping("/editarUsuario")
     @PreAuthorize("hasRole('Administrador')")
     public String editarUsuario(@ModelAttribute UsuarioModel usuario) {
@@ -100,13 +96,11 @@ public class UsuariosController {
         UsuarioModel usuarioExistente = usuarioRepository.findById(usuario.getId())
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        // Actualizar los campos básicos
         usuarioExistente.setNombre(usuario.getNombre());
         usuarioExistente.setFecha_nac(usuario.getFecha_nac());
         usuarioExistente.setEmail(usuario.getEmail());
         usuarioExistente.setUsrTipo(usuario.getUsrTipo());
 
-        // Actualizar contraseña solo si se envió nueva
         if (usuario.getContrasena() != null && !usuario.getContrasena().isEmpty()) {
             String contrasenaEncriptada = BCrypt.hashpw(usuario.getContrasena(), BCrypt.gensalt());
             usuarioExistente.setContrasena_enc(contrasenaEncriptada);
@@ -116,7 +110,6 @@ public class UsuariosController {
         return "redirect:/formularioUsuarios";
     }
 
-    // ------------------- ELIMINAR USUARIO -------------------
     @PostMapping("/eliminarUsuario/{id}")
     @PreAuthorize("hasRole('Administrador')")
     public String eliminarUsuario(@PathVariable Long id) {

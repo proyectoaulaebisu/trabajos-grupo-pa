@@ -30,9 +30,6 @@ public class AuthUtils {
     public static final String SESSION_CARRITO_TEMP = "carritoTemporal";
     public static final String SESSION_REDIRECT_AFTER_LOGIN = "redirectAfterLogin";
 
-    /// -------------------------------
-    //        OBTENER CLIENTE
-    // -------------------------------
     public ClientesModel getCliente(Object principal) {
         if (principal == null) return null;
 
@@ -49,9 +46,6 @@ public class AuthUtils {
         return clientesRepository.findByEmail(email);
     }
 
-    // -------------------------------
-    //   CARRITO TEMPORAL (INVITADO)
-    // -------------------------------
     public CarritoModel getCarritoTemporal(HttpSession session) {
         Object c = session.getAttribute(SESSION_CARRITO_TEMP);
         if (c instanceof CarritoModel) {
@@ -71,9 +65,6 @@ public class AuthUtils {
         session.removeAttribute(SESSION_CARRITO_TEMP);
     }
 
-    // -----------------------------------------
-    //   MIGRAR CARRITO TEMPORAL → CLIENTE REAL
-    // -----------------------------------------
     public void migrarCarritoTemporalACliente(ClientesModel cliente, HttpSession session) {
 
         CarritoModel carritoTemp = getCarritoTemporal(session);
@@ -82,17 +73,13 @@ public class AuthUtils {
             return; // No hay nada que migrar
         }
 
-        // Obtener carrito real del cliente (debe existir después del registro/login)
         CarritoModel carritoReal = cliente.getCarrito();
         if (carritoReal == null) {
-            // Esto NO debería ocurrir, pero lo creamos si falta
             carritoReal = new CarritoModel();
             carritoReal.setCliente(cliente);
             carritoRepository.save(carritoReal);
-            // NO hacer save del cliente para evitar StaleObjectStateException
         }
 
-        // Mover productos del carrito temporal al real
         for (CarritoProductoModel tempItem : carritoTemp.getCarritoProductos()) {
 
             CarritoProductoModel nuevo = new CarritoProductoModel();
@@ -105,10 +92,8 @@ public class AuthUtils {
             carritoProductoRepository.save(nuevo);
         }
 
-        // RECARGAR el carrito desde la BD para obtener los productos recién guardados
         carritoReal = carritoRepository.findById(carritoReal.getId()).orElse(carritoReal);
         
-        // Recalcular total del carrito real
         double total = 0;
         if (carritoReal.getCarritoProductos() != null && !carritoReal.getCarritoProductos().isEmpty()) {
             total = carritoReal.getCarritoProductos().stream()
@@ -118,13 +103,9 @@ public class AuthUtils {
         carritoReal.setCostoCarrito((float) total);
         carritoRepository.save(carritoReal);
 
-        // Borrar temporal
         clearCarritoTemporal(session);
     }
 
-    // -------------------------------
-    // REDIRECCIÓN POST LOGIN
-    // -------------------------------
     public void saveRedirectAfterLogin(HttpSession session, String url) {
         session.setAttribute(SESSION_REDIRECT_AFTER_LOGIN, url);
     }
