@@ -33,7 +33,7 @@
         <div class="nav-icons">
             <i class="fa-solid fa-magnifying-glass"></i>
             <div class="nav-icons">
-                <i class="fa-solid fa-user"></i>
+                <a href="/perfil"><i class="fa-solid fa-user"></i></a>
                 <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
                     <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
                 </form>
