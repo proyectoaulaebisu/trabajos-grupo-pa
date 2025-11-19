@@ -6,6 +6,8 @@ services:
     container_name: ebisu-app
     ports:
       - "8080:8080"
+    volumes:
+      - ebisu-uploads:/app/uploads
     environment:
       SPRING_DATASOURCE_URL: "jdbc:sqlserver://ebisuserver.database.windows.net:1433;database=Ebisu's-DataBase;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=60;connect Timeout=60;responseTimeout=60;"
       SPRING_DATASOURCE_USERNAME: "Ebisu-Admin@ebisuserver"
@@ -13,3 +15,6 @@ services:
       SPRING_DATASOURCE_DRIVERCLASSNAME: "com.microsoft.sqlserver.jdbc.SQLServerDriver"
       SPRING_JPA_HIBERNATE_DDL_AUTO: "validate"
     restart: unless-stopped
+
+volumes:
+  ebisu-uploads:
