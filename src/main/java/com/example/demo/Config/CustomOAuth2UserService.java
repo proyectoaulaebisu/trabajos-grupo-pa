@@ -48,7 +48,7 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
             cliente.setNombre(nombre);
             cliente.setRol("Cliente");
             cliente.setContrasena_enc("oauth");
-            cliente.setSaldo(0);
+            cliente.setSaldo(700000.0f);
             cliente.setDocumento("Incompleto");
 
             CarritoModel carrito = new CarritoModel();

@@ -110,6 +110,7 @@
                 
                 <form th:action="${producto.codigo != null} ? @{/editar} : @{/agregar}" th:object="${producto}"
                     method="post" enctype="multipart/form-data" class="product-form">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                     <input type="hidden" th:field="*{codigo}" />
 
                     <div class="form-grid">

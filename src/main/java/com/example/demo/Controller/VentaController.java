@@ -81,7 +81,8 @@ public class VentaController {
             double costoEnvio = "express".equalsIgnoreCase(shippingType) ? 7000.0 : 0.0;
             VentaModel venta = ventaService.procesarNuevaVenta(cliente, costoEnvio);
             redirectAttributes.addFlashAttribute("successMessage", 
-                "¡Compra realizada con éxito! Su pedido #" + venta.getVentaId() + " está " + venta.getEstado().name() + ".");
+                "¡Compra finalizada con éxito! Número de pedido: #" + venta.getVentaId() + ". Revise su perfil para más detalles.");
+            redirectAttributes.addFlashAttribute("ventaId", venta.getVentaId());
             return "redirect:/catalogo";
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
