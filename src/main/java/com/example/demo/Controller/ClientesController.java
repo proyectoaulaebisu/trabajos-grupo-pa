@@ -106,7 +106,7 @@ public class ClientesController {
 
     @GetMapping("/Menu_Inicio")
     public String menuInicio(Model model, HttpSession session) {
-        List<ProductoModel> productos = productoRepository.findAll();
+        List<ProductoModel> productos = productoRepository.findAllWithTallas();
         List<ProductoDto> productosCatalogo = new ArrayList<>();
 
         for (ProductoModel producto : productos) {
@@ -120,7 +120,7 @@ public class ClientesController {
                     .map(pt -> pt.getTallaCalzado())
                     .collect(Collectors.toList());
 
-            if (!tallasDisponibles.isEmpty()) {
+            if (!tallasDisponibles.isEmpty() || !calzadoTallasDisponibles.isEmpty()) {
                 productosCatalogo.add(new ProductoDto(producto, tallasDisponibles, calzadoTallasDisponibles));
             }
         }
@@ -132,29 +132,23 @@ public class ClientesController {
 
     @GetMapping("/catalogo")
     public String catalogo(Model model) {
-        List<ProductoModel> productos = productoRepository.findAll();
+        List<ProductoModel> productos = productoRepository.findAllWithTallas();
         List<ProductoDto> productosCatalogo = new ArrayList<>();
 
         for (ProductoModel producto : productos) {
-
-                List<Integer> calzadoTallasDisponibles = producto.getTallasCantidades().stream()
-                        .filter(pt -> pt.getCantidad() > 0)
-                        .map(pt -> pt.getTallaCalzado())
-                        .collect(Collectors.toList());
-
-                List<TallaEnum> tallasDisponibles = producto.getTallasCantidades().stream()
+            List<TallaEnum> tallasDisponibles = producto.getTallasCantidades().stream()
                     .filter(pt -> pt.getCantidad() > 0)
                     .map(pt -> pt.getTalla())
                     .collect(Collectors.toList());
 
-                if (!calzadoTallasDisponibles.isEmpty()) {
-                    productosCatalogo.add(new ProductoDto(producto, tallasDisponibles, calzadoTallasDisponibles));
-                
-            }
-        }
+            List<Integer> calzadoTallasDisponibles = producto.getTallasCantidades().stream()
+                    .filter(pt -> pt.getCantidad() > 0)
+                    .map(pt -> pt.getTallaCalzado())
+                    .collect(Collectors.toList());
 
-        for(ProductoDto pdto : productosCatalogo){
-            System.out.println("Producto: " + pdto.getProducto().getNombre() + " - Tallas disponibles: " + pdto.getTallasDisponibles() + " - Tallas calzado disponibles: " + pdto.getCalzadoTallasDisponibles());
+            if (!tallasDisponibles.isEmpty() || !calzadoTallasDisponibles.isEmpty()) {
+                productosCatalogo.add(new ProductoDto(producto, tallasDisponibles, calzadoTallasDisponibles));
+            }
         }
 
         model.addAttribute("productos", productosCatalogo);

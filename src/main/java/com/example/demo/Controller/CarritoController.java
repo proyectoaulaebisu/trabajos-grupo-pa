@@ -168,6 +168,7 @@ public class CarritoController {
                 return "redirect:/Menu_Inicio";
             }
             Stock = stockDisponible;
+        }
         
         if(categoria.equals("Calzado")) {
             boolean existe = false;

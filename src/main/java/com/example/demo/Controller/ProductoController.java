@@ -10,6 +10,9 @@ import com.example.demo.Repository.ProductoRepository;
 import com.example.demo.Service.FileStorageService;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -152,16 +155,16 @@ public class ProductoController {
     // ------------------- REPONER STOCK -------------------
     @GetMapping("/reponer")
     @PreAuthorize("hasRole('Administrador') or hasRole('Asesor')")
-    public String mostrarProductosBajos(Model model) {
+    public String mostrarProductosBajos(
+            @RequestParam(defaultValue = "0") int page,
+            Model model) {
 
-        List<ProductoModel> productos = productoRepository.findAll();
-        List<ProductoModel> productosBajos = productos.stream()
-                .filter(p -> p.getTallasCantidades().stream()
-                        .anyMatch(pt -> pt.getCantidad() < 5))
-                .collect(Collectors.toList());
-
-        Queue<ProductoModel> colaProductos = new LinkedList<>(productosBajos);
-        model.addAttribute("colaProductos", colaProductos);
+        PageRequest pageable = PageRequest.of(page, 12, Sort.by("codigo").descending());
+        Page<ProductoModel> productosBajosPage = productoRepository.findProductosConStockBajo(pageable);
+        
+        model.addAttribute("productosPage", productosBajosPage);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", productosBajosPage.getTotalPages());
         model.addAttribute("calzado", CategoriaEnum.Calzado);
         return "reponer";
     }

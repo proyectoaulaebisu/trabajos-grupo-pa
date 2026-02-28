@@ -115,7 +115,7 @@
 
             <!-- Grid de productos con stock bajo -->
             <div class="inventory-grid">
-                <div th:each="producto : ${colaProductos}" class="inventory-card">
+                <div th:each="producto : ${productosPage.content}" class="inventory-card">
                     <div class="product-image">
                         <img class="inventory-img"
                             th:src="@{${'/'+producto.imagenUrl != null ? '/'+producto.imagenUrl : '/img/imgDefecto.png'}}"
@@ -181,8 +181,40 @@
                 </div>
             </div>
 
+            <!-- Controles de paginación -->
+            <div th:if="${productosPage.totalPages > 1}" class="pagination-controls" style="display: flex; justify-content: center; gap: 10px; margin-top: 30px; padding: 20px;">
+                <a th:if="${currentPage > 0}" 
+                   th:href="@{/reponer(page=${currentPage - 1})}"
+                   class="btn btn-primary" style="padding: 10px 15px; text-decoration: none; border-radius: 5px;">
+                    <i class="fa-solid fa-chevron-left"></i> Anterior
+                </a>
+                
+                <div style="display: flex; gap: 5px; align-items: center;">
+                    <span th:each="i : ${#numbers.sequence(0, productosPage.totalPages - 1)}"
+                          style="display: inline-flex;">
+                        <a th:if="${i == currentPage}"
+                           class="page-number active" 
+                           style="padding: 8px 12px; background-color: #007bff; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">
+                            [[${i + 1}]]
+                        </a>
+                        <a th:unless="${i == currentPage}"
+                           th:href="@{/reponer(page=${i})}"
+                           class="page-number"
+                           style="padding: 8px 12px; background-color: #e9ecef; color: #333; border-radius: 4px; text-decoration: none; cursor: pointer;">
+                            [[${i + 1}]]
+                        </a>
+                    </span>
+                </div>
+                
+                <a th:if="${currentPage < productosPage.totalPages - 1}"
+                   th:href="@{/reponer(page=${currentPage + 1})}"
+                   class="btn btn-primary" style="padding: 10px 15px; text-decoration: none; border-radius: 5px;">
+                    Siguiente <i class="fa-solid fa-chevron-right"></i>
+                </a>
+            </div>
+
             <!-- Mensaje si no hay productos con stock bajo -->
-            <div th:if="${#lists.isEmpty(colaProductos)}" class="no-stock-issues">
+            <div th:if="${productosPage.empty}" class="no-stock-issues">
                 <div class="success-message">
                     <i class="fa-solid fa-check-circle"></i>
                     <h3>¡Excelente! Todos los productos tienen stock suficiente</h3>

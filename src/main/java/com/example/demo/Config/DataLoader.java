@@ -1,4 +1,4 @@
-/*package com.example.demo.Config;
+package com.example.demo.Config;
 
 import com.example.demo.Model.*;
 import com.example.demo.Repository.*;
