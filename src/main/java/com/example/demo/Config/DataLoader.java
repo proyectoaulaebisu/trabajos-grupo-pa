@@ -252,3 +252,5 @@ public class DataLoader implements CommandLineRunner {
         System.out.println(cantidad + " usuarios del sistema generados.");
     }
 }
+
+//...
