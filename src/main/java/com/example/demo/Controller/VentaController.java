@@ -125,11 +125,21 @@ public class VentaController {
             .filter(v -> v.getFechaCreacion().isAfter(hoyInicio) && v.getFechaCreacion().isBefore(hoyFin))
             .count();
         
+        long pedidosPendientes = ventas.stream()
+            .filter(v -> v.getEstado() == EstadoVentaEnum.PENDIENTE || v.getEstado() == EstadoVentaEnum.CONFIRMADO)
+            .count();
+        
+        long pedidosEntregados = ventas.stream()
+            .filter(v -> v.getEstado() == EstadoVentaEnum.ENTREGADO)
+            .count();
+        
         double ventasTotal = ventas.stream()
             .mapToDouble(VentaModel::getTotal)
             .sum();
             
         model.addAttribute("ventasHoy", ventasHoy);
+        model.addAttribute("pedidosPendientes", pedidosPendientes);
+        model.addAttribute("pedidosEntregados", pedidosEntregados);
         model.addAttribute("ventasTotal", ventasTotal);
         model.addAttribute("totalPedidos", ventas.size());
         model.addAttribute("estadosDisponibles", EstadoVentaEnum.values());

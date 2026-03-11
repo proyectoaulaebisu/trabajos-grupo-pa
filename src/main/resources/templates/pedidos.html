@@ -153,7 +153,6 @@
                                         <i th:switch="${venta.estado.name()}">
                                             <i th:case="'PENDIENTE'" class="fa-solid fa-clock"></i>
                                             <i th:case="'CONFIRMADO'" class="fa-solid fa-check"></i>
-                                            <i th:case="'EN_PREPARACION'" class="fa-solid fa-box"></i>
                                             <i th:case="'ENVIADO'" class="fa-solid fa-truck"></i>
                                             <i th:case="'ENTREGADO'" class="fa-solid fa-check-circle"></i>
                                             <i th:case="'CANCELADO'" class="fa-solid fa-times-circle"></i>
@@ -171,7 +170,7 @@
                                         <a th:href="@{'/pedidos/' + ${venta.ventaId} + '/detalles'}" class="btn-view" title="Ver Detalles">
                                             <i class="fa-solid fa-eye"></i>
                                         </a>
-                                        <button class="btn-edit" title="Editar Estado" onclick="editarEstado()">
+                                        <button class="btn-edit" title="Editar Estado" th:onclick="'editarEstado(' + ${venta.ventaId} + ')'">
                                             <i class="fa-solid fa-edit"></i>
                                         </button>
                                     </div>
@@ -227,10 +226,43 @@
         </div>
     </footer>
 
+    <!-- Modal para editar estado -->
+    <div id="modalEditarEstado" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Cambiar Estado del Pedido</h2>
+                <span class="close-btn" onclick="cerrarModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="nuevoEstado">Estado:</label>
+                    <select id="nuevoEstado" class="form-control">
+                        <option value="">-- Seleccionar Estado --</option>
+                        <option value="PENDIENTE">Pendiente</option>
+                        <option value="CONFIRMADO">Confirmado</option>
+                        <option value="ENVIADO">Enviado</option>
+                        <option value="ENTREGADO">Entregado</option>
+                        <option value="CANCELADO">Cancelado</option>
+                        <option value="DEVUELTO">Devuelto</option>
+                    </select>
+                </div>
+                <div class="form-group" id="groupFecha" style="display: none;">
+                    <label for="fechaEvento">Fecha:</label>
+                    <input type="datetime-local" id="fechaEvento" class="form-control">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="cerrarModal()">Cancelar</button>
+                <button class="btn-save" onclick="guardarEstado()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Scripts -->
     <script>
         // Variables de paginación para pedidos
         const ITEMS_PER_PAGE_ORDERS = 10;
+        let ventaIdActual = null;
         let currentPageOrders = 1;
         let tableRowsOrders = [];
         let totalPagesOrders = 1;
@@ -300,7 +332,75 @@
             }
         }
 
-        function editarEstado() {
+        function editarEstado(ventaId) {
+            ventaIdActual = ventaId;
+            document.getElementById('modalEditarEstado').style.display = 'flex';
+            document.getElementById('nuevoEstado').value = '';
+            document.getElementById('fechaEvento').value = '';
+            document.getElementById('groupFecha').style.display = 'none';
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalEditarEstado').style.display = 'none';
+            ventaIdActual = null;
+        }
+
+        function guardarEstado() {
+            const nuevoEstado = document.getElementById('nuevoEstado').value;
+            
+            if (!nuevoEstado) {
+                alert('Por favor selecciona un estado');
+                return;
+            }
+            
+            let fecha = document.getElementById('fechaEvento').value || '';
+            
+            // Obtener CSRF token
+            const token = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+            const header = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+            
+            fetch('/pedidos/cambiar-estado', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    [header]: token
+                },
+                body: new URLSearchParams({
+                    'ventaId': ventaIdActual,
+                    'nuevoEstado': nuevoEstado,
+                    'fecha': fecha
+                })
+            })
+            .then(response => response.text())
+            .then(data => {
+                if (data === 'success') {
+                    alert('Estado actualizado exitosamente');
+                    cerrarModal();
+                    location.reload();
+                } else {
+                    alert('Error: ' + data);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al cambiar el estado del pedido');
+            });
+        }
+
+        // Mostrar campo de fecha solo para ENVIADO y ENTREGADO
+        document.addEventListener('change', function(e) {
+            if (e.target && e.target.id === 'nuevoEstado') {
+                const estado = e.target.value;
+                const groupFecha = document.getElementById('groupFecha');
+                if (estado === 'ENVIADO' || estado === 'ENTREGADO') {
+                    groupFecha.style.display = 'block';
+                } else {
+                    groupFecha.style.display = 'none';
+                }
+            }
+        });
+
+        function editarEstado_old() {
             alert('Función de edición de estado en desarrollo');
         }
 
