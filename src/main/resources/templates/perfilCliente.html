@@ -66,6 +66,22 @@
                                     <label>Correo Electrónico</label>
                                     <p th:text="${email}">-</p>
                                 </div>
+                                <div class="info-item full">
+                                    <label>Teléfono</label>
+                                    <p th:text="${telefono}">No proporcionado</p>
+                                </div>
+                                <div class="info-item full">
+                                    <label>Dirección</label>
+                                    <p th:text="${direccion}">No proporcionada</p>
+                                </div>
+                                <div class="info-item full">
+                                    <label>Documento</label>
+                                    <p th:text="${documento}">No proporcionado</p>
+                                </div>
+                                <div class="info-item full">
+                                    <label>Fecha de Nacimiento</label>
+                                    <p th:text="${fecha_nac != null and fecha_nac != '' ? fecha_nac : 'No proporcionada'}">-</p>
+                                </div>
                             </div>
                         </div>
 
@@ -75,7 +91,7 @@
                             <div class="info-grid">
                                 <div class="info-item full">
                                     <label>Saldo Disponible</label>
-                                    <p th:text="'$' + ${#numbers.formatDecimal(saldo, 1, 'COMMA', 2, 'POINT')}">$0.00</p>
+                                    <p th:text="${saldo}">$0.00</p>
                                 </div>
                                 <div class="info-item full">
                                     <label>Estado</label>
@@ -86,7 +102,7 @@
 
                         <!-- Acciones -->
                         <div class="profile-actions">
-                            <button class="btn btn-secondary" onclick="alert('Editar perfil - Próximamente')">
+                            <button class="btn btn-secondary" onclick="abrirModalEdicion()">
                                 <i class="fa-solid fa-pen"></i> Editar Perfil
                             </button>
                             <form th:action="@{/logout}" method="post" style="flex: 1;">
@@ -238,7 +254,63 @@
         </div>
     </footer>
 
+    <!-- Modal Editar Perfil -->
+    <div id="modalEdicion" class="modal-edicion" style="display: none;">
+        <div class="modal-contenido">
+            <div class="modal-header-edit">
+                <h2>Editar Perfil</h2>
+                <span class="close-modal" onclick="cerrarModalEdicion()">&times;</span>
+            </div>
+            <form th:action="@{/editarPerfil}" method="post" class="form-edicion">
+                <div class="form-group">
+                    <label for="nombre">Nombre:</label>
+                    <input type="text" id="nombre" name="nombre" th:value="${nombre}" readonly class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="email">Correo:</label>
+                    <input type="email" id="email" name="email" th:value="${email}" readonly class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="telefono">Teléfono:</label>
+                    <input type="tel" id="telefono" name="telefono" th:value="${telefono ?: ''}" class="form-control" placeholder="Ej: +34 666 123 456">
+                </div>
+                <div class="form-group">
+                    <label for="direccion">Dirección:</label>
+                    <input type="text" id="direccion" name="direccion" th:value="${direccion ?: ''}" class="form-control" placeholder="Ej: Calle Principal 123, Apartamento 4B">
+                </div>
+                <div class="form-group">
+                    <label for="documento">Documento:</label>
+                    <input type="text" id="documento" name="documento" th:value="${documento ?: ''}" class="form-control" placeholder="Ej: 12345678-A">
+                </div>
+                <div class="form-group">
+                    <label for="fecha_nac">Fecha de Nacimiento:</label>
+                    <input type="date" id="fecha_nac" name="fecha_nac" th:value="${fecha_nac_raw != null ? #dates.format(fecha_nac_raw, 'yyyy-MM-dd') : ''}" class="form-control">
+                </div>
+                <div class="modal-footer-edit">
+                    <button type="button" class="btn-cancel-modal" onclick="cerrarModalEdicion()">Cancelar</button>
+                    <button type="submit" class="btn-save-modal">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script src="/js/header.js"></script>
+    <script>
+        function abrirModalEdicion() {
+            document.getElementById('modalEdicion').style.display = 'flex';
+        }
+
+        function cerrarModalEdicion() {
+            document.getElementById('modalEdicion').style.display = 'none';
+        }
+
+        // Cerrar modal al hacer clic fuera de él
+        document.getElementById('modalEdicion')?.addEventListener('click', function(event) {
+            if (event.target === this) {
+                cerrarModalEdicion();
+            }
+        });
+    </script>
 </body>
 
 </html>

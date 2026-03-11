@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -166,41 +167,63 @@ public class ClientesController {
         }
         
         model.addAttribute("cliente", cliente);
-        model.addAttribute("nombre", cliente.getNombre());
-        model.addAttribute("email", cliente.getEmail());
-        model.addAttribute("saldo", cliente.getSaldo());
+        model.addAttribute("nombre", cliente.getNombre() != null ? cliente.getNombre() : "");
+        model.addAttribute("email", cliente.getEmail() != null ? cliente.getEmail() : "");
+        model.addAttribute("telefono", cliente.getTelefono() != null ? cliente.getTelefono() : "");
+        model.addAttribute("direccion", cliente.getDireccion() != null ? cliente.getDireccion() : "");
+        model.addAttribute("documento", cliente.getDocumento() != null ? cliente.getDocumento() : "");
+        
+        // Format fecha_nac as string in dd/MM/yyyy format
+        String fechaNacStr = "";
+        if (cliente.getFecha_nac() != null) {
+            java.time.format.DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            java.time.LocalDate localDate = cliente.getFecha_nac().toLocalDate();
+            fechaNacStr = localDate.format(formatter);
+        }
+        model.addAttribute("fecha_nac", fechaNacStr);
+        model.addAttribute("fecha_nac_raw", cliente.getFecha_nac());
+        
+        // Format saldo as string with currency
+        Double saldoValue = cliente.getSaldo();
+        Double saldo = (saldoValue != null) ? saldoValue : 0.0;
+        String saldoFormato = String.format("$%.2f", saldo).replace(".", ",").replace(",", ".");
+        model.addAttribute("saldo", saldoFormato);
+        model.addAttribute("saldo_raw", saldo);
         
         List<com.example.demo.Model.VentaModel> pedidos = ventaService.getVentasByCliente(cliente);
-        model.addAttribute("pedidos", pedidos);
+        model.addAttribute("pedidos", pedidos != null ? pedidos : new ArrayList<>());
         
         return "perfilCliente";
     }
 
 
     @PostMapping("/editarPerfil")
-public String editarPerfil(HttpSession session,
-    @RequestParam("documento") String documento,
-    @RequestParam("telefono") String telefono,
-    @RequestParam("direccion") String direccion,
-    @RequestParam("fecha_nac") String fecha_nac,
-    String email, Model model) {
+    public String editarPerfil(@AuthenticationPrincipal Object user,
+        @RequestParam("documento") String documento,
+        @RequestParam("telefono") String telefono,
+        @RequestParam("direccion") String direccion,
+        @RequestParam("fecha_nac") String fecha_nac,
+        RedirectAttributes redirectAttributes) {
 
-    ClientesModel clienteExistente = clienteRepository.findByEmail(email);
+        ClientesModel cliente = authUtils.getCliente(user);
 
-    if (clienteExistente != null) {
-        clienteExistente.setTelefono(telefono);
-        clienteExistente.setFecha_nac(java.sql.Date.valueOf(fecha_nac));
-        clienteExistente.setDireccion(direccion);
-        clienteExistente.setDocumento(documento);
+        if (cliente != null) {
+            cliente.setTelefono(telefono);
+            if (fecha_nac != null && !fecha_nac.isEmpty()) {
+                cliente.setFecha_nac(java.sql.Date.valueOf(fecha_nac));
+            }
+            cliente.setDireccion(direccion);
+            cliente.setDocumento(documento);
 
-        clienteRepository.save(clienteExistente);
+            clienteRepository.save(cliente);
+            redirectAttributes.addFlashAttribute("successMessage", "¡Perfil actualizado exitosamente!");
 
-        return "redirect:/Menu_Inicio";
-    } else {
-        model.addAttribute("error", "No se encontró el cliente.");
-        return "perfilCliente";
+            return "redirect:/perfil";
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", "No se encontró el cliente.");
+            return "redirect:/perfil";
+        }
     }
-}
 
 @PostMapping("/recargarSaldo")
     public String recargarSaldo(HttpSession session,
