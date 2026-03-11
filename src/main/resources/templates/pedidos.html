@@ -374,9 +374,10 @@
             .then(response => response.text())
             .then(data => {
                 if (data === 'success') {
-                    alert('Estado actualizado exitosamente');
+                    // Actualizar la fila en la tabla sin recargar
+                    actualizarFilaPedido(ventaIdActual, nuevoEstado);
                     cerrarModal();
-                    location.reload();
+                    mostrarNotificacion('Estado actualizado exitosamente');
                 } else {
                     alert('Error: ' + data);
                 }
@@ -386,6 +387,107 @@
                 alert('Error al cambiar el estado del pedido');
             });
         }
+
+        function actualizarFilaPedido(ventaId, nuevoEstado) {
+            // Encontrar la fila del pedido
+            const filas = document.querySelectorAll('tr.order-row');
+            let filaEncontrada = null;
+            
+            filas.forEach(fila => {
+                const idCell = fila.querySelector('.order-id span');
+                if (idCell && idCell.textContent === 'EB-' + ventaId) {
+                    filaEncontrada = fila;
+                }
+            });
+            
+            if (!filaEncontrada) return;
+            
+            // Actualizar el atributo data-status
+            filaEncontrada.setAttribute('data-status', nuevoEstado.toLowerCase());
+            
+            // Actualizar el badge del estado
+            const statusBadge = filaEncontrada.querySelector('.status-badge');
+            if (statusBadge) {
+                statusBadge.className = 'status-badge status-' + nuevoEstado.toLowerCase();
+                
+                // Actualizar el ícono
+                const iconElement = statusBadge.querySelector('i');
+                iconElement.innerHTML = getIconoEstado(nuevoEstado);
+                
+                // Actualizar el texto del estado
+                const statusText = statusBadge.querySelector('span');
+                if (statusText) {
+                    statusText.textContent = nuevoEstado;
+                }
+            }
+        }
+
+        function getIconoEstado(estado) {
+            const iconos = {
+                'PENDIENTE': '<i class="fa-solid fa-clock"></i>',
+                'CONFIRMADO': '<i class="fa-solid fa-check"></i>',
+                'ENVIADO': '<i class="fa-solid fa-truck"></i>',
+                'ENTREGADO': '<i class="fa-solid fa-check-circle"></i>',
+                'CANCELADO': '<i class="fa-solid fa-times-circle"></i>',
+                'DEVUELTO': '<i class="fa-solid fa-redo"></i>'
+            };
+            return iconos[estado] || '<i class="fa-solid fa-cog"></i>';
+        }
+
+        function mostrarNotificacion(mensaje) {
+            // Crear elemento de notificación
+            const notificacion = document.createElement('div');
+            notificacion.className = 'notification success';
+            notificacion.textContent = mensaje;
+            notificacion.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #28A745;
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+                z-index: 2000;
+                animation: slideInRight 0.3s ease-out;
+                font-weight: 600;
+            `;
+            
+            document.body.appendChild(notificacion);
+            
+            // Remover después de 3 segundos
+            setTimeout(() => {
+                notificacion.style.animation = 'slideOutRight 0.3s ease-out';
+                setTimeout(() => notificacion.remove(), 300);
+            }, 3000);
+        }
+
+        // Agregar animaciones CSS para las notificaciones
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
 
         // Mostrar campo de fecha solo para ENVIADO y ENTREGADO
         document.addEventListener('change', function(e) {
