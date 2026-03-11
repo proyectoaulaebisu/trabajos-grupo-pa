@@ -7,6 +7,7 @@ import com.example.demo.Model.ProductoModel;
 import com.example.demo.Model.ProductoTallaModel;
 import com.example.demo.Model.TallaEnum;
 import com.example.demo.Repository.ProductoRepository;
+import com.example.demo.Repository.CarritoProductoRepository;
 import com.example.demo.Service.FileStorageService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -27,6 +29,9 @@ public class ProductoController {
 
     @Autowired
     private ProductoRepository productoRepository;
+
+    @Autowired
+    private CarritoProductoRepository carritoProductoRepository;
 
     @Autowired
     private FileStorageService fileStorageService;
@@ -147,8 +152,33 @@ public class ProductoController {
     // ------------------- ELIMINAR PRODUCTO -------------------
     @PostMapping("/eliminar/{id}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('ASESOR')")
-    public String eliminarProducto(@PathVariable Long id) {
-        productoRepository.deleteById(id);
+    public String eliminarProducto(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            // Validar que el producto existe
+            ProductoModel producto = productoRepository.findById(id)
+                    .orElse(null);
+            
+            if (producto == null) {
+                redirectAttributes.addFlashAttribute("errorMessage", "❌ Producto no encontrado");
+                return "redirect:/formularioRopa";
+            }
+
+            String nombreProducto = producto.getNombre();
+
+            // 1. Eliminar todos los CarritoProducto que referencian este producto
+            carritoProductoRepository.deleteByProductoCodigo(id);
+
+            // 2. Eliminar el producto (las ProductoTallaModel se eliminarán en cascada)
+            productoRepository.deleteById(id);
+
+            redirectAttributes.addFlashAttribute("successMessage", 
+                "✅ Producto '" + nombreProducto + "' eliminado correctamente");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            redirectAttributes.addFlashAttribute("errorMessage", 
+                "❌ Error al eliminar el producto. Puede estar vinculado a órdenes existentes.");
+        }
         return "redirect:/formularioRopa";
     }
 

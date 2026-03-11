@@ -102,6 +102,23 @@
                 </div>
             </div>
 
+            <!-- Mensajes de alerta -->
+            <div th:if="${successMessage}" class="alert alert-success" role="alert">
+                <i class="fa-solid fa-circle-check"></i>
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="close-alert" onclick="this.parentElement.style.display='none';">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            
+            <div th:if="${errorMessage}" class="alert alert-error" role="alert">
+                <i class="fa-solid fa-circle-xmark"></i>
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="close-alert" onclick="this.parentElement.style.display='none';">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+
             <!-- Formulario de agregar producto -->
             <section class="formulario" id="form-section">
                 <div class="section-header">
