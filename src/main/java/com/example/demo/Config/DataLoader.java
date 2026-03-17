@@ -3,21 +3,23 @@ package com.example.demo.Config;
 import com.example.demo.Model.*;
 import com.example.demo.Repository.*;
 import com.github.javafaker.Faker;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
-import java.util.concurrent.TimeUnit;
 
 @Component
 public class DataLoader implements CommandLineRunner {
+
+    private static final Logger logger = LoggerFactory.getLogger(DataLoader.class);
 
     private final ClientesRepository clienteRepository;
     private final ProductoRepository productoRepository;
@@ -25,20 +27,18 @@ public class DataLoader implements CommandLineRunner {
     private final UsuarioRepository usuarioRepository;
     private final CarritoRepository carritoRepository;
     private final CarritoProductoRepository carritoProductoRepository;
-    private final ProductoTallaRepository productoTallaRepository;
     private final PasswordEncoder passwordEncoder;
 
-    private final Faker faker = new Faker(new Locale("es-CO"));
+    private final Faker faker = new Faker(new Locale.Builder().setLanguage("es").setRegion("CO").build());
     private final Random random = new Random();
 
-    public DataLoader(ClientesRepository clienteRepository, ProductoRepository productoRepository, VentaRepository ventaRepository, UsuarioRepository usuarioRepository, CarritoRepository carritoRepository, CarritoProductoRepository carritoProductoRepository, ProductoTallaRepository productoTallaRepository, PasswordEncoder passwordEncoder) {
+    public DataLoader(ClientesRepository clienteRepository, ProductoRepository productoRepository, VentaRepository ventaRepository, UsuarioRepository usuarioRepository, CarritoRepository carritoRepository, CarritoProductoRepository carritoProductoRepository, PasswordEncoder passwordEncoder) {
         this.clienteRepository = clienteRepository;
         this.productoRepository = productoRepository;
         this.ventaRepository = ventaRepository;
         this.usuarioRepository = usuarioRepository;
         this.carritoRepository = carritoRepository;
         this.carritoProductoRepository = carritoProductoRepository;
-        this.productoTallaRepository = productoTallaRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -46,17 +46,23 @@ public class DataLoader implements CommandLineRunner {
     public void run(String... args) throws Exception {
         
         if (clienteRepository.count() == 0) {
-            System.out.println("Base de datos vacía. Poblando con datos de prueba...");
+            logger.info("Base de datos vacía. Poblando con datos de prueba...");
 
-            List<ProductoModel> productosGuardados = generarProductos(0);
-            List<ClientesModel> clientesGuardados = generarClientesYCarritos(1);
+            // Generar 50 productos de prueba (antes era 0 - BUG CRÍTICO)
+            List<ProductoModel> productosGuardados = generarProductos(50);
+            
+            // Generar 10 clientes con carritos
+            List<ClientesModel> clientesGuardados = generarClientesYCarritos(10);
+            
             generarCarritosConProductos(clientesGuardados, productosGuardados);
-            generarVentasYDetalles(0, clientesGuardados, productosGuardados);
+            generarVentasYDetalles(5, clientesGuardados, productosGuardados);
             generarUsuarios(10);
             
-            System.out.println("¡Población de datos finalizada!");
+            logger.info("¡Población de datos finalizada!");
+            System.out.println("✓ Base de datos poblada con datos de prueba");
         } else {
-            System.out.println("La base de datos ya contiene datos. No se requiere población.");
+            logger.info("La base de datos ya contiene datos. No se requiere población.");
+            System.out.println("✓ Base de datos ya existe - omitiendo carga de datos");
         }
     }
 
@@ -96,7 +102,7 @@ public class DataLoader implements CommandLineRunner {
             }
             productos.add(productoRepository.save(productoGuardado));
         }
-        System.out.println(cantidad + " productos generados.");
+        logger.info("{} productos generados exitosamente", cantidad);
         return productos;
     }
 

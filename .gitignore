@@ -32,3 +32,16 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### SEGURIDAD - CREDENCIALES Y SECRETOS (¡NUNCA COMMITEAR!) ###
+.env
+.env.local
+.env.*.local
+application-secrets.properties
+application-secrets.yml
+*.pem
+*.key
+*.p12
+*.jks
+/uploads/
+.gradle/

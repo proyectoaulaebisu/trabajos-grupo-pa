@@ -14,10 +14,8 @@ import com.example.demo.Service.AuthUtils;
 
 import jakarta.servlet.http.HttpSession;
 
-import java.net.Authenticator;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Enumeration;
 import java.util.List;
 import java.util.stream.Collectors;
 

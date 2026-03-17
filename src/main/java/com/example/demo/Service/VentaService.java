@@ -2,6 +2,8 @@ package com.example.demo.Service;
 
 import com.example.demo.Model.*;
 import com.example.demo.Repository.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +16,8 @@ import java.util.UUID;
 
 @Service
 public class VentaService {
+
+    private static final Logger logger = LoggerFactory.getLogger(VentaService.class);
 
     @Autowired
     private VentaRepository ventaRepository;
@@ -33,8 +37,11 @@ public class VentaService {
 
     @Transactional
     public VentaModel procesarNuevaVenta(ClientesModel cliente, double costoEnvio) {
+        logger.info("Iniciando procesamiento de venta para cliente: {}", cliente.getEmail());
+        
         CarritoModel carrito = cliente.getCarrito();
         if (carrito == null || carrito.getCarritoProductos().isEmpty()) {
+            logger.warn("Intento de venta con carrito vacío para cliente: {}", cliente.getEmail());
             throw new IllegalArgumentException("El carrito está vacío para el cliente: " + cliente.getEmail());
         }
 
@@ -44,9 +51,11 @@ public class VentaService {
         String numeroGuia = "EBISU-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) 
                           + "-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
         venta.setNumeroGuia(numeroGuia);
+        logger.debug("Número de guía generado: {}", numeroGuia);
         
         double totalVenta = 0;
 
+        // Verificar stock de todos los items
         for (CarritoProductoModel item : carrito.getCarritoProductos()) {
             ProductoModel producto = item.getProducto();
             int cantidadVendida = item.getCantidad();
@@ -63,11 +72,13 @@ public class VentaService {
             }
 
             if (!stockSuficiente) {
+                logger.error("Stock insuficiente para producto: {} en talla: {}", producto.getNombre(), tallaMostrada);
                 throw new IllegalStateException("Stock insuficiente para el producto " 
                         + producto.getNombre() + " en talla " + tallaMostrada);
             }
         }
 
+        // Procesar items del carrito
         for (CarritoProductoModel item : carrito.getCarritoProductos()) {
             ProductoModel producto = item.getProducto();
             int cantidadVendida = item.getCantidad();
@@ -89,25 +100,34 @@ public class VentaService {
             detalle.setCantidad(cantidadVendida);
             detalle.setSubtotal(subtotal);
             venta.getDetalles().add(detalle);
+            
+            logger.debug("Item agregado a venta: {} x{} = ${}", producto.getNombre(), cantidadVendida, subtotal);
         }
 
         // Agregar costo de envío al total
         totalVenta += costoEnvio;
         venta.setTotal(totalVenta);
+        logger.info("Total de venta calculado: ${} (envío: ${})", totalVenta, costoEnvio);
 
+        // Validar saldo
         if (cliente.getSaldo() < totalVenta) {
+            logger.warn("Saldo insuficiente para cliente: {} (necesita: ${}, tiene: ${})", 
+                cliente.getEmail(), totalVenta, cliente.getSaldo());
             throw new IllegalStateException("Saldo insuficiente para completar la compra.");
         }
+        
         cliente.setSaldo(cliente.getSaldo() - totalVenta);
         clientesRepository.save(cliente);
 
         ventaRepository.save(venta);
+        logger.info("Venta guardada exitosamente. ID: {}, Número Guía: {}", venta.getVentaId(), numeroGuia);
 
         carritoProductoRepository.deleteAll(carrito.getCarritoProductos());
         carrito.getCarritoProductos().clear();
         carrito.setCostoCarrito(0.0f);
         carritoRepository.save(carrito);
 
+        logger.info("Carrito limpiado para cliente: {}", cliente.getEmail());
         return venta;
     }
 
@@ -118,14 +138,20 @@ public class VentaService {
 
     @Transactional
     public VentaModel cancelarVentaCliente(Long ventaId, ClientesModel cliente) {
+        logger.info("Iniciando cancelación de venta. ID: {}, Cliente: {}", ventaId, cliente.getEmail());
+        
         VentaModel venta = ventaRepository.findById(ventaId)
                                          .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado con ID: " + ventaId));
 
         if (!venta.getCliente().getId().equals(cliente.getId())) {
+            logger.warn("Intento de cancelación no autorizada. Venta: {}, Cliente solicitante: {}", 
+                ventaId, cliente.getEmail());
             throw new IllegalStateException("Acceso denegado. Este pedido no le pertenece.");
         }
 
         if (venta.getEstado() != EstadoVentaEnum.PENDIENTE && venta.getEstado() != EstadoVentaEnum.CONFIRMADO) {
+            logger.warn("Intento de cancelar venta en estado no cancelable: {} con estado: {}", 
+                ventaId, venta.getEstado());
             throw new IllegalStateException("No se puede cancelar el pedido porque ya ha sido procesado o enviado.");
         }
 
@@ -142,7 +168,10 @@ public class VentaService {
         }
 
         venta.setEstado(EstadoVentaEnum.CANCELADO);
-        return ventaRepository.save(venta);
+        ventaRepository.save(venta);
+        logger.info("Venta cancelada exitosamente. ID: {}, Reembolso: ${}", ventaId, totalVenta);
+        
+        return venta;
     }
 
     public Optional<VentaModel> getVentaById(Long ventaId) {

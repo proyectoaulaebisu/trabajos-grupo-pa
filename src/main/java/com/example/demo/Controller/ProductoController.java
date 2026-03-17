@@ -9,7 +9,10 @@ import com.example.demo.Model.TallaEnum;
 import com.example.demo.Repository.ProductoRepository;
 import com.example.demo.Repository.CarritoProductoRepository;
 import com.example.demo.Service.FileStorageService;
+import com.example.demo.Service.ValidationService;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,10 +25,11 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Controller
 public class ProductoController {
+
+    private static final Logger logger = LoggerFactory.getLogger(ProductoController.class);
 
     @Autowired
     private ProductoRepository productoRepository;
@@ -35,6 +39,9 @@ public class ProductoController {
 
     @Autowired
     private FileStorageService fileStorageService;
+
+    @Autowired
+    private ValidationService validationService;
 
     // ------------------- FORMULARIO Y LISTADO -------------------
     @GetMapping("/formularioRopa")
@@ -64,17 +71,28 @@ public class ProductoController {
     @PostMapping("/agregar")
     @PreAuthorize("hasRole('ADMIN') or hasRole('ASESOR')")
     public String agregarProducto(@ModelAttribute ProductoFormDTO productoForm,
-                                @RequestParam("imagen") MultipartFile file) {
+                                @RequestParam("imagen") MultipartFile file,
+                                RedirectAttributes redirectAttributes) {
         try {
+            logger.info("Iniciando creación de nuevo producto: {}", productoForm.getNombre());
+            
+            // Validar formulario
+            validationService.validateProductoForm(productoForm);
+            
+            // Validar imagen
+            if (file == null || file.isEmpty()) {
+                logger.warn("Intento de crear producto sin imagen");
+                throw new IllegalArgumentException("La imagen del producto es requerida");
+            }
+
             ProductoModel producto = new ProductoModel();
             producto.setNombre(productoForm.getNombre());
             producto.setPrecio(productoForm.getPrecio());
             producto.setCategoria(CategoriaEnum.valueOf(productoForm.getCategoria()));
 
-            if (!file.isEmpty()) {
-                String imagenUrl = fileStorageService.saveFile(file);
-                producto.setImagenUrl(imagenUrl);
-            }
+            // Guardar imagen con validación de seguridad
+            String imagenUrl = fileStorageService.saveFile(file);
+            producto.setImagenUrl(imagenUrl);
 
             producto.setTallasCantidades(new HashSet<>());
 
@@ -97,10 +115,17 @@ public class ProductoController {
             }
 
             productoRepository.save(producto);
+            logger.info("Producto creado exitosamente: {} (ID: {})", producto.getNombre(), producto.getCodigo());
+            redirectAttributes.addFlashAttribute("successMessage", "Producto creado exitosamente");
+            return "redirect:/formularioRopa";
+        } catch (IllegalArgumentException e) {
+            logger.warn("Error en validación: {}", e.getMessage());
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/formularioRopa";
         } catch (Exception e) {
-            e.printStackTrace();
-            return "redirect:/formularioRopa?error=Error+al+guardar+el+producto";
+            logger.error("Error al crear producto: ", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Error al guardar el producto: " + e.getMessage());
+            return "redirect:/formularioRopa";
         }
     }
 
@@ -108,10 +133,15 @@ public class ProductoController {
     @PostMapping("/editar")
     @PreAuthorize("hasRole('ADMIN') or hasRole('ASESOR')")
     public String editarRopa(@ModelAttribute ProductoFormDTO productoForm,
-                            @RequestParam(value = "imagen", required = false) MultipartFile file) {
+                            @RequestParam(value = "imagen", required = false) MultipartFile file,
+                            RedirectAttributes redirectAttributes) {
         try {
+            logger.info("Iniciando edición de producto: ID {}", productoForm.getCodigo());
+            
+            validationService.validateProductoForm(productoForm);
+
             ProductoModel producto = productoRepository.findById(productoForm.getCodigo())
-                    .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
+                    .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
 
             producto.setNombre(productoForm.getNombre());
             producto.setPrecio(productoForm.getPrecio());
