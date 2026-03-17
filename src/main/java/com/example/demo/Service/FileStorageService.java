@@ -23,7 +23,7 @@ public class FileStorageService {
 
     private static final Logger logger = LoggerFactory.getLogger(FileStorageService.class);
 
-    @Value("${app.upload.dir:uploads}")
+    @Value("${app.upload.dir:${user.home}/ebisu/uploads}")
     private String uploadDir;
 
     @Value("${app.upload.max-file-size-kb:5120}")

@@ -109,7 +109,7 @@
         }
     </style>
 </head>
-<body class="navbar-active">
+<body class="navbar-active" th:attr="data-user-role=${#authentication.name != 'anonymousUser' ? #authentication.principal.authorities[0].authority : 'ANONYMOUS'}">
     <nav class="navbar-scroll visible" id="scrollNavbar">
         <a href="/Menu_Inicio" class="logo-small">EBISU</a>
         <ul class="nav-links">
@@ -118,6 +118,9 @@
         </ul>
         <div class="nav-icons">
             <i class="fa-solid fa-user"></i>
+            <form th:action="@{/logout}" method="post" style="display:none;" sec:authorize="isAuthenticated()">
+                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
+            </form>
         </div>
     </nav>
 

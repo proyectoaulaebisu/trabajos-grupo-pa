@@ -156,11 +156,17 @@ public class ClientesController {
     
     }
     
+    /**
+     * Muestra el perfil del cliente logueado.
+     * Solo accesible para usuarios con rol CLIENT.
+     * Si el usuario es Admin/Asesor o no autenticado, redirige al login.
+     */
     @GetMapping("/perfil")
     public String verPerfil(@AuthenticationPrincipal Object user, Model model, HttpSession session) {
         ClientesModel cliente = authUtils.getCliente(user);
         
         if (cliente == null) {
+            // El usuario no es cliente (puede ser Admin/Asesor o no autenticado)
             return "redirect:/login";
         }
         

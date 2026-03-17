@@ -10,15 +10,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="/css/visual-polish.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css"/>
 </head>
 
-<body class="navbar-active">
+<body class="navbar-active" th:attr="data-user-role=${#authentication.name != 'anonymousUser' ? #authentication.principal.authorities[0].authority : 'ANONYMOUS'}">
         <nav class="navbar-scroll visible" id="scrollNavbar">
         <a href="/Menu_Inicio" class="logo-small">EBISU</a>
         
@@ -32,7 +30,7 @@
 
         <div class="nav-icons">
             <i class="fa-solid fa-magnifying-glass"></i>
-                <a href="/perfil"><i class="fa-solid fa-user"></i></a>
+                <a href="/perfil" sec:authorize="hasRole('Cliente')"><i class="fa-solid fa-user"></i></a>
             <i class="fa-solid fa-bag-shopping" sec:authorize="hasRole('Cliente')"></i>
             <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
                 <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>

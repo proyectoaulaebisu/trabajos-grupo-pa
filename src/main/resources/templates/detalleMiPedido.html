@@ -307,7 +307,7 @@
     </style>
 </head>
 
-<body>
+<body th:attr="data-user-role=${#authentication.name != 'anonymousUser' ? #authentication.principal.authorities[0].authority : 'ANONYMOUS'}">
     <!-- Navbar al scroll -->
     <nav class="navbar-scroll visible" id="scrollNavbar">
         <a href="/Menu_Inicio" class="logo-small">EBISU</a>
@@ -341,7 +341,7 @@
             </div>
             <nav class="sidebar-nav">
                 <ul class="sidebar-list">
-                    <li class="sidebar-item"><a href="/perfil"><i class="fa-solid fa-user"></i><span>Mi Perfil</span></a></li>
+                    <li class="sidebar-item" sec:authorize="hasRole('Cliente')"><a href="/perfil"><i class="fa-solid fa-user"></i><span>Mi Perfil</span></a></li>
                     <li class="sidebar-item"><a href="/catalogo"><i class="fa-solid fa-store"></i><span>Volver a la Tienda</span></a></li>
                 </ul>
             </nav>
@@ -423,7 +423,7 @@
 
                 <!-- Botones de Acción -->
                 <div class="button-group">
-                    <a href="/perfil" class="btn btn-secondary">
+                    <a href="/perfil" class="btn btn-secondary" sec:authorize="hasRole('Cliente')">
                         <i class="fa-solid fa-arrow-left"></i> Volver a Mi Perfil
                     </a>
                 </div>

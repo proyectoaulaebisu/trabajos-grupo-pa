@@ -28,6 +28,10 @@ document.addEventListener('DOMContentLoaded', function() {
   const logoutForm = document.querySelector('form[action="/logout"]');
   const isAuthenticated = !!logoutForm;
 
+  // Get user role from body data attribute
+  const userRole = document.body.getAttribute('data-user-role') || 'ANONYMOUS';
+  const isCliente = userRole.includes('Cliente');
+
   // Create user menu
   const userMenu = document.createElement('div');
   userMenu.className = 'header-user-menu';
@@ -36,11 +40,18 @@ document.addEventListener('DOMContentLoaded', function() {
   let menuHTML = '';
   
   if (isAuthenticated) {
-    // Logged in user
-    menuHTML = `
-      <a href="/perfil">Mi Cuenta</a>
-      <button class="logout-action" type="button">Cerrar sesión</button>
-    `;
+    // Logged in user - Only show Mi Cuenta for clientes
+    if (isCliente) {
+      menuHTML = `
+        <a href="/perfil">Mi Cuenta</a>
+        <button class="logout-action" type="button">Cerrar sesión</button>
+      `;
+    } else {
+      // Admin/Asesor - No Mi Cuenta option
+      menuHTML = `
+        <button class="logout-action" type="button">Cerrar sesión</button>
+      `;
+    }
   } else {
     // Anonymous user - all options lead to login
     menuHTML = `

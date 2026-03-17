@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css"/>
 </head>
 
-<body class="navbar-active">
+<body class="navbar-active" th:attr="data-user-role=${#authentication.name != 'anonymousUser' ? #authentication.principal.authorities[0].authority : 'ANONYMOUS'}">
     <!-- Modal de Éxito -->
     <div id="successModal" class="modal success-modal" th:if="${successMessage}">
         <div class="modal-content success-content">
@@ -29,7 +29,7 @@
             <h2>¡Compra Finalizada con Éxito!</h2>
             <p th:text="${successMessage}">Mensaje de éxito</p>
             <div class="modal-actions">
-                <button class="btn-primary" onclick="irAPerfil()">
+                <button class="btn-primary" onclick="irAPerfil()" sec:authorize="hasRole('Cliente')">
                     <i class="fas fa-user"></i> Ir a Mi Perfil
                 </button>
                 <button class="btn-secondary" onclick="cerrarModal()">
@@ -62,7 +62,7 @@
 
         <div class="nav-icons">
             <i class="fa-solid fa-user"></i>
-            <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
+            <form th:action="@{/logout}" method="post" style="display:none;" sec:authorize="isAuthenticated()">
                 <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
             </form>
         </div>
