@@ -246,6 +246,7 @@
                                 <th><i class="fa-solid fa-dollar-sign"></i> Precio</th>
                                 <th><i class="fa-solid fa-list"></i> Categoría</th>
                                 <th><i class="fa-solid fa-ruler"></i> Tallas y Stock</th>
+                                <th><i class="fa-solid fa-eye"></i> Estado</th>
                                 <th><i class="fa-solid fa-cogs"></i> Acciones</th>
                             </tr>
                         </thead>
@@ -289,12 +290,21 @@
                                         </div>
                                     </div>
                                 </td>
+                                <td class="status-cell">
+                                    <span class="category-badge" th:style="${producto.activo == false ? 'background-color: #dc3545; color: white;' : 'background-color: #28a745; color: white;'}" th:text="${producto.activo == false ? 'Inactivo' : 'Activo'}">
+                                    </span>
+                                </td>
                                 <td class="actions-cell">
                                     <div class="action-buttons">
                                         <a th:href="@{'/formularioRopa?codigo=' + ${producto.codigo}}" class="edit-btn"
                                             title="Editar producto">
                                             <i class="fa-solid fa-edit"></i>
                                         </a>
+                                        <form th:action="@{'/toggle-activo/' + ${producto.codigo}}" method="post" style="display:inline;">
+                                            <button type="submit" class="edit-btn" th:title="${producto.activo == false ? 'Activar producto' : 'Desactivar producto'}" th:style="${producto.activo == false ? 'background-color: #28a745; color: #fff;' : 'background-color: #ffc107; color: #000;'}">
+                                                <i class="fa-solid" th:classappend="${producto.activo == false ? 'fa-eye' : 'fa-eye-slash'}"></i>
+                                            </button>
+                                        </form>
                                         <form th:action="@{'/eliminar/' + ${producto.codigo}}" method="post"
                                             style="display:inline;"
                                             onsubmit="return confirm('¿Está seguro de eliminar este producto?')">

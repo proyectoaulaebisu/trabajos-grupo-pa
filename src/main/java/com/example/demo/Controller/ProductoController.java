@@ -212,6 +212,34 @@ public class ProductoController {
         return "redirect:/formularioRopa";
     }
 
+    // ------------------- ACTIVAR / DESACTIVAR PRODUCTO -------------------
+    @PostMapping("/toggle-activo/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('ASESOR')")
+    public String toggleActivo(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            ProductoModel producto = productoRepository.findById(id).orElse(null);
+            if (producto == null) {
+                redirectAttributes.addFlashAttribute("errorMessage", "❌ Producto no encontrado");
+                return "redirect:/formularioRopa";
+            }
+            
+            // Si es null, lo tratamos como Activo (true) por defecto.
+            boolean estadoActual = producto.getActivo() == null || producto.getActivo();
+            producto.setActivo(!estadoActual);
+            productoRepository.save(producto);
+            
+            String estadoStr = producto.getActivo() ? "activado" : "desactivado";
+            redirectAttributes.addFlashAttribute("successMessage", 
+                "✅ Producto '" + producto.getNombre() + "' " + estadoStr + " correctamente");
+                
+        } catch (Exception e) {
+            e.printStackTrace();
+            redirectAttributes.addFlashAttribute("errorMessage", 
+                "❌ Error al cambiar el estado del producto.");
+        }
+        return "redirect:/formularioRopa";
+    }
+
     // ------------------- REPONER STOCK -------------------
     @GetMapping("/reponer")
     @PreAuthorize("hasRole('Administrador') or hasRole('Asesor')")

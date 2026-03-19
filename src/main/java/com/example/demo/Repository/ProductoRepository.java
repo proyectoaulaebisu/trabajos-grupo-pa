@@ -15,6 +15,9 @@ public interface ProductoRepository extends JpaRepository<ProductoModel, Long> {
     @Query("SELECT DISTINCT p FROM ProductoModel p LEFT JOIN FETCH p.tallasCantidades")
     List<ProductoModel> findAllWithTallas();
     
+    @Query("SELECT DISTINCT p FROM ProductoModel p LEFT JOIN FETCH p.tallasCantidades pt WHERE p.activo = true OR p.activo IS NULL")
+    List<ProductoModel> findActivosWithTallas();
+    
     @Query("SELECT DISTINCT p FROM ProductoModel p LEFT JOIN FETCH p.tallasCantidades pt WHERE pt.cantidad < 5 OR (SELECT COUNT(pt2) FROM ProductoTallaModel pt2 WHERE pt2.producto = p AND pt2.cantidad < 5) > 0")
     Page<ProductoModel> findProductosConStockBajo(Pageable pageable);
 }

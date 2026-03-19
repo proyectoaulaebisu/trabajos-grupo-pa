@@ -28,6 +28,9 @@ public class ProductoModel {
     @Column(name = "imagen_url")
     private String imagenUrl;
 
+    @Column(name = "activo")
+    private Boolean activo = true;
+
     public ProductoModel() {
     }
 
@@ -140,6 +143,15 @@ public class ProductoModel {
     public void setImagenUrl(String imagenUrl) {
         this.imagenUrl = imagenUrl;
     }
+
+    public Boolean getActivo() {
+        return activo;
+    }
+
+    public void setActivo(Boolean activo) {
+        this.activo = activo;
+    }
+
 
     
     
