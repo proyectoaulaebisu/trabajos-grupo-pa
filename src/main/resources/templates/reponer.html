@@ -17,7 +17,7 @@
 <body>
     <nav class="navbar-scroll visible" id="scrollNavbar">
         <a href="/Menu_Inicio" class="logo-small">EBISU</a>
-        
+
         <ul class="nav-links">
             <li><a href="/Menu_Inicio">Inicio</a></li>
             <li><a href="/catalogo">Catálogo</a></li>
@@ -29,7 +29,8 @@
         <div class="nav-icons">
             <i class="fa-solid fa-user"></i>
             <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
-                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
+                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;"
+                    onclick="this.parentElement.submit()"></i>
             </form>
         </div>
     </nav>
@@ -49,7 +50,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <nav class="sidebar-nav">
                 <ul class="sidebar-list">
                     <li class="sidebar-item">
@@ -108,7 +109,8 @@
                     <i class="fa-solid fa-exclamation-triangle"></i>
                     <div class="alert-text">
                         <h3>¡Atención! Stock Bajo Detectado</h3>
-                        <p>Los siguientes productos tienen menos de 5 unidades en stock y requieren reposición inmediata.</p>
+                        <p>Los siguientes productos tienen menos de 5 unidades en stock y requieren reposición
+                            inmediata.</p>
                     </div>
                 </div>
             </div>
@@ -118,57 +120,52 @@
                 <div th:each="producto : ${productosPage.content}" class="inventory-card">
                     <div class="product-image">
                         <img class="inventory-img"
-                            th:src="@{${'/'+producto.imagenUrl != null ? '/'+producto.imagenUrl : '/img/imgDefecto.png'}}"
+                            th:src="${producto.imagenUrl != null ? producto.imagenUrl : '/img/imgDefecto.png'}"
                             alt="Imagen del Producto" />
                         <div class="low-stock-badge">
                             <i class="fa-solid fa-exclamation"></i>
                             Stock Bajo
                         </div>
                     </div>
-                    
+
                     <div class="product-details">
                         <h3 class="product-name" th:text="${producto.nombre}">Nombre del producto</h3>
-                        
+
                         <div class="stock-section">
                             <h4 class="stock-title">
                                 <i class="fa-solid fa-ruler"></i>
                                 Stock por Talla
                             </h4>
-                            
+
                             <div class="sizes-list">
-                                <div th:each="tallaCantidad : ${producto.tallasCantidades}" 
-                                    class="size-item" 
+                                <div th:each="tallaCantidad : ${producto.tallasCantidades}" class="size-item"
                                     th:classappend="${tallaCantidad.cantidad < 5} ? 'critical' : ''">
-                                        <div th:if="${producto.categoria != calzado}" class="size-info">
-                                            <span class="size-label" th:text="${tallaCantidad.talla}">TALLA</span>
-                                            <span class="stock-count" th:text="${tallaCantidad.cantidad} + ' unidades'">0 unidades</span>
-                                        </div>
-                                        <div th:if="${producto.categoria == calzado}" class="size-info">
-                                            <span class="size-label" th:text="${tallaCantidad.tallaCalzado}">TALLA</span>
-                                            <span class="stock-count" th:text="${tallaCantidad.cantidad} + ' unidades'">0 unidades</span>
-                                        </div>
-                                    <form th:if="${tallaCantidad.cantidad < 5}" 
-                                        th:action="@{/reponer}" 
-                                        method="post"
+                                    <div th:if="${producto.categoria != calzado}" class="size-info">
+                                        <span class="size-label" th:text="${tallaCantidad.talla}">TALLA</span>
+                                        <span class="stock-count" th:text="${tallaCantidad.cantidad} + ' unidades'">0
+                                            unidades</span>
+                                    </div>
+                                    <div th:if="${producto.categoria == calzado}" class="size-info">
+                                        <span class="size-label" th:text="${tallaCantidad.tallaCalzado}">TALLA</span>
+                                        <span class="stock-count" th:text="${tallaCantidad.cantidad} + ' unidades'">0
+                                            unidades</span>
+                                    </div>
+                                    <form th:if="${tallaCantidad.cantidad < 5}" th:action="@{/reponer}" method="post"
                                         class="restock-form">
                                         <input type="hidden" name="id" th:value="${producto.codigo}" />
                                         <input type="hidden" name="talla" th:value="${tallaCantidad.talla}" />
-                                        <input type="hidden" name="tallaCalzado" th:value="${tallaCantidad.tallaCalzado}" />
+                                        <input type="hidden" name="tallaCalzado"
+                                            th:value="${tallaCantidad.tallaCalzado}" />
                                         <div class="restock-input">
-                                            <input type="number" 
-                                                name="cantidadAdicional" 
-                                                placeholder="Cantidad" 
-                                                min="1" 
-                                                max="100"
-                                                required 
-                                                class="quantity-input" />
+                                            <input type="number" name="cantidadAdicional" placeholder="Cantidad" min="1"
+                                                max="100" required class="quantity-input" />
                                             <button type="submit" class="restock-btn">
                                                 <i class="fa-solid fa-plus"></i>
                                                 Reponer
                                             </button>
                                         </div>
                                     </form>
-                                    
+
                                     <div th:unless="${tallaCantidad.cantidad < 5}" class="stock-ok">
                                         <i class="fa-solid fa-check-circle"></i>
                                         Stock Suficiente
@@ -182,33 +179,29 @@
             </div>
 
             <!-- Controles de paginación -->
-            <div th:if="${productosPage.totalPages > 1}" class="pagination-controls" style="display: flex; justify-content: center; gap: 10px; margin-top: 30px; padding: 20px;">
-                <a th:if="${currentPage > 0}" 
-                   th:href="@{/reponer(page=${currentPage - 1})}"
-                   class="btn btn-primary" style="padding: 10px 15px; text-decoration: none; border-radius: 5px;">
+            <div th:if="${productosPage.totalPages > 1}" class="pagination-controls"
+                style="display: flex; justify-content: center; gap: 10px; margin-top: 30px; padding: 20px;">
+                <a th:if="${currentPage > 0}" th:href="@{/reponer(page=${currentPage - 1})}" class="btn btn-primary"
+                    style="padding: 10px 15px; text-decoration: none; border-radius: 5px;">
                     <i class="fa-solid fa-chevron-left"></i> Anterior
                 </a>
-                
+
                 <div style="display: flex; gap: 5px; align-items: center;">
                     <span th:each="i : ${#numbers.sequence(0, productosPage.totalPages - 1)}"
-                          style="display: inline-flex;">
-                        <a th:if="${i == currentPage}"
-                           class="page-number active" 
-                           style="padding: 8px 12px; background-color: #007bff; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">
+                        style="display: inline-flex;">
+                        <a th:if="${i == currentPage}" class="page-number active"
+                            style="padding: 8px 12px; background-color: #007bff; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">
                             [[${i + 1}]]
                         </a>
-                        <a th:unless="${i == currentPage}"
-                           th:href="@{/reponer(page=${i})}"
-                           class="page-number"
-                           style="padding: 8px 12px; background-color: #e9ecef; color: #333; border-radius: 4px; text-decoration: none; cursor: pointer;">
+                        <a th:unless="${i == currentPage}" th:href="@{/reponer(page=${i})}" class="page-number"
+                            style="padding: 8px 12px; background-color: #e9ecef; color: #333; border-radius: 4px; text-decoration: none; cursor: pointer;">
                             [[${i + 1}]]
                         </a>
                     </span>
                 </div>
-                
-                <a th:if="${currentPage < productosPage.totalPages - 1}"
-                   th:href="@{/reponer(page=${currentPage + 1})}"
-                   class="btn btn-primary" style="padding: 10px 15px; text-decoration: none; border-radius: 5px;">
+
+                <a th:if="${currentPage < productosPage.totalPages - 1}" th:href="@{/reponer(page=${currentPage + 1})}"
+                    class="btn btn-primary" style="padding: 10px 15px; text-decoration: none; border-radius: 5px;">
                     Siguiente <i class="fa-solid fa-chevron-right"></i>
                 </a>
             </div>
@@ -231,16 +224,16 @@
     <script>
         // Validación para formularios de reposición
         document.querySelectorAll('.restock-form').forEach(form => {
-            form.addEventListener('submit', function(e) {
+            form.addEventListener('submit', function (e) {
                 const quantityInput = this.querySelector('.quantity-input');
                 const quantity = parseInt(quantityInput.value);
-                
+
                 if (quantity < 1 || quantity > 100) {
                     e.preventDefault();
                     alert('La cantidad debe estar entre 1 y 100 unidades.');
                     return;
                 }
-                
+
                 if (!confirm(`¿Está seguro de agregar ${quantity} unidades al inventario?`)) {
                     e.preventDefault();
                 }

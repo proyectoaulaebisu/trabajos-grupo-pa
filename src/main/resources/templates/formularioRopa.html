@@ -17,7 +17,7 @@
 <body>
     <nav class="navbar-scroll visible" id="scrollNavbar">
         <a href="/Menu_Inicio" class="logo-small">EBISU</a>
-        
+
         <ul class="nav-links">
             <li><a href="/Menu_Inicio">Inicio</a></li>
             <li><a href="/catalogo">Catálogo</a></li>
@@ -29,7 +29,8 @@
         <div class="nav-icons">
             <i class="fa-solid fa-user"></i>
             <form th:action="@{/logout}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
-                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;" onclick="this.parentElement.submit()"></i>
+                <i class="fa-solid fa-right-from-bracket" style="cursor:pointer;"
+                    onclick="this.parentElement.submit()"></i>
             </form>
         </div>
     </nav>
@@ -49,7 +50,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <nav class="sidebar-nav">
                 <ul class="sidebar-list">
                     <li class="sidebar-item">
@@ -110,7 +111,7 @@
                     <i class="fa-solid fa-times"></i>
                 </button>
             </div>
-            
+
             <div th:if="${errorMessage}" class="alert alert-error" role="alert">
                 <i class="fa-solid fa-circle-xmark"></i>
                 <span th:text="${errorMessage}"></span>
@@ -124,7 +125,7 @@
                 <div class="section-header">
                     <h2><i class="fa-solid fa-plus-circle"></i> Agregar Nuevo Producto</h2>
                 </div>
-                
+
                 <form th:action="${producto.codigo != null} ? @{/editar} : @{/agregar}" th:object="${producto}"
                     method="post" enctype="multipart/form-data" class="product-form">
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
@@ -133,12 +134,14 @@
                     <div class="form-grid">
                         <div class="form-group">
                             <label for="nombre"><i class="fa-solid fa-tag"></i> Nombre del Producto:</label>
-                            <input type="text" id="nombre" th:field="*{nombre}" required placeholder="Ej: Vestido Rosa Kawaii" />
+                            <input type="text" id="nombre" th:field="*{nombre}" required
+                                placeholder="Ej: Vestido Rosa Kawaii" />
                         </div>
 
                         <div class="form-group">
                             <label for="precio"><i class="fa-solid fa-dollar-sign"></i> Precio:</label>
-                            <input type="number" id="precio" th:field="*{precio}" required min="1" step="0.01" placeholder="0.00" />
+                            <input type="number" id="precio" th:field="*{precio}" required min="1" step="0.01"
+                                placeholder="0.00" />
                         </div>
 
                         <div class="form-group full-width">
@@ -155,7 +158,8 @@
 
                     <!-- Sección de tallas y cantidades -->
                     <div id="tallasRopa" class="tallas-section">
-                        <label class="section-label"><i class="fa-solid fa-ruler"></i> Tallas y Cantidades Disponibles:</label>
+                        <label class="section-label"><i class="fa-solid fa-ruler"></i> Tallas y Cantidades
+                            Disponibles:</label>
                         <div class="tallas-grid">
                             <div th:each="t : ${tallas}" th:if="${t != tallaVacia}" class="talla-card">
                                 <div class="talla-header">
@@ -175,14 +179,17 @@
                         </div>
                     </div>
                     <div id="tallasZapato" class="tallas-section">
-                        <label class="section-label"> <i class="fa-solid fa-ruler"></i> Tallas y Cantidades Disponibles:</label>
+                        <label class="section-label"> <i class="fa-solid fa-ruler"></i> Tallas y Cantidades
+                            Disponibles:</label>
                         <div class="tallas-grid">
                             <div th:each="t : ${tallasCalzado}" th:if="${t != calzadoVacio}" class="talla-card">
                                 <div class="talla-header">
-                                    <input type="checkbox" th:id="'talla_' + ${t}" th:name="tallasCalzado" th:value="${t}"
+                                    <input type="checkbox" th:id="'talla_' + ${t}" th:name="tallasCalzado"
+                                        th:value="${t}"
                                         th:checked="${producto.tallasCantidades != null and producto.tallasCantidades.containsKey(t.toString())}"
                                         onchange="toggleCantidad(this)" class="talla-checkbox" />
-                                    <label th:for="'talla_' + ${t}" class="talla-label" th:text="${t.getTalla()}"></label>
+                                    <label th:for="'talla_' + ${t}" class="talla-label"
+                                        th:text="${t.getTalla()}"></label>
                                 </div>
                                 <div class="talla-input">
                                     <input type="number" th:id="'cantidad_' + ${t}"
@@ -246,12 +253,13 @@
                             <tr th:each="producto : ${productos}" class="product-row">
                                 <td class="image-cell">
                                     <img class="product-thumbnail"
-                                        th:src="${producto.imagenUrl != null ? producto.imagenUrl : 'img/imgDefecto.png'}"
+                                        th:src="${producto.imagenUrl != null ? producto.imagenUrl : '/img/imgDefecto.png'}"
                                         alt="Imagen del Producto">
                                 </td>
                                 <td class="name-cell" th:text="${producto.nombre}">Nombre</td>
                                 <td class="price-cell">
-                                    <span class="price-value" th:text="'$' + ${#numbers.formatDecimal(producto.precio, 0, 'COMMA', 0, 'POINT')}">Precio</span>
+                                    <span class="price-value"
+                                        th:text="'$' + ${#numbers.formatDecimal(producto.precio, 0, 'COMMA', 0, 'POINT')}">Precio</span>
                                 </td>
                                 <td class="category-cell">
                                     <span class="category-badge"
@@ -262,16 +270,18 @@
                                 <td class="sizes-cell">
                                     <div th:if="${producto.categoria == categoriaCalzado}">
                                         <div class="sizes-container">
-                                            <span th:each="tallaCantidad : ${producto.tallasCantidades}" class="size-badge">
+                                            <span th:each="tallaCantidad : ${producto.tallasCantidades}"
+                                                class="size-badge">
                                                 <span class="size" th:text="${tallaCantidad.tallaCalzado}"></span>
                                                 <span>: </span>
                                                 <span class="stock" th:text="${tallaCantidad.cantidad}"></span>
                                             </span>
-                                        </div>  
+                                        </div>
                                     </div>
                                     <div th:if="${producto.categoria != categoriaCalzado}">
                                         <div class="sizes-container">
-                                            <span th:each="tallaCantidad : ${producto.tallasCantidades}" class="size-badge">
+                                            <span th:each="tallaCantidad : ${producto.tallasCantidades}"
+                                                class="size-badge">
                                                 <span class="size" th:text="${tallaCantidad.talla}"></span>
                                                 <span>: </span>
                                                 <span class="stock" th:text="${tallaCantidad.cantidad}"></span>
@@ -281,10 +291,12 @@
                                 </td>
                                 <td class="actions-cell">
                                     <div class="action-buttons">
-                                        <a th:href="@{'/formularioRopa?codigo=' + ${producto.codigo}}" class="edit-btn" title="Editar producto">
+                                        <a th:href="@{'/formularioRopa?codigo=' + ${producto.codigo}}" class="edit-btn"
+                                            title="Editar producto">
                                             <i class="fa-solid fa-edit"></i>
                                         </a>
-                                        <form th:action="@{'/eliminar/' + ${producto.codigo}}" method="post" style="display:inline;"
+                                        <form th:action="@{'/eliminar/' + ${producto.codigo}}" method="post"
+                                            style="display:inline;"
                                             onsubmit="return confirm('¿Está seguro de eliminar este producto?')">
                                             <button type="submit" class="delete-btn" title="Eliminar producto">
                                                 <i class="fa-solid fa-trash"></i>
@@ -353,7 +365,7 @@
         }
 
         // Inicializar paginación
-        window.addEventListener('load', function() {
+        window.addEventListener('load', function () {
             tableRows = document.querySelectorAll('#productsTableBody tr');
             totalPageNum = Math.ceil(tableRows.length / ITEMS_PER_PAGE);
             if (totalPageNum > 0) {
@@ -362,8 +374,8 @@
         });
 
         function scrollToForm() {
-            document.getElementById('form-section').scrollIntoView({ 
-                behavior: 'smooth' 
+            document.getElementById('form-section').scrollIntoView({
+                behavior: 'smooth'
             });
         }
 
@@ -464,7 +476,7 @@
             document.querySelectorAll('.talla-checkbox').forEach(checkbox => {
                 const cantidadInput = document.getElementById('cantidad_' + checkbox.value);
                 const tallaCard = checkbox.closest('.talla-card');
-                
+
                 if (cantidadInput && cantidadInput.value) {
                     checkbox.checked = true;
                     cantidadInput.disabled = false;
@@ -474,25 +486,25 @@
         });
 
 
-    document.addEventListener("DOMContentLoaded", function() {
-        const select = document.getElementById("categoriaSele");
-        const tallaR = document.getElementById("tallasRopa");
-        const tallaZ = document.getElementById("tallasZapato");
-        function actualizar() {
-            const seleccion = select.value;
-            if (seleccion.toLowerCase() === "calzado") {
-                tallaR.style.display = "none";
-                tallaZ.style.display = "block";
-            } else {
-                tallaR.style.display = "block";
-                tallaZ.style.display = "none";
+        document.addEventListener("DOMContentLoaded", function () {
+            const select = document.getElementById("categoriaSele");
+            const tallaR = document.getElementById("tallasRopa");
+            const tallaZ = document.getElementById("tallasZapato");
+            function actualizar() {
+                const seleccion = select.value;
+                if (seleccion.toLowerCase() === "calzado") {
+                    tallaR.style.display = "none";
+                    tallaZ.style.display = "block";
+                } else {
+                    tallaR.style.display = "block";
+                    tallaZ.style.display = "none";
+                }
             }
-        }
-        actualizar();
-        select.addEventListener("change", actualizar);
-    });
-    
-</script>
+            actualizar();
+            select.addEventListener("change", actualizar);
+        });
+
+    </script>
     <script src="/js/header.js"></script>
 </body>
 

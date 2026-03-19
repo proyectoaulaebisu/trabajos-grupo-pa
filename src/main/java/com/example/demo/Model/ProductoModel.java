@@ -122,7 +122,19 @@ public class ProductoModel {
     }
 
     public String getImagenUrl() {
-        return imagenUrl;
+        if (imagenUrl == null || imagenUrl.isEmpty()) {
+            return "/img/imgDefecto.png";
+        }
+        // URL externa o ruta ya absoluta
+        if (imagenUrl.startsWith("http") || imagenUrl.startsWith("/")) {
+            return imagenUrl;
+        }
+        // Nombre de archivo UUID (subido via FileStorageService) → va a /uploads/
+        if (imagenUrl.matches("[0-9a-fA-F\\-]{36}\\..+")) {
+            return "/uploads/" + imagenUrl;
+        }
+        // Nombre simple → imagen estática en /img/ImgProductos/
+        return "/img/ImgProductos/" + imagenUrl;
     }
 
     public void setImagenUrl(String imagenUrl) {
