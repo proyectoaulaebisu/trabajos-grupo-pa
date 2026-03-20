@@ -66,6 +66,18 @@ public class ClientesController {
                 return "registroCl";
             }
 
+            // OPTIMIZACIÓN: Validar que el email no exista ANTES de intentar guardar
+            if (clienteRepository.findByEmail(cliente.getEmail()) != null) {
+                model.addAttribute("error", "Ya existe una cuenta con este correo.");
+                model.addAttribute("fechaMaxima", LocalDate.now().minusDays(1).toString());
+                return "registroCl";
+            }
+
+            if (clienteRepository.existsById(cliente.getId())) {
+                model.addAttribute("error", "Ya existe un cliente con esa identificación.");
+                return "registroCl";
+            }
+
             cliente.setRol("Cliente");
 
             double saldo = Math.random() * 250000 + 50000;
@@ -74,11 +86,6 @@ public class ClientesController {
 
             cliente.setContrasena_enc(passwordEncoder.encode(cliente.getContrasena()));
             cliente.setContrasena(null);
-
-            if (clienteRepository.existsById(cliente.getId())) {
-                model.addAttribute("error", "Ya existe un cliente con esa identificación.");
-                return "registroCl";
-            }
 
             CarritoModel carrito = new CarritoModel();
             carrito.setCostoCarrito(0.0f);
@@ -92,6 +99,7 @@ public class ClientesController {
         } catch (Exception e) {
             e.printStackTrace();
             model.addAttribute("error", "Error al registrar el cliente: " + e.getMessage());
+            model.addAttribute("fechaMaxima", LocalDate.now().minusDays(1).toString());
             return "registroCl";
         }
     }

@@ -57,7 +57,6 @@
             <div class="email-form-section">
             <div class="form_area">
                 <p class="form-title">REGISTRARSE</p>
-                <p th:if="${error}" th:text="${error}" style="color: red;"></p>
 
                 <!-- OAuth Buttons -->
                 <div class="oauth-section">
@@ -100,6 +99,7 @@
                     <div class="form_group">
                         <input class="form-input" type="email" th:field="*{email}" required>
                         <label class="form-label">Email</label>
+                        <p th:if="${error}" th:text="${error}" style="color: red; font-size: 0.85rem; margin-top: 5px;"></p>
                     </div>
                     <div class="form_group">
                         <input class="form-input" type="password" th:field="*{contrasena}" required>
@@ -110,7 +110,7 @@
                     </button>
                 </form>
                     <button class="submit-btn" type="button">
-                        <a href="/login">INICIAR SESION</a>
+                        <a href="/login" style="color: white; text-decoration: none;">INICIAR SESION</a>
                     </button>
             </div>
         </div>
