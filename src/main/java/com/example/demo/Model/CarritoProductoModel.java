@@ -3,7 +3,12 @@ package com.example.demo.Model;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "carritoProducto")
+@Table(name = "carritoProducto",
+    indexes = {
+        @Index(name = "idx_producto_codigo", columnList = "producto_codigo"),
+        @Index(name = "idx_carrito_id", columnList = "carrito_id")
+    }
+)
 public class CarritoProductoModel {
 
     @Id
@@ -14,7 +19,7 @@ public class CarritoProductoModel {
     @JoinColumn(name = "carrito_id", nullable = false)
     private CarritoModel carrito;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "producto_codigo", nullable = false)
     private ProductoModel producto;
 

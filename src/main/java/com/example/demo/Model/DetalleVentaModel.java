@@ -2,7 +2,12 @@ package com.example.demo.Model;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "detalle_ventas")
+@Table(name = "detalle_ventas",
+    indexes = {
+        @Index(name = "idx_venta_id", columnList = "venta_id"),
+        @Index(name = "idx_producto_codigo", columnList = "producto_codigo")
+    }
+)
 public class DetalleVentaModel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -12,7 +17,7 @@ public class DetalleVentaModel {
     @JoinColumn(name = "venta_id") // Renombrado a venta_id para claridad
     private VentaModel venta;
 
-    @ManyToOne(fetch = FetchType.EAGER) // Eager para que el producto esté disponible al ver el detalle
+    @ManyToOne(fetch = FetchType.LAZY) // Lazy para evitar N+1 queries
     @JoinColumn(name = "producto_codigo") // Renombrado a producto_codigo para claridad
     private ProductoModel producto;
 

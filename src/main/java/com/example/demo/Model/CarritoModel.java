@@ -14,7 +14,7 @@ public class CarritoModel {
     private float costoCarrito;
     @OneToOne(mappedBy = "carrito")
     private ClientesModel cliente;
-    @OneToMany(mappedBy = "carrito", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "carrito", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CarritoProductoModel> carritoProductos = new ArrayList<>();
 
     public CarritoModel() {

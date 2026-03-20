@@ -5,7 +5,10 @@ import java.sql.Date;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "clientes", uniqueConstraints = {@UniqueConstraint(columnNames = "email")})
+@Table(name = "clientes", 
+    uniqueConstraints = {@UniqueConstraint(columnNames = "email")},
+    indexes = {@Index(name = "idx_email", columnList = "email")}
+)
 public class ClientesModel {
 
     @Id

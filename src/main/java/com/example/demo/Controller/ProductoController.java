@@ -46,7 +46,11 @@ public class ProductoController {
     // ------------------- FORMULARIO Y LISTADO -------------------
     @GetMapping("/formularioRopa")
     @PreAuthorize("hasRole('ADMIN') or hasRole('ASESOR')")
-    public String mostrarFormularioYListado(@RequestParam(required = false) Long codigo, Model model) {
+    public String mostrarFormularioYListado(
+            @RequestParam(required = false) Long codigo,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size,
+            Model model) {
 
         if (codigo != null) {
             ProductoModel producto = productoRepository.findById(codigo).orElse(new ProductoModel());
@@ -56,8 +60,13 @@ public class ProductoController {
             model.addAttribute("producto", new ProductoFormDTO());
         }
 
-        List<ProductoModel> productos = productoRepository.findAll();
-        model.addAttribute("productos", productos);
+        // OPTIMIZACIÓN: Usar paginación en lugar de cargar TODOS los productos
+        Page<ProductoModel> productosPage = productoRepository.findAll(PageRequest.of(page, size));
+        model.addAttribute("productos", productosPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", productosPage.getTotalPages());
+        model.addAttribute("totalItems", productosPage.getTotalElements());
+        
         model.addAttribute("tallas", TallaEnum.values());
         model.addAttribute("categorias", CategoriaEnum.values());
         model.addAttribute("tallasCalzado", CalzadoTallaEnum.values());

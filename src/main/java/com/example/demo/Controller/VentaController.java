@@ -6,6 +6,10 @@ import com.example.demo.Service.VentaService;
 import com.example.demo.Service.AuthUtils;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -113,35 +117,31 @@ public class VentaController {
     // ------------------- GESTIÓN DE PEDIDOS (ADMIN) -------------------
     @GetMapping("/pedidos")
     @PreAuthorize("hasAnyRole('Administrador','Asesor')")
-    public String gestionPedidos(Model model) {
-        List<VentaModel> ventas = ventaService.getTodasLasVentasOrdenadasDesc();
+    public String gestionPedidos(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size,
+            Model model) {
         
-        model.addAttribute("ventas", ventas);
+        // OPTIMIZACIÓN: Usar paginación en lugar de cargar TODOS los registros
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "fechaCreacion"));
+        Page<VentaModel> ventasPage = ventaService.getTodasLasVentasPaginadas(pageable);
         
-        LocalDateTime hoyInicio = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0).withNano(0);
-        LocalDateTime hoyFin = LocalDateTime.now().withHour(23).withMinute(59).withSecond(59).withNano(999999999);
-
-        long ventasHoy = ventas.stream()
-            .filter(v -> v.getFechaCreacion().isAfter(hoyInicio) && v.getFechaCreacion().isBefore(hoyFin))
-            .count();
+        model.addAttribute("ventas", ventasPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", ventasPage.getTotalPages());
+        model.addAttribute("totalItems", ventasPage.getTotalElements());
         
-        long pedidosPendientes = ventas.stream()
-            .filter(v -> v.getEstado() == EstadoVentaEnum.PENDIENTE || v.getEstado() == EstadoVentaEnum.CONFIRMADO)
-            .count();
+        // OPTIMIZACIÓN: Los cálculos se hacen en BD ahora en lugar de en memoria
+        long ventasHoy = ventaService.contarVentasHoy();
+        long pedidosPendientes = ventaService.contarVentasPorEstado(EstadoVentaEnum.PENDIENTE, EstadoVentaEnum.CONFIRMADO);
+        long pedidosEntregados = ventaService.contarVentasPorEstado(EstadoVentaEnum.ENTREGADO);
+        double ventasTotal = ventaService.sumarTotalVentas();
         
-        long pedidosEntregados = ventas.stream()
-            .filter(v -> v.getEstado() == EstadoVentaEnum.ENTREGADO)
-            .count();
-        
-        double ventasTotal = ventas.stream()
-            .mapToDouble(VentaModel::getTotal)
-            .sum();
-            
         model.addAttribute("ventasHoy", ventasHoy);
         model.addAttribute("pedidosPendientes", pedidosPendientes);
         model.addAttribute("pedidosEntregados", pedidosEntregados);
         model.addAttribute("ventasTotal", ventasTotal);
-        model.addAttribute("totalPedidos", ventas.size());
+        model.addAttribute("totalPedidos", ventasPage.getTotalElements());
         model.addAttribute("estadosDisponibles", EstadoVentaEnum.values());
 
         return "pedidos";

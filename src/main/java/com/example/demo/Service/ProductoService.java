@@ -6,6 +6,8 @@ import com.example.demo.Model.TallaEnum;
 import com.example.demo.Repository.ProductoRepository;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,11 +22,8 @@ public class ProductoService {
         if (producto == null || talla == null) {
             return Optional.empty();
         }
-        ProductoModel productoRecargado = productoRepository.findById(producto.getCodigo()).orElse(null);
-        if (productoRecargado == null) {
-            return Optional.empty();
-        }
-        return productoRecargado.getTallasCantidades().stream()
+        // OPTIMIZACIÓN: Usa el objeto que ya tiene en memoria en lugar de recargar desde BD
+        return producto.getTallasCantidades().stream()
                 .filter(pt -> pt.getTalla() == talla)
                 .findFirst();
     }
@@ -33,11 +32,8 @@ public class ProductoService {
         if (producto == null) {
             return Optional.empty();
         }
-        ProductoModel productoRecargado = productoRepository.findById(producto.getCodigo()).orElse(null);
-        if (productoRecargado == null) {
-            return Optional.empty();
-        }
-        return productoRecargado.getTallasCantidades().stream()
+        // OPTIMIZACIÓN: Usa el objeto que ya tiene en memoria en lugar de recargar desde BD
+        return producto.getTallasCantidades().stream()
                 .filter(pt -> pt.getTallaCalzado() == tallaCalzado)
                 .findFirst();
     }

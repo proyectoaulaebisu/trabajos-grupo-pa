@@ -5,6 +5,8 @@ import com.example.demo.Repository.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -207,8 +209,35 @@ public class VentaService {
         return ventaRepository.save(venta);
     }
 
+    // OPTIMIZACIÓN: Retorna página en lugar de TODOS los registros
+    public Page<VentaModel> getTodasLasVentasPaginadas(Pageable pageable) {
+        return ventaRepository.findAll(pageable);
+    }
+
+    // Mantener para compatibilidad hacia atrás (aunque NO se debe usar)
+    @Deprecated
     public List<VentaModel> getTodasLasVentasOrdenadasDesc() {
+        // ADVERTENCIA: Este método carga TODOS los registros. Usar getTodasLasVentasPaginadas en su lugar
         return ventaRepository.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "fechaCreacion"));
+    }
+
+    // OPTIMIZACIÓN: Contar ventas de hoy usando query en BD
+    public long contarVentasHoy() {
+        return ventaRepository.countVentasHoy();
+    }
+    
+    // OPTIMIZACIÓN: Contar ventas por estado(s) usando query en BD
+    public long contarVentasPorEstado(EstadoVentaEnum... estados) {
+        long total = 0;
+        for (EstadoVentaEnum estado : estados) {
+            total += ventaRepository.countByEstado(estado);
+        }
+        return total;
+    }
+    
+    // OPTIMIZACIÓN: Sumar total de todas las ventas en BD
+    public double sumarTotalVentas() {
+        return ventaRepository.sumAllVentas();
     }
 
     public List<VentaModel> getVentasByCliente(ClientesModel cliente) {

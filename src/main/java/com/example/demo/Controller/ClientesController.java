@@ -20,6 +20,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.stereotype.Controller;
@@ -104,15 +107,18 @@ public class ClientesController {
     }
 
     @GetMapping("/Menu_Inicio")
-    public String menuInicio(Model model, HttpSession session) {
-        List<ProductoModel> productos = productoRepository.findAllWithTallas();
+    public String menuInicio(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "12") int size,
+            Model model, 
+            HttpSession session) {
+        
+        // OPTIMIZACIÓN: Usar paginación en lugar de cargar TODOS los productos
+        Pageable pageable = PageRequest.of(page, size);
+        Page<ProductoModel> productosPage = productoRepository.findActivosWithPagination(pageable);
+        
         List<ProductoDto> productosCatalogo = new ArrayList<>();
-
-        for (ProductoModel producto : productos) {
-            if (Boolean.FALSE.equals(producto.getActivo())) {
-                continue;
-            }
-
+        for (ProductoModel producto : productosPage.getContent()) {
             List<TallaEnum> tallasDisponibles = producto.getTallasCantidades().stream()
                     .filter(pt -> pt.getCantidad() > 0)
                     .map(pt -> pt.getTalla())
@@ -129,20 +135,25 @@ public class ClientesController {
         }
 
         model.addAttribute("productos", productosCatalogo);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", productosPage.getTotalPages());
+        model.addAttribute("totalItems", productosPage.getTotalElements());
 
         return "Menu_Inicio";
     }
 
     @GetMapping("/catalogo")
-    public String catalogo(Model model) {
-        List<ProductoModel> productos = productoRepository.findAllWithTallas();
+    public String catalogo(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "12") int size,
+            Model model) {
+        
+        // OPTIMIZACIÓN: Usar paginación en lugar de cargar TODOS los productos
+        Pageable pageable = PageRequest.of(page, size);
+        Page<ProductoModel> productosPage = productoRepository.findActivosWithPagination(pageable);
+        
         List<ProductoDto> productosCatalogo = new ArrayList<>();
-
-        for (ProductoModel producto : productos) {
-            if (Boolean.FALSE.equals(producto.getActivo())) {
-                continue;
-            }
-
+        for (ProductoModel producto : productosPage.getContent()) {
             List<TallaEnum> tallasDisponibles = producto.getTallasCantidades().stream()
                     .filter(pt -> pt.getCantidad() > 0)
                     .map(pt -> pt.getTalla())
@@ -160,8 +171,11 @@ public class ClientesController {
 
         model.addAttribute("productos", productosCatalogo);
         model.addAttribute("categoriaCalzado", CategoriaEnum.Calzado);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", productosPage.getTotalPages());
+        model.addAttribute("totalItems", productosPage.getTotalElements());
+        
         return "catalogo";
-
     }
 
     /**
